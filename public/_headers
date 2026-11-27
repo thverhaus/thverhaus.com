@@ -10,3 +10,21 @@
 /updates.json
   Cache-Control: no-store
   Content-Type: application/json; charset=utf-8
+/mtv/stjorn/*
+  Cache-Control: no-store
+  Referrer-Policy: no-referrer
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  X-Robots-Tag: noindex
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src https://i.ytimg.com; connect-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'
+/mtv/Hafid-mtv.apk
+  Content-Type: application/vnd.android.package-archive
+  Content-Disposition: attachment; filename="Hafid-mtv.apk"
+/mtv.apk
+  Content-Type: application/vnd.android.package-archive
+  Content-Disposition: attachment; filename="Hafid-mtv.apk"
+/mtv/releases/*
+  Content-Type: application/vnd.android.package-archive
+/mtv/latest.json
+  Cache-Control: no-store
+  Content-Type: application/json; charset=utf-8

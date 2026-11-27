@@ -1,0 +1,9 @@
+{
+  "versionCode": 27,
+  "versionName": "0.27",
+  "minSdk": 23,
+  "apkUrl": "https://thverhaus.com/mtv/releases/Hafid-mtv-0.27.apk",
+  "sizeBytes": 1572536,
+  "sha256": "ee48a8e23211b8ec3dac437438686d1776847c0c779d43430320fcf4401796d7",
+  "notes": "Uppfærslur og listar koma nú frá thverhaus.com. Listunum er stjórnað á thverhaus.com/mtv/stjorn. Nýir listar: Grunge og 90s Alternative. Takki fyrir auglýsingar á milli laga (sjálfgefið af)."
+}

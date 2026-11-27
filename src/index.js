@@ -1,4 +1,6 @@
 import { DurableObject } from "cloudflare:workers";
+import { handleMtv, scheduledMtv } from "./mtv.js";
+export { MtvStore } from "./mtv.js";
 
 // Parakóði: stafróf án stafa sem er auðvelt að rugla saman (0/O, 1/I/L).
 const ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
@@ -134,6 +136,8 @@ export default {
   async fetch(request, env) {
     const { pathname } = new URL(request.url);
 
+    if (pathname.startsWith("/api/mtv/")) return handleMtv(request, env);
+
     if (pathname === "/api/pair") {
       return request.method === "POST" ? createPair(env) : json({ error: "method" }, 405);
     }
@@ -153,6 +157,10 @@ export default {
     }
 
     return json({ error: "not_found" }, 404);
+  },
+
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(scheduledMtv(env));
   },
 };
 
