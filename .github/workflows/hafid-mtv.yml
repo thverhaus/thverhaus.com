@@ -48,7 +48,7 @@ jobs:
         if: always()
         run: |
           mkdir -p out
-          { for u in /mtv/latest.json /api/mtv/lists.json /mtv/stjorn/; do echo "== $u"; curl -s -o /tmp/r -w "%{http_code} %{size_download}\n" "https://thverhaus.com$u"; head -c 600 /tmp/r; echo; done; } > out/LIVE 2>&1 || true
+          { for u in /opp/ /mtv/latest.json /api/mtv/lists.json /mtv/stjorn/; do echo "== $u"; curl -s -o /tmp/r -w "%{http_code} %{size_download}\n" "https://thverhaus.com$u"; if [ "$u" = /opp/ ]; then grep -n "Hafið MTV\|mtv.apk" /tmp/r; else head -c 600 /tmp/r; fi; echo; done; } > out/LIVE 2>&1 || true
       - name: Vista niðurstöðu á hafid-mtv-builds
         if: always()
         env:
