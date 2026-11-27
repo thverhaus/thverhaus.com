@@ -1,0 +1,12 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="is.hafid.mtv" android:versionCode="27" android:versionName="0.27">
+<uses-sdk android:minSdkVersion="23" android:targetSdkVersion="34"/><uses-permission android:name="android.permission.INTERNET"/>
+<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+<uses-feature android:name="android.software.leanback" android:required="false"/><uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
+<uses-permission android:name="android.permission.RECORD_AUDIO"/>
+<uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+<uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION"/>
+<application android:label="Hafid mtv" android:icon="@drawable/hafid_logo" android:banner="@drawable/hafid_logo" android:theme="@android:style/Theme.Material.NoActionBar" android:usesCleartextTraffic="false" android:allowBackup="false">
+<service android:name=".AudioDiagnosticService" android:exported="false" android:foregroundServiceType="mediaProjection"/>
+<provider android:name=".UpdateApkProvider" android:authorities="is.hafid.mtv.updates" android:exported="false" android:grantUriPermissions="true"><grant-uri-permission android:path="/latest.apk"/></provider>
+<activity android:name=".MainActivity" android:exported="true" android:screenOrientation="landscape"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LEANBACK_LAUNCHER"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity>
+</application></manifest>

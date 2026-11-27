@@ -1,0 +1,5 @@
+ZXing core 3.5.3
+Project: https://github.com/zxing/zxing
+Maven artifact: com.google.zxing:core:3.5.3
+License: Apache License 2.0 (Apache-2.0.txt in this directory).
+Used only for on-device QR encoding of diagnostic download URLs.

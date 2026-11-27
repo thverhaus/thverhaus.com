@@ -1,0 +1,43 @@
+/* Presentation-only cleanup inside the embedded player stylesheet.
+   Keep the video surface, buffering spinner and playback errors visible.
+   Playback and remote controls are owned by the native Android activity. */
+.html5-video-player .ytp-chrome-top,
+.html5-video-player .ytp-chrome-bottom,
+.html5-video-player .ytp-bezel,
+.html5-video-player .ytp-bezel-text-wrapper,
+.html5-video-player .ytp-large-play-button,
+.html5-video-player .ytp-pause-overlay,
+.html5-video-player .ytp-pause-overlay-container,
+.html5-video-player .ytp-mobile-controls,
+.html5-video-player .ytp-mobile-topbar,
+.html5-video-player .ytp-mobile-bottom-controls,
+.html5-video-player .ytp-progress-bar-container,
+.html5-video-player .ytp-suggested-action,
+.html5-video-player .ytp-suggested-action-container,
+.html5-video-player .ytp-suggested-action-badge,
+.html5-video-player .ytp-modern-endscreen-content,
+.html5-video-player .ytp-autonav-endscreen-upnext-container,
+.html5-video-player .ytp-watch-again-on-youtube-endscreen-more-videos-container,
+.html5-video-player .ytp-share-button,
+.html5-video-player .ytp-suggestion-link,
+.html5-video-player .ytp-suggestion-set,
+.html5-video-player .ytp-suggestions,
+.html5-video-player .ytp-endscreen-content,
+.html5-video-player .ytp-endscreen-previous,
+.html5-video-player .ytp-endscreen-next,
+.ytp-ce-element,
+.ytp-ce-video,
+.ytp-ce-channel,
+.ytp-ce-playlist,
+.ytp-ce-website,
+.ytp-ce-covering-overlay,
+.ytp-ce-expanding-overlay,
+.html5-video-player .ytp-ce-element,
+.html5-video-player .ytp-cards-teaser,
+.html5-video-player .ytp-share-panel,
+.html5-video-player .ytp-info-panel-preview {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+}

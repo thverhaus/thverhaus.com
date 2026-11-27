@@ -1,0 +1,66 @@
+# Byggir Hafið MTV (Android TV) óundirritað í hvert sinn sem ýtt er á "hafid-mtv".
+# Niðurstaðan fer á greinina "hafid-mtv-builds". Undirritun og birting fara fram annars staðar,
+# og aðeins þegar Júlli samþykkir. Undirritunarlykillinn er ALDREI í þessu repo-i.
+name: Hafid MTV build
+
+on:
+  push:
+    branches: [hafid-mtv]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        id: co
+      - uses: actions/setup-java@v4
+        id: java
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Próf
+        id: qa
+        run: |
+          mkdir -p out
+          set -o pipefail
+          ln -s hafid-mtv WantMyMTV-TV
+          { for t in qa/v027/test-lists.cjs qa/v026/test-owned-shuffle.cjs qa/v024/test-frame.cjs qa/v023/test-builtin.cjs; do echo "== $t"; node "$t"; done; } 2>&1 | tee out/qa.log
+      - name: Byggja
+        id: build
+        run: |
+          set -o pipefail
+          export ANDROID_JAR=$(ls -d "$ANDROID_HOME"/platforms/android-3[45]/android.jar | sort -V | tail -1)
+          export ANDROID_BUILD_TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/34.* | sort -V | tail -1)
+          export ECJ_JAR=$PWD/tools/ecj-3.33.0.jar
+          echo "jar=$ANDROID_JAR tools=$ANDROID_BUILD_TOOLS" | tee out/build.log
+          bash hafid-mtv/build-unsigned.sh 2>&1 | tee -a out/build.log
+          cp hafid-mtv/build/Hafid-mtv-unsigned.apk out/
+          "$ANDROID_BUILD_TOOLS/aapt" dump badging out/Hafid-mtv-unsigned.apk | head -3 > out/VERSION
+          (cd out && sha256sum Hafid-mtv-unsigned.apk > SHA256SUMS)
+      - name: Hvað þjónar thverhaus.com núna
+        if: always()
+        run: |
+          mkdir -p out
+          { for u in /mtv/latest.json /api/mtv/lists.json /mtv/stjorn/; do echo "== $u"; curl -s -o /tmp/r -w "%{http_code} %{size_download}\n" "https://thverhaus.com$u"; head -c 600 /tmp/r; echo; done; } > out/LIVE 2>&1 || true
+      - name: Vista niðurstöðu á hafid-mtv-builds
+        if: always()
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p out
+          echo "qa=${{ steps.qa.outcome }} build=${{ steps.build.outcome }} sha=${GITHUB_SHA} at=$(date -u +%FT%TZ)" > out/STATUS
+          cd out
+          git init -q
+          git checkout -q -b hafid-mtv-builds
+          git config user.name "hafid-mtv-builder"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          git commit -qm "Build ${GITHUB_SHA::7}: ${{ steps.build.outcome }}"
+          git push -qf "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" hafid-mtv-builds
