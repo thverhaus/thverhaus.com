@@ -37,6 +37,59 @@ const SEED_YOUTUBE = [["90s-alternative", "90s Alternative", "💿", "PLQw-AwSCH
 const GRUNGE_BANDS = ["Nirvana", "Pearl Jam", "Soundgarden", "Alice in Chains", "Stone Temple Pilots", "Mudhoney",
   "Screaming Trees", "Temple of the Dog", "Mother Love Bone", "Mad Season", "Melvins", "Hole", "L7", "Silverchair",
   "Bush", "Candlebox"];
+
+// Eurovision-listi (27. nóv 2026): íslensku lögin, stærstu smellirnir og valin forkeppnislög.
+const EUROVISION_SONGS = [
+  ["Icy", "Gleðibankinn"], ["Halla Margrét", "Hægt og hljótt"], ["Beathoven", "Þú og þeir"], ["Daníel Ágúst", "Það sem enginn sér"],
+  ["Stjórnin", "Eitt lag enn"], ["Stefán og Eyfi", "Nína"], ["Heart 2 Heart", "Nei eða já"], ["Inga", "Þá veistu svarið"],
+  ["Sigga", "Nætur"], ["Björgvin Halldórsson", "Núna"], ["Anna Mjöll", "Sjúbídú"], ["Paul Oscar", "Minn hinsti dans"],
+  ["Selma", "All Out of Luck"], ["Einar Ágúst Telma", "Tell Me"], ["Two Tricky", "Angel"], ["Birgitta", "Open Your Heart"],
+  ["Jónsi", "Heaven"], ["Selma", "If I Had Your Love"], ["Silvía Night", "Congratulations"], ["Eiríkur Hauksson", "Valentine Lost"],
+  ["Euroband", "This Is My Life"], ["Yohanna", "Is It True"], ["Hera Björk", "Je ne sais quoi"], ["Sjonni's Friends", "Coming Home"],
+  ["Greta Salóme Jónsi", "Never Forget"], ["Eyþór Ingi", "Ég á líf"], ["Pollapönk", "No Prejudice"], ["María Ólafs", "Unbroken"],
+  ["Greta Salóme", "Hear Them Calling"], ["Svala", "Paper"], ["Ari Ólafsson", "Our Choice"], ["Hatari", "Hatrið mun sigra"],
+  ["Daði og Gagnamagnið", "Think About Things"], ["Daði og Gagnamagnið", "10 Years"], ["Systur", "Með hækkandi sól"],
+  ["Diljá", "Power"], ["Hera Björk", "Scared of Heights"], ["VÆB", "Róa"],
+  ["Domenico Modugno", "Nel blu dipinto di blu"], ["Sandie Shaw", "Puppet on a String"], ["Cliff Richard", "Congratulations"],
+  ["Lulu", "Boom Bang-a-Bang"], ["Dana", "All Kinds of Everything"], ["Vicky Leandros", "Après toi"], ["ABBA", "Waterloo"],
+  ["Teach-In", "Ding-a-dong"], ["Brotherhood of Man", "Save Your Kisses for Me"], ["Johnny Logan", "What's Another Year"],
+  ["Bucks Fizz", "Making Your Mind Up"], ["Nicole", "Ein bißchen Frieden"], ["Herreys", "Diggi-Loo Diggi-Ley"],
+  ["Bobbysocks", "La det swinge"], ["Johnny Logan", "Hold Me Now"], ["Datner Kushnir", "Shir Habatlanim"],
+  ["Céline Dion", "Ne partez pas sans moi"], ["Riva", "Rock Me"], ["Toto Cutugno", "Insieme 1992"],
+  ["Carola", "Fångad av en stormvind"], ["Linda Martin", "Why Me"], ["Niamh Kavanagh", "In Your Eyes"],
+  ["Secret Garden", "Nocturne"], ["Gina G", "Ooh Aah Just a Little Bit"], ["Katrina and the Waves", "Love Shine a Light"],
+  ["Dana International", "Diva"], ["Charlotte Nilsson", "Take Me to Your Heaven"], ["Olsen Brothers", "Fly on the Wings of Love"],
+  ["Tanel Padar Dave Benton", "Everybody"], ["Sertab Erener", "Everyway That I Can"], ["Ruslana", "Wild Dances"],
+  ["Helena Paparizou", "My Number One"], ["Lordi", "Hard Rock Hallelujah"], ["Verka Serduchka", "Dancing Lasha Tumbai"],
+  ["Dima Bilan", "Believe"], ["Alexander Rybak", "Fairytale"], ["Lena", "Satellite"], ["SunStroke Project", "Run Away"],
+  ["Loreen", "Euphoria"], ["Emmelie de Forest", "Only Teardrops"], ["Conchita Wurst", "Rise Like a Phoenix"],
+  ["Måns Zelmerlöw", "Heroes"], ["Salvador Sobral", "Amar pelos dois"], ["Netta", "Toy"], ["Duncan Laurence", "Arcade"],
+  ["Måneskin", "Zitti e buoni"], ["Kalush Orchestra", "Stefania"], ["Käärijä", "Cha Cha Cha"], ["Loreen", "Tattoo"],
+  ["Baby Lasagna", "Rim Tim Tagi Dim"],
+  ["Dr. Spock", "Hvar ertu nú"], ["Haffi Haff", "The Wiggle Wiggle Song"], ["Friðrik Dór", "Í síðasta skipti"],
+  ["Daði og Gagnamagnið", "Hvað með það"], ["Heimilistónar", "Kúst og fæjó"], ["Friðrik Ómar", "Hvað ef ég get ekki elskað"],
+  ["Langi Seli og Skuggarnir", "OK"], ["Björgvin Halldórsson", "Ég lifi í draumi"], ["Ellen Kristjánsdóttir Mannakorn", "Línudans"],
+];
+
+// Velur besta myndbandið fyrir eitt lag úr leitarniðurstöðum, eða null.
+export function pickSong(artist, song, results) {
+  const s = norm(song), firstArtist = norm(artist).split(" ")[0];
+  let best = null, bestScore = 0;
+  for (const r of results) {
+    const t = norm(r.title), a = norm(r.author || "");
+    if (!t.includes(s)) continue;
+    if (/\b(reaction|reacts?|karaoke|cover|instrumental|tutorial|lesson|piano|guitar|drum|8d|slowed|nightcore|parody|remix)\b/.test(t)) continue;
+    let score = 1;
+    if (t.includes(firstArtist) || a.includes(firstArtist)) score += 2;
+    if (/eurovision/.test(a)) score += 3;
+    if (/\bofficial\b/.test(t) || /vevo/.test(a)) score += 2;
+    if (/\b(ruv|songvakeppnin)\b/.test(a)) score += 2;
+    if (/\blyrics?\b/.test(t)) score -= 1;
+    if (score > bestScore) { best = r; bestScore = score; }
+  }
+  return best;
+}
+
 // Lög sem eru augljóslega ekki tónlistarmyndbönd. Haft þröngt; allt er hægt að setja aftur inn.
 const JUNK = /\b(interview|reaction|reacts?|trailer|teaser|podcast|tutorial|lesson|unboxing|how to play|guitar cover|drum cover|karaoke|8d audio|slowed|nightcore)\b/i;
 const NO_JUNK_CHECK = new Set(["commercials"]);
@@ -191,7 +244,7 @@ export async function search(q) {
   return [...page.videos].slice(0, 25).map(([vid, v]) => ({ vid, ...v }));
 }
 
-const norm = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+const norm = (s) => s.toLowerCase().replace(/þ/g, "th").replace(/ð/g, "d").replace(/æ/g, "ae").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 
 export function pickOfficial(band, results) {
   const b = norm(band);
@@ -267,6 +320,15 @@ export class MtvStore extends DurableObject {
     await this.ctx.storage.setAlarm(Date.now() + 100);
   }
 
+  // Viðbætur eftir fyrstu uppsetningu: keyra einu sinni hver.
+  async ensureExtras() {
+    if (!this.get("extra:eurovision")) {
+      this.put("extra:eurovision", true);
+      await this.enqueue({ type: "seedSongs", id: "eurovision-allra-tima", name: "Eurovision allra tíma", icon: "🎤", i: 0 });
+      await this.enqueue({ type: "check" });
+    }
+  }
+
   async alarm() {
     const q = this.get("jobs", []);
     if (!q.length) return;
@@ -323,6 +385,21 @@ export class MtvStore extends DurableObject {
       this.save(l);
       job.i++; job.errors = 0;
       return job.i >= GRUNGE_BANDS.length;
+    }
+    if (job.type === "seedSongs") { // 6 lög í hverri umferð
+      let l = this.list(job.id) || this.newList({ id: job.id, name: job.name, icon: job.icon, source: "manual" });
+      const missing = this.get("missing:" + job.id, []);
+      const songs = EUROVISION_SONGS.slice(job.i, job.i + 6);
+      for (const [artist, song] of songs) {
+        const results = await search(artist + " " + song);
+        const pick = pickSong(artist, song, results);
+        if (pick) { this.merge(l, [pick.vid]); this.addMeta({ [pick.vid]: ["?", pick.title, pick.author || ""] }); }
+        else missing.push(artist + " – " + song);
+      }
+      this.put("missing:" + job.id, missing);
+      this.save(l);
+      job.i += songs.length; job.errors = 0;
+      return job.i >= EUROVISION_SONGS.length;
     }
     if (job.type === "check") return this.checkBatch();
     if (job.type === "dailySync") {
@@ -405,6 +482,7 @@ export class MtvStore extends DurableObject {
 
   async fetch(request) {
     await this.ensureSeed();
+    await this.ensureExtras();
     const url = new URL(request.url), p = url.pathname;
     if (p === "/api/mtv/lists.json") {
       const pub = this.publicJson();
@@ -465,7 +543,7 @@ export class MtvStore extends DurableObject {
       const l = this.list(url.searchParams.get("id"));
       if (!l) return json({ error: "not_found" }, 404);
       const known = this.meta(), info = (vid) => { const m = known.get(vid) || ["?", "", ""]; return { vid, status: m[0], title: m[1], author: m[2] }; };
-      return json({ id: l.id, name: l.name, icon: l.icon, source: l.source, hidden: l.hidden,
+      return json({ id: l.id, name: l.name, icon: l.icon, source: l.source, hidden: l.hidden, missing: this.get("missing:" + l.id, []),
         items: l.ids.map(info), removed: Object.entries(l.removed).map(([vid, r]) => ({ ...info(vid), why: r.why, auto: !!r.auto, at: r.at })).sort((a, b) => b.at - a.at) });
     }
     if (action === "search") {

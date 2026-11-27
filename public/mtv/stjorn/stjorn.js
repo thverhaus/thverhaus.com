@@ -136,6 +136,8 @@ async function openList(id, tab = "items") {
       l.source.startsWith("youtube:") ? el("button", { class: "secondary", textContent: "Sækja ný lög frá YouTube", on: { click: async () => { await call("sync", { id }); flash("Sæki… opnaðu listann aftur eftir smá stund."); } } }) : null,
       el("button", { class: "danger", textContent: "Eyða lista", on: { click: async () => { if (confirm(`Eyða listanum „${l.name}“ alveg?`)) { await call("delete", { id }); home(); } } } })));
 
+  if (l.missing && l.missing.length) app.append(el("div", { class: "msg err" }, "Fann ekki á YouTube (bættu þeim við með leitinni hér fyrir neðan): ", l.missing.join(", ")));
+
   // Bæta við lagi: líma link eða leita
   const q = el("input", { placeholder: "Líma YouTube-link eða leita, t.d. Hjálmar Vagga Vagga" });
   const results = el("ul", { class: "items" });
