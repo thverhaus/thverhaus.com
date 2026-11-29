@@ -1,0 +1,3 @@
+package: name='is.hafid.mtv' versionCode='27' versionName='0.27' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'
+sdkVersion:'23'
+targetSdkVersion:'34'

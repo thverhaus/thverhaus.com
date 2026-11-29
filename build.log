@@ -1,0 +1,91 @@
+jar=/usr/local/lib/android/sdk/platforms/android-35/android.jar tools=/usr/local/lib/android/sdk/build-tools/34.0.0
+----------
+1. WARNING in /home/runner/work/thverhaus.com/thverhaus.com/hafid-mtv/src/is/hafid/mtv/AppUpdater.java (at line 5)
+	import android.app.ProgressDialog;
+	       ^^^^^^^^^^^^^^^^^^^^^^^^^^
+The type ProgressDialog is deprecated
+----------
+2. WARNING in /home/runner/work/thverhaus.com/thverhaus.com/hafid-mtv/src/is/hafid/mtv/AppUpdater.java (at line 27)
+	private ProgressDialog progress;
+	        ^^^^^^^^^^^^^^
+The type ProgressDialog is deprecated
+----------
+3. WARNING in /home/runner/work/thverhaus.com/thverhaus.com/hafid-mtv/src/is/hafid/mtv/AppUpdater.java (at line 46)
+	return Build.VERSION.SDK_INT >= 28 ? info.getLongVersionCode() : info.versionCode;
+	                                                                      ^^^^^^^^^^^
+The field PackageInfo.versionCode is deprecated
+----------
+4. WARNING in /home/runner/work/thverhaus.com/thverhaus.com/hafid-mtv/src/is/hafid/mtv/AppUpdater.java (at line 95)
+	progress = ProgressDialog.show(activity, "Uppfærsla", "Athuga nýjustu útgáfu…", true, false);
+	           ^^^^^^^^^^^^^^
+The type ProgressDialog is deprecated
+----------
+5. WARNING in /home/runner/work/thverhaus.com/thverhaus.com/hafid-mtv/src/is/hafid/mtv/AppUpdater.java (at line 95)
+	progress = ProgressDialog.show(activity, "Uppfærsla", "Athuga nýjustu útgáfu…", true, false);
+	                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+The method show(Context, CharSequence, CharSequence, boolean, boolean) from the type ProgressDialog is deprecated
+----------
+6. WARNING in /home/runner/work/thverhaus.com/thverhaus.com/hafid-mtv/src/is/hafid/mtv/AppUpdater.java (at line 146)
+	progress = new ProgressDialog(activity);
+	               ^^^^^^^^^^^^^^
+The type ProgressDialog is deprecated
+----------
+7. WARNING in /home/runner/work/thverhaus.com/thverhaus.com/hafid-mtv/src/is/hafid/mtv/AppUpdater.java (at line 146)
+	progress = new ProgressDialog(activity);
+	               ^^^^^^^^^^^^^^^^^^^^^^^^
+The constructor ProgressDialog(Context) is deprecated
+----------
+8. WARNING in /home/runner/work/thverhaus.com/thverhaus.com/hafid-mtv/src/is/hafid/mtv/AppUpdater.java (at line 148)
+	progress.setProgressStyle(ProgressDialog.STYLE_HORIZONTAL); progress.setMax(100);
+	         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+The method setProgressStyle(int) from the type ProgressDialog is deprecated
+----------
+9. WARNING in /home/runner/work/thverhaus.com/thverhaus.com/hafid-mtv/src/is/hafid/mtv/AppUpdater.java (at line 148)
+	progress.setProgressStyle(ProgressDialog.STYLE_HORIZONTAL); progress.setMax(100);
+	                          ^^^^^^^^^^^^^^
+The type ProgressDialog is deprecated
+----------
+10. WARNING in /home/runner/work/thverhaus.com/thverhaus.com/hafid-mtv/src/is/hafid/mtv/AppUpdater.java (at line 148)
+	progress.setProgressStyle(ProgressDialog.STYLE_HORIZONTAL); progress.setMax(100);
+	                                         ^^^^^^^^^^^^^^^^
+The field ProgressDialog.STYLE_HORIZONTAL is deprecated
+----------
+11. WARNING in /home/runner/work/thverhaus.com/thverhaus.com/hafid-mtv/src/is/hafid/mtv/AppUpdater.java (at line 148)
+	progress.setProgressStyle(ProgressDialog.STYLE_HORIZONTAL); progress.setMax(100);
+	                                                                     ^^^^^^^^^^^
+The method setMax(int) from the type ProgressDialog is deprecated
+----------
+12. WARNING in /home/runner/work/thverhaus.com/thverhaus.com/hafid-mtv/src/is/hafid/mtv/AppUpdater.java (at line 178)
+	public void run() { if (progress != null) progress.setProgress(percent); }
+	                                                   ^^^^^^^^^^^^^^^^^^^^
+The method setProgress(int) from the type ProgressDialog is deprecated
+----------
+13. WARNING in /home/runner/work/thverhaus.com/thverhaus.com/hafid-mtv/src/is/hafid/mtv/AppUpdater.java (at line 241)
+	Intent intent = new Intent(Intent.ACTION_INSTALL_PACKAGE).setDataAndType(uri, "application/vnd.android.package-archive")
+	                                  ^^^^^^^^^^^^^^^^^^^^^^
+The field Intent.ACTION_INSTALL_PACKAGE is deprecated
+----------
+----------
+14. WARNING in /home/runner/work/thverhaus.com/thverhaus.com/hafid-mtv/src/is/hafid/mtv/AudioDiagnosticService.java (at line 45)
+	projection=pm.getMediaProjection(Activity.RESULT_OK,(Intent)intent.getParcelableExtra("consent"));
+	                                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+The method getParcelableExtra(String) from the type Intent is deprecated
+----------
+----------
+15. WARNING in /home/runner/work/thverhaus.com/thverhaus.com/hafid-mtv/src/is/hafid/mtv/DspTrial.java (at line 6)
+	import android.os.Build;
+	       ^^^^^^^^^^^^^^^^
+The import android.os.Build is never used
+----------
+----------
+16. WARNING in /home/runner/work/thverhaus.com/thverhaus.com/hafid-mtv/src/is/hafid/mtv/MainActivity.java (at line 6)
+	WebView web; FrameLayout video; ImageView logo; LinearLayout root,toolbar,body,menu,preview; TextView heading,status,pageText; GridLayout grid; Button fullButton; boolean full=false; String section="Rásir / playlistar"; JSONArray items=new JSONArray(); int page=0; Handler timer=new Handler(); String pageBootstrap,catalogJson,christmasJson,afterDarkJson,listsJson;Button adsButton,icelandButton,christmasButtonRef;boolean serverAdsDefault=false;JSONArray hideOwn=new JSONArray(); boolean destroyed=false; Button audioButton,compressorButton; boolean audioEnabled=true,audioFetching=false,audioCacheLoaded=false; JSONObject audioCache=new JSONObject(); java.util.Map<String,Long> audioFailures=new java.util.HashMap<String,Long>();
+	                                                                                                                                                                                                                                                                                           ^^^^^^^^^
+The constructor Handler() is deprecated
+----------
+17. WARNING in /home/runner/work/thverhaus.com/thverhaus.com/hafid-mtv/src/is/hafid/mtv/MainActivity.java (at line 8)
+	int dp(int n){return (int)(n*getResources().getDisplayMetrics().density+.5f);} void immersive(){getWindow().getDecorView().setSystemUiVisibility(5894);}
+	                                                                                                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+The method setSystemUiVisibility(int) from the type View is deprecated
+----------
+17 problems (17 warnings)

@@ -1,0 +1,86 @@
+== /opp/
+200 1659
+37:          <h3>Hafið MTV</h3>
+38:          <p>Tónlistarmyndbönd allan daginn fyrir Hafið. Í Downloader: thverhaus.com/mtv.apk</p>
+39:          <a class="button" href="/mtv.apk">Sækja</a><span class="meta">.apk, 1,5 MB, útgáfa 0.27</span>
+
+== /mtv/latest.json
+200 454
+{
+  "versionCode": 27,
+  "versionName": "0.27",
+  "minSdk": 23,
+  "apkUrl": "https://thverhaus.com/mtv/releases/Hafid-mtv-0.27.apk",
+  "sizeBytes": 1572536,
+  "sha256": "ee48a8e23211b8ec3dac437438686d1776847c0c779d43430320fcf4401796d7",
+  "notes": "Uppfærslur og listar koma nú frá thverhaus.com. Listunum er stjórnað á thverhaus.com/mtv/stjorn. Nýir listar: Grunge og 90s Alternative. Takki fyrir auglýsingar á milli laga (sjálfgefið af)."
+}
+
+== /api/mtv/lists.json
+200 793891
+{"format":1,"version":150,"generated":"2026-11-29T21:56:40.569Z","liveUpstream":["thisday"],"hideOwn":[],"adsDefault":false,"lists":[{"id":"120-minutes","name":"120 Minutes","icon":"📺","ids":["-0AkMPAQ-h0","-0ZBGxyNXQ4","-155Ulapodc","-1pfBw53amc","-3FC1QpYTyc","-3VinjZRqlk","-3YZm2HzwwE","-5fjnvfeE7A","-6X0rOC32AA","-6gUJd_kLF0","-6qkXMKmzAs","-77E5wdffao","-A8D-faDNkM","-ALRLZQf42s","-AUCSkHCrwY","-AeRMrZCPGk","-CSVASrPXV8","-DcA0p8Tvnk","-DjpNgrocKo","-F1TmBygqp8","-G8kBS7BLHI","-GiCfqQEEwk","-I6UpF6UHWg","-IA5MP0mtR4","-IQKsrXDHrg","-JGzFmfyIXU","-JJAXwAaA2w","-KDS_NuXYHI","-KT-r2vHeMM"
+== /mtv/stjorn/
+200 492
+<!doctype html>
+<html lang="is">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Hafið MTV – listar</title>
+  <link rel="stylesheet" href="stjorn.css">
+</head>
+<body>
+  <header><h1>📺 Hafið MTV</h1><span id="busy"></span><button id="logout" class="link" hidden>Skrá út</button></header>
+  <main id="app"><p>Hleð…</p></main>
+  <script src="stjorn.js"></script>
+</body>
+</html>
+
+== listar 150
+120-minutes 5964
+club-mtv 226
+country 1601
+eurovision-2026 35
+family-friendly 751
+guitar-center-sessions 90
+headbangers-ball 1677
+k-pop 320
+kexp 370
+kexp-seattle 2917
+rage 1445
+later-jools-holland 156
+live-aid-1985 55
+metal-blade-records 3060
+mtv-1st-day 90
+mtv-70s 230
+mtv-80s 3446
+mtv-90s 4430
+mtv-2000s 4939
+mtv-2010s 4526
+mtv-2020s 7868
+mtv-fuse 1679
+mtv-jams 1510
+mtv-spring-break 42
+mtv-uk 1361
+mtv2 579
+new-wave 434
+sub-pop-records 863
+the-beatles 226
+top-of-the-pops 108
+unplugged-live-sessions 1060
+vh1-pop-up-video 156
+vh1-smooth 94
+yacht-rock 279
+yo-mtv-raps 982
+hair-metal 292
+britpop 271
+disco 261
+funk 293
+jazz 274
+blues 319
+austin-city-limits 557
+commercials 307
+90s-alternative 99
+grunge 150
+eurovision-allra-tima 94

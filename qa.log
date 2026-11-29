@@ -1,0 +1,54 @@
+== qa/v027/test-lists.cjs
+PASS channel menu: own lists, thverhaus lists, live upstream only
+PASS per-list unplayed bag persists across restart
+PASS lists over 6000 songs keep their history
+PASS commercials off by default
+PASS commercials on: inserted between songs in own lists
+PASS live update keeps playing song, applies edits
+PASS hiding and invalid data
+PASS bootstrap does not stack wrappers
+== qa/v026/test-owned-shuffle.cjs
+CHANNEL AfterDark
+PASS restart/update keeps unplayed order and does not replay consumed songs
+PASS unchanged sync neither restarts nor reshuffles or reinserts played songs
+PASS catalogue additions/removals preserve retained order and exclude consumed tracks
+PASS every ID once per cycle and no immediate repeat across cycle boundary
+PASS explicit selection honored without duplicates in remaining queue
+PASS other channels and commercials unchanged; bootstrap does not stack wrappers
+PASS repeated polling of current song does not repeatedly write storage
+PASS corrupt storage fallback and single-item list
+CHANNEL Iceland
+PASS restart/update keeps unplayed order and does not replay consumed songs
+PASS unchanged sync neither restarts nor reshuffles or reinserts played songs
+PASS catalogue additions/removals preserve retained order and exclude consumed tracks
+PASS every ID once per cycle and no immediate repeat across cycle boundary
+PASS explicit selection honored without duplicates in remaining queue
+PASS other channels and commercials unchanged; bootstrap does not stack wrappers
+PASS repeated polling of current song does not repeatedly write storage
+PASS corrupt storage fallback and single-item list
+CHANNEL Christmas
+PASS restart/update keeps unplayed order and does not replay consumed songs
+PASS unchanged sync neither restarts nor reshuffles or reinserts played songs
+PASS catalogue additions/removals preserve retained order and exclude consumed tracks
+PASS every ID once per cycle and no immediate repeat across cycle boundary
+PASS explicit selection honored without duplicates in remaining queue
+PASS other channels and commercials unchanged; bootstrap does not stack wrappers
+PASS repeated polling of current song does not repeatedly write storage
+PASS corrupt storage fallback and single-item list
+PASS three channels coexist, retain separate bags across switches and do not stack wrappers
+== qa/v024/test-frame.cjs
+PASS default OFF has no audio/timer activity
+PASS start waits for playback without ending session
+PASS beyond two minutes: processing remains active until explicit stop
+PASS pause/return retains same live processing path
+PASS buffering with temporarily empty source is not a failed song
+PASS next song reuses source and resets previous dynamics/metrics
+PASS media-element replacement requests controlled reattachment
+PASS only explicit stop disables processing and restores original player
+PASS unsupported song leaves original path and retains intent for next
+PASS native self-test failure does not create a retry loop
+PASS silence keeps compressor connected and does not restore/reload player
+PASS rapid stop/start cannot close new context
+== qa/v023/test-builtin.cjs
+PASS calibration compensates simulated makeup gain; native graph reset preserves source and calibration is reused
+PASS invalid, absent compression or unexpected gain fails before media attachment
