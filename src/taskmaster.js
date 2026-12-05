@@ -1,0 +1,176 @@
+// Taskmaster-stigatafla (thverhaus.com/taskmaster) – eitt Durable Object geymir allt.
+// Allir geta séð stigatöfluna; bara þeir sem kunna PIN sjá tasks og geta breytt.
+import { DurableObject } from "cloudflare:workers";
+import SEED from "./taskmaster-seed.json";
+
+// sha256("tm-import:" + token). Tokeninn sjálfur er aldrei í kóða.
+const IMPORT_HASH = "27bc5503734db2943d7c3e171989b72dcba35c091bf10872f86a6ef1481ff1d6";
+const COLS = ["players", "points", "tasks"];
+const ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
+const MAX_BYTES = 900 * 1024;
+
+const enc = new TextEncoder();
+async function sha256Bytes(text) {
+  return new Uint8Array(await crypto.subtle.digest("SHA-256", enc.encode(text)));
+}
+async function sha256Hex(text) {
+  return [...(await sha256Bytes(text))].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+
+function json(body, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
+  });
+}
+
+const isObj = (v) => v && typeof v === "object" && !Array.isArray(v);
+function deepMerge(base, patch) {
+  const out = { ...base };
+  for (const [k, v] of Object.entries(patch)) out[k] = isObj(v) && isObj(base[k]) ? deepMerge(base[k], v) : v;
+  return out;
+}
+
+export async function handleTaskmaster(request, env) {
+  const stub = env.TM.get(env.TM.idFromName("main"));
+  return stub.fetch(request);
+}
+
+export class TaskmasterStore extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.fails = 0;
+    this.lockUntil = 0;
+    ctx.blockConcurrencyWhile(async () => {
+      this.data = (await ctx.storage.get("data")) || { players: {}, points: {}, tasks: {} };
+      this.pinHash = (await ctx.storage.get("pinHash")) || null;
+      this.rev = (await ctx.storage.get("rev")) || 0;
+    });
+  }
+
+  async checkPin(pin) {
+    if (!this.pinHash || typeof pin !== "string" || !pin) return false;
+    if (Date.now() < this.lockUntil) return false;
+    const ok = (await sha256Hex("tm-pin:" + pin)) === this.pinHash;
+    if (!ok && ++this.fails >= 15) {
+      this.fails = 0;
+      this.lockUntil = Date.now() + 5 * 60 * 1000;
+    }
+    if (ok) this.fails = 0;
+    return ok;
+  }
+
+  view(admin) {
+    const d = this.data;
+    if (admin) return { type: "state", admin: true, pinSet: true, rev: this.rev, data: d };
+    // Áhorfendur: bara nöfn, lið og stig – engin tasks (svo enginn sjái þrautirnar fyrirfram)
+    const players = {};
+    for (const [id, p] of Object.entries(d.players)) players[id] = { name: p.name, team: p.team || "", created: p.created || 0 };
+    const points = {};
+    for (const [id, q] of Object.entries(d.points)) points[id] = { c: q.c || "", team: q.team || "", n: q.n, task: q.task || "" };
+    return { type: "state", admin: false, pinSet: !!this.pinHash, rev: this.rev, data: { players, points, tasks: {} } };
+  }
+
+  broadcast() {
+    for (const ws of this.ctx.getWebSockets()) {
+      const a = ws.deserializeAttachment() || {};
+      try { ws.send(JSON.stringify(this.view(!!a.admin))); } catch {}
+    }
+  }
+
+  async save() {
+    this.rev++;
+    await this.ctx.storage.put({ data: this.data, rev: this.rev });
+    this.broadcast();
+  }
+
+  applyOps(ops) {
+    if (!Array.isArray(ops) || ops.length > 200) return "bad_ops";
+    const next = { players: { ...this.data.players }, points: { ...this.data.points }, tasks: { ...this.data.tasks } };
+    for (const o of ops) {
+      if (!o || !COLS.includes(o.col) || typeof o.id !== "string" || !ID_RE.test(o.id)) return "bad_op";
+      const col = next[o.col];
+      if (o.op === "delete") delete col[o.id];
+      else if (o.op === "set") { if (!isObj(o.data)) return "bad_data"; col[o.id] = o.data; }
+      else if (o.op === "update") { if (!isObj(o.data)) return "bad_data"; if (col[o.id]) col[o.id] = deepMerge(col[o.id], o.data); }
+      else return "bad_op";
+    }
+    if (JSON.stringify(next).length > MAX_BYTES) return "too_big";
+    this.data = next;
+    return null;
+  }
+
+  async fetch(request) {
+    const url = new URL(request.url);
+    const path = url.pathname.replace(/^\/api\/tm/, "");
+
+    if (path === "/ws") {
+      if (request.headers.get("Upgrade") !== "websocket") return json({ error: "upgrade" }, 426);
+      const [client, server] = Object.values(new WebSocketPair());
+      this.ctx.acceptWebSocket(server);
+      server.serializeAttachment({ admin: false });
+      return new Response(null, { status: 101, webSocket: client });
+    }
+
+    if (path === "/state" && request.method === "GET") {
+      const admin = await this.checkPin(request.headers.get("X-PIN") || "");
+      return json(this.view(admin));
+    }
+
+    if (path === "/pin" && request.method === "POST") {
+      const body = await request.json().catch(() => ({}));
+      const pin = typeof body.pin === "string" ? body.pin.trim() : "";
+      if (!this.pinHash) {
+        if (pin.length < 4 || pin.length > 40) return json({ ok: false, error: "short" }, 400);
+        this.pinHash = await sha256Hex("tm-pin:" + pin);
+        await this.ctx.storage.put("pinHash", this.pinHash);
+        return json({ ok: true, created: true });
+      }
+      if (Date.now() < this.lockUntil) return json({ ok: false, error: "locked" }, 429);
+      return json({ ok: await this.checkPin(pin) });
+    }
+
+    if (path === "/ops" && request.method === "POST") {
+      const body = await request.json().catch(() => ({}));
+      if (!(await this.checkPin(body.pin))) return json({ ok: false, error: "pin" }, 401);
+      const err = this.applyOps(body.ops);
+      if (err) return json({ ok: false, error: err }, 400);
+      await this.save();
+      return json({ ok: true, rev: this.rev });
+    }
+
+    // Einnota innflutningur á gögnum (bara ef allt er tómt)
+    if (path === "/import" && request.method === "GET") {
+      const token = url.searchParams.get("token") || "";
+      if ((await sha256Hex("tm-import:" + token)) !== IMPORT_HASH) return json({ ok: false }, 403);
+      if (Object.keys(this.data.players).length || Object.keys(this.data.tasks).length) return json({ ok: false, error: "not_empty" });
+      const key = await crypto.subtle.importKey("raw", await sha256Bytes("tm-key:" + token), "AES-GCM", false, ["decrypt"]);
+      const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(SEED.iv) }, key, b64(SEED.ct));
+      const seed = JSON.parse(new TextDecoder().decode(plain));
+      this.data = { players: seed.players || {}, points: seed.points || {}, tasks: seed.tasks || {} };
+      await this.save();
+      return json({ ok: true, players: Object.keys(this.data.players).length, tasks: Object.keys(this.data.tasks).length });
+    }
+
+    return json({ error: "not_found" }, 404);
+  }
+
+  async webSocketMessage(ws, message) {
+    let msg = {};
+    try { msg = JSON.parse(message); } catch { return; }
+    if (msg.type === "auth") {
+      const admin = await this.checkPin(msg.pin || "");
+      ws.serializeAttachment({ admin });
+      ws.send(JSON.stringify(this.view(admin)));
+    } else if (msg.type === "hello") {
+      ws.send(JSON.stringify(this.view(false)));
+    } else if (msg.type === "ping") {
+      ws.send('{"type":"pong"}');
+    }
+  }
+
+  async webSocketClose(ws, code) {
+    try { ws.close(code, "bye"); } catch {}
+  }
+}

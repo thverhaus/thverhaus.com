@@ -1,6 +1,8 @@
 import { DurableObject } from "cloudflare:workers";
 import { handleMtv, scheduledMtv } from "./mtv.js";
 export { MtvStore } from "./mtv.js";
+import { handleTaskmaster } from "./taskmaster.js";
+export { TaskmasterStore } from "./taskmaster.js";
 
 // Parakóði: stafróf án stafa sem er auðvelt að rugla saman (0/O, 1/I/L).
 const ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
@@ -137,6 +139,7 @@ export default {
     const { pathname } = new URL(request.url);
 
     if (pathname.startsWith("/api/mtv/")) return handleMtv(request, env);
+    if (pathname.startsWith("/api/tm/")) return handleTaskmaster(request, env);
 
     if (pathname === "/api/pair") {
       return request.method === "POST" ? createPair(env) : json({ error: "method" }, 405);
