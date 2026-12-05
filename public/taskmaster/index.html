@@ -1098,9 +1098,23 @@ var __spreadValues = (a, b) => {
   return a;
 };
 var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
-{
-  let wav2 = function(secs3, fn) {
-    const sr = 22050, len = Math.floor(sr * secs3), b = new ArrayBuffer(44 + len * 2), v = new DataView(b);
+(function() {
+  const $ = (id) => document.getElementById(id);
+  const TEAMS = ["A", "B", "C"], PRESETS = [60, 120, 300, 600];
+  let db = null, people = [], points = [], tasks = [], editing = false, editTask = null, openTasks = /* @__PURE__ */ new Set(), busy = /* @__PURE__ */ new Set(), ready = { c: false, p: false, t: false }, rang = /* @__PURE__ */ new Set();
+  const esc = (s) => String(s != null ? s : "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const status = (t) => $("status").textContent = t;
+  const sum = (f) => points.filter(f).reduce((a, p) => a + (Number(p.n) || 0), 0);
+  const teamOf = (id) => (people.find((p) => p.id === id) || {}).team || "";
+  const total = (p) => sum((q) => q.c === p.id) + (p.team ? sum((q) => q.team === p.team && !q.c) : 0);
+  const badge = (t) => t ? '<span class="badge '.concat(esc(t), '">Team ').concat(esc(t), "</span>") : "";
+  const mmss = (s) => {
+    s = Math.max(0, Math.ceil(s));
+    return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+  };
+  const pm = (sc, label, key) => '<button class="pm minus" data-a="minus" data-k="'.concat(key, '" type="button" aria-label="Minus point for ').concat(label, '">\u2212</button><div class="sc">').concat(sc, '</div><button class="pm plus" data-a="plus" data-k="').concat(key, '" type="button" aria-label="Point for ').concat(label, '">+</button>');
+  function wav(secs2, fn) {
+    const sr = 22050, len = Math.floor(sr * secs2), b = new ArrayBuffer(44 + len * 2), v = new DataView(b);
     const w = (o, s) => {
       for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i));
     };
@@ -1120,7 +1134,24 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     const a = new Audio();
     a.src = URL.createObjectURL(new Blob([b], { type: "audio/wav" }));
     return a;
-  }, unlock2 = function() {
+  }
+  const audio = wav(3, /* @__PURE__ */ (() => {
+    let ph = 0;
+    const sr = 22050;
+    return (t) => {
+      const c = t % 0.75;
+      if (c >= 0.6) return 0;
+      const f = 380 + c / 0.6 * 900;
+      ph += 2 * Math.PI * f / sr;
+      const env = Math.min(1, c / 0.02, (0.6 - c) / 0.03);
+      return env * (Math.sin(ph) * 0.75 + Math.sin(ph * 3) * 0.15);
+    };
+  })());
+  const beep = wav(0.25, (t) => Math.sin(2 * Math.PI * 660 * t) * Math.min(1, t / 0.01) * (1 - t / 0.25));
+  const goSnd = wav(0.7, (t) => Math.sin(2 * Math.PI * 1320 * t) * Math.min(1, t / 0.01) * (1 - t / 0.7));
+  const SOUNDS = [audio, beep, goSnd];
+  let unlocked = false;
+  function unlock() {
     if (unlocked) return;
     unlocked = true;
     for (const s of SOUNDS) {
@@ -1139,7 +1170,9 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
         unlocked = false;
       }
     }
-  }, play2 = function(s) {
+  }
+  document.addEventListener("pointerdown", unlock, true);
+  function play(s) {
     try {
       s.muted = false;
       s.currentTime = 0;
@@ -1148,15 +1181,27 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       });
     } catch (e) {
     }
-  }, ring2 = function() {
-    play2(audio);
-  }, pickVoice2 = function() {
+  }
+  function ring() {
+    play(audio);
+  }
+  const SS = window.speechSynthesis;
+  let voice = null;
+  function pickVoice() {
     try {
       const vs = SS.getVoices();
       voice = vs.find((v) => /Daniel/.test(v.name) && /en-GB/i.test(v.lang)) || vs.find((v) => /en-GB/i.test(v.lang)) || vs.find((v) => /^en/i.test(v.lang)) || null;
     } catch (e) {
     }
-  }, say2 = function(text, cancel) {
+  }
+  if (SS) {
+    pickVoice();
+    try {
+      SS.onvoiceschanged = pickVoice;
+    } catch (e) {
+    }
+  }
+  function say(text, cancel) {
     if (!SS) return false;
     try {
       if (cancel) SS.cancel();
@@ -1172,13 +1217,17 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     } catch (e) {
       return false;
     }
-  }, view2 = function() {
+  }
+  const count = (n) => ["", "One", "Two", "Three"][n] || String(n);
+  const mine = /* @__PURE__ */ new Set();
+  let admin = false, pinSet = true;
+  function view() {
     const h = location.hash.slice(1);
     document.body.classList.toggle("proj", h === "projector");
     if (h === "projector") {
-      startSnow2();
+      startSnow();
       keepAwake();
-      render2();
+      render();
       return;
     }
     let v = ["tasks", "scores"].includes(h) ? h : "players";
@@ -1192,17 +1241,23 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     $("v-lock").classList.toggle("hide", !locked);
     $("lockh").textContent = pinSet ? "Enter PIN" : "Choose a PIN";
     $("lockp").textContent = pinSet ? "Only the host can see the tasks and give points." : "First time here: choose a PIN (at least 4 characters). You will need it on every device you use to give points.";
-  }, dispTitle2 = function(t) {
+  }
+  addEventListener("hashchange", view);
+  const sortedTasks = (kind) => tasks.filter((t) => t.kind === kind).sort((a, b) => (a.order || 0) - (b.order || 0));
+  function dispTitle(t) {
     const list = sortedTasks(t.kind), i = list.findIndex((x) => x.id === t.id) + 1, base = String(t.title || "").replace(/^(team\s*)?task\s*\d+\s*[:.\-–]?\s*/i, "");
     return (t.kind === "team" ? "Team task " : "Task ") + i + (base ? ": " + base : "");
-  }, clockHTML2 = function(t) {
+  }
+  const RAND = [3, 5, 5, 8, 10, 12, 15, 20, 20, 25, 30];
+  function clockHTML(t) {
     if (t.mode === "random") {
       const run2 = t.endsAt && t.endsAt > Date.now(), r = Number(t.round) || 0;
       return '<div class="clock'.concat(run2 ? " run" : "", '" data-clock="').concat(esc(t.id), '"><div style="font-weight:700;color:#d6a9a6">').concat(r ? "Runner " + r : "Random runs", '</div>\n      <div class="tm2" data-left="').concat(esc(t.id), '">').concat(run2 ? mmss((t.endsAt - Date.now()) / 1e3) : r ? "TIME'S UP" : "?", '</div>\n      <div class="ctl">').concat(run2 ? '<button class="stop" data-a="tstop" data-id="'.concat(esc(t.id), '" type="button">Stop</button>') : r ? '<button class="go" data-a="rnext" data-id="'.concat(esc(t.id), '" type="button">Next runner</button><button class="stop" data-a="rreset" data-id="').concat(esc(t.id), '" type="button">Reset</button>') : '<button class="go" data-a="rnext" data-id="'.concat(esc(t.id), '" type="button">Start</button>'), "</div></div>");
     }
     const run = t.endsAt && t.endsAt > Date.now(), dur = Number(t.timer) || 60;
     return '<div class="clock'.concat(run ? " run" : "", '" data-clock="').concat(esc(t.id), '"><div class="tm2" data-left="').concat(esc(t.id), '">').concat(mmss(run ? (t.endsAt - Date.now()) / 1e3 : dur), '</div>\n    <div class="ctl">').concat(run ? '<button class="stop" data-a="tstop" data-id="'.concat(esc(t.id), '" type="button">Stop</button>') : '<button class="go" data-a="tgo" data-id="'.concat(esc(t.id), '" type="button">Start ').concat(mmss(dur), "</button>"), "</div>\n    ").concat(run ? "" : '<div class="pre">'.concat(PRESETS.map((s) => '<button class="'.concat(s === dur ? "on" : "", '" data-a="tset" data-id="').concat(esc(t.id), '" data-s="').concat(s, '" type="button">').concat(mmss(s), "</button>")).join(""), "</div>"), "</div>");
-  }, taskHTML2 = function(t) {
+  }
+  function taskHTML(t) {
     const team = t.kind === "team", open = openTasks.has(t.id);
     let inner;
     if (editTask === t.id) {
@@ -1251,19 +1306,20 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       }).join("") : '<div class="empty">Add players first.</div>';
       const lst = Array.isArray(t.list) && t.list.length ? t.list : null, onScr = ((state.screen || {}).main || {}).task === t.id && ((state.screen || {}).main || {}).show === "list";
       inner = "".concat(t.desc ? '<div class="desc">'.concat(esc(t.desc), "</div>") : "").concat(/^https:\/\//.test(t.img || "") ? '<div class="scr"><button type="button" data-a="pic" data-id="'.concat(esc(t.id), '">\u{1F5BC}\uFE0F Show picture</button></div>') : "").concat(lst ? '<div class="desc"><b>On the projector</b> (\u25B6 = test the '.concat(CLIP, "-second clip here)").concat(lst.map((x, i) => {
-        const c = (t.clips || [])[i] || {}, ok = !!ytId2(c.yt);
-        return '<div class="cl">'.concat(ok ? '<button type="button" class="yt" data-a="emb" data-y="'.concat(esc(ytId2(c.yt)), '" data-s="').concat(Number(c.start) || 0, '" aria-label="Play">\u25B6</button>') : '<span class="yt off">\u25B6</span>', "<span>").concat(i + 1, ". ").concat(esc(x)).concat(ok ? ' <small style="color:var(--muted)">from '.concat(fmt(Number(c.start) || 0), "</small>") : ' <small style="color:#b3121b">no YouTube link</small>', "</span></div>");
-      }).join(""), '</div><div class="scr"><button data-a="scron" data-id="').concat(esc(t.id), '" class="').concat(onScr ? "off" : "", '" type="button">').concat(onScr ? "List is on the projector" : "Show list on projector", '</button><button data-a="scroff" data-id="').concat(esc(t.id), '" class="').concat(onScr ? "" : "off", '" type="button">Show scoreboard</button></div>') : "").concat(t.notimer ? "" : clockHTML2(t)).concat(rows, '<div class="edt"><button data-a="tedit" data-id="').concat(esc(t.id), '" type="button">Edit task</button></div>');
+        const c = (t.clips || [])[i] || {}, ok = !!ytId(c.yt);
+        return '<div class="cl">'.concat(ok ? '<button type="button" class="yt" data-a="emb" data-y="'.concat(esc(ytId(c.yt)), '" data-s="').concat(Number(c.start) || 0, '" aria-label="Play">\u25B6</button>') : '<span class="yt off">\u25B6</span>', "<span>").concat(i + 1, ". ").concat(esc(x)).concat(ok ? ' <small style="color:var(--muted)">from '.concat(fmt(Number(c.start) || 0), "</small>") : ' <small style="color:#b3121b">no YouTube link</small>', "</span></div>");
+      }).join(""), '</div><div class="scr"><button data-a="scron" data-id="').concat(esc(t.id), '" class="').concat(onScr ? "off" : "", '" type="button">').concat(onScr ? "List is on the projector" : "Show list on projector", '</button><button data-a="scroff" data-id="').concat(esc(t.id), '" class="').concat(onScr ? "" : "off", '" type="button">Show scoreboard</button></div>') : "").concat(t.notimer ? "" : clockHTML(t)).concat(rows, '<div class="edt"><button data-a="tedit" data-id="').concat(esc(t.id), '" type="button">Edit task</button></div>');
     }
     const pts = team ? sum((q) => q.task === t.id) : sum((q) => q.task === t.id);
-    return '<details class="task'.concat(team ? " team" : "", '" data-id="').concat(esc(t.id), '"').concat(open ? " open" : "", "><summary>").concat(esc(dispTitle2(t)), "<span>").concat(team ? "Whole team scores" : pts + " pts", '</span></summary><div class="body">').concat(inner, "</div></details>");
-  }, render2 = function() {
+    return '<details class="task'.concat(team ? " team" : "", '" data-id="').concat(esc(t.id), '"').concat(open ? " open" : "", "><summary>").concat(esc(dispTitle(t)), "<span>").concat(team ? "Whole team scores" : pts + " pts", '</span></summary><div class="body">').concat(inner, "</div></details>");
+  }
+  function render() {
     if (document.activeElement && document.activeElement.closest && document.activeElement.closest("form.form")) return;
     const k = $("klist");
     $("edit").textContent = editing ? "Done" : "Remove players";
     k.innerHTML = people.length ? people.map((p) => '<div class="row" data-c="'.concat(esc(p.id), '">\n    <div class="nm">').concat(esc(p.name), '</div>\n    <div class="tm">').concat(TEAMS.map((t) => '<button class="tb'.concat(p.team === t ? " on" : "", '" data-a="team" data-t="').concat(t, '" type="button" aria-pressed="').concat(p.team === t, '">').concat(t, "</button>")).join(""), "</div>\n    ").concat(editing ? '<button class="del" data-a="del" type="button">Remove</button>' : pm(total(p), esc(p.name), "c:" + esc(p.id) + ":"), "\n  </div>")).join("") : '<div class="empty">No players yet. Type a name above.</div>';
     const solo = sortedTasks("solo"), team = sortedTasks("team");
-    $("tasks").innerHTML = (solo.length ? solo.map(taskHTML2).join("") : ready.t ? '<div class="empty">No tasks yet.</div>' : "") + (team.length ? '<div class="sect">Team tasks</div>' + team.map(taskHTML2).join("") : "");
+    $("tasks").innerHTML = (solo.length ? solo.map(taskHTML).join("") : ready.t ? '<div class="empty">No tasks yet.</div>' : "") + (team.length ? '<div class="sect">Team tasks</div>' + team.map(taskHTML).join("") : "");
     const ranked = people.map((p) => __spreadProps(__spreadValues({}, p), { sc: total(p) })).sort((a, b) => b.sc - a.sc || (a.created || 0) - (b.created || 0));
     const top = ranked.length ? Math.max(1, ranked[0].sc) : 1;
     let rank = 0, prev = null;
@@ -1286,7 +1342,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
         const li = document.createElement("li");
         li.textContent = it;
         const c = (scr.clips || [])[i];
-        if (c && ytId2(c.yt)) {
+        if (c && ytId(c.yt)) {
           li.tabIndex = 0;
           li.onclick = () => playClip(c, i);
           li.onkeydown = (e) => {
@@ -1295,13 +1351,61 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
         } else li.classList.add("noclip");
         ol.appendChild(li);
       });
-      markPlaying2();
+      markPlaying();
       ol.style.setProperty("--lc", scr.items.length > 6 ? 2 : 1);
     }
     const n = Math.max(1, people.length), cols = n <= 5 ? 1 : n <= 12 ? 2 : 3;
     $("board").style.setProperty("--cols", cols);
     $("board").style.gridTemplateRows = document.body.classList.contains("proj") ? "repeat(".concat(Math.ceil(n / cols), ",minmax(0,1fr))") : "";
-  }, ask2 = function(h, p) {
+  }
+  setInterval(() => {
+    const now = Date.now();
+    for (const t of tasks) {
+      if (!t.endsAt) continue;
+      const el = document.querySelector('[data-left="'.concat(CSS.escape(t.id), '"]'));
+      const left = (t.endsAt - now) / 1e3;
+      const sa = Number(t.startAt) || 0;
+      const loud = mine.has(t.id + t.endsAt);
+      if (sa && now < sa && t.endsAt > now) {
+        const n = Math.ceil((sa - now) / 1e3);
+        if (el) el.textContent = n;
+        const key = t.id + t.endsAt + "c" + n;
+        if (!rang.has(key) && sa - now < 3200) {
+          rang.add(key);
+          if (loud) say(count(n)) || play(beep);
+        }
+        continue;
+      }
+      if (sa && now < sa + 900 && t.endsAt > now) {
+        if (el) el.textContent = "GO!";
+        const key = t.id + t.endsAt + "go";
+        if (!rang.has(key) && now - sa < 1500) {
+          rang.add(key);
+          if (loud) say("Go!") || play(goSnd);
+        }
+        continue;
+      }
+      if (left > 0) {
+        if (el) el.textContent = mmss(left);
+      } else if (left > -5 && !rang.has(t.id + t.endsAt)) {
+        rang.add(t.id + t.endsAt);
+        if (loud) ring();
+        if (loud && t.mode === "random") setTimeout(() => {
+          say("Contestants, get back!", true);
+          say("Contestants, get back!");
+          say("Contestants, get back!");
+        }, 3e3);
+        render();
+        const c = document.querySelector('[data-clock="'.concat(CSS.escape(t.id), '"]'));
+        if (c) {
+          c.classList.add("done");
+          const d = c.querySelector(".tm2");
+          if (d) d.textContent = "TIME'S UP";
+        }
+      }
+    }
+  }, 250);
+  function ask(h, p) {
     return new Promise((res) => {
       $("dh").textContent = h;
       $("dp").textContent = p;
@@ -1315,12 +1419,36 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       $("dno").onclick = () => done(false);
       $("dyes").focus();
     });
-  }, ytId2 = function(u) {
+  }
+  async function act(fn) {
+    if (!db) {
+      status("Not connected");
+      return;
+    }
+    try {
+      await fn();
+    } catch (e) {
+      status(e && e.code === "pin" ? "Wrong PIN \u2013 enter it again" : "Not saved \u2013 check connection");
+      if (e && e.code === "pin") {
+        admin = false;
+        view();
+      }
+    }
+  }
+  const strip = (t) => {
+    const o = __spreadValues({}, t);
+    delete o.id;
+    return o;
+  };
+  const pt = (d) => ({ op: "set", col: "points", id: rid(), data: d });
+  const CLIP = 8;
+  function ytId(u) {
     u = String(u || "").trim();
     if (/^[A-Za-z0-9_-]{11}$/.test(u)) return u;
     const m = u.match(/(?:v=|youtu\.be\/|\/shorts\/|\/embed\/|\/live\/)([A-Za-z0-9_-]{11})/);
     return m ? m[1] : "";
-  }, secs2 = function(v) {
+  }
+  function secs(v) {
     v = String(v || "").trim();
     if (!v) return 0;
     if (/^\d+:\d{1,2}$/.test(v)) {
@@ -1328,7 +1456,10 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       return +a * 60 + +b;
     }
     return Math.max(0, parseInt(v) || 0);
-  }, ytLoad2 = function() {
+  }
+  const fmt = (s) => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+  let ytP = null, ytReady = null, ytStop = null, playingIdx = null;
+  function ytLoad() {
     if (ytReady) return ytReady;
     ytReady = new Promise((res) => {
       window.onYouTubeIframeAPIReady = () => {
@@ -1339,9 +1470,37 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       document.head.appendChild(sc);
     });
     return ytReady;
-  }, markPlaying2 = function() {
+  }
+  async function playClip(c, idx) {
+    const id = ytId(c && c.yt);
+    if (!id) {
+      status("No YouTube link for this song");
+      return;
+    }
+    const p = await ytLoad();
+    clearTimeout(ytStop);
+    playingIdx = idx;
+    $("ytbox").classList.add("on");
+    markPlaying();
+    const st = Number(c.start) || 0;
+    p.loadVideoById({ videoId: id, startSeconds: st, endSeconds: st + CLIP });
+    p.unMute();
+    p.setVolume(100);
+    ytStop = setTimeout(() => {
+      try {
+        p.pauseVideo();
+      } catch (e) {
+      }
+      $("ytbox").classList.remove("on");
+      playingIdx = null;
+      markPlaying();
+    }, CLIP * 1e3 + 1500);
+  }
+  function markPlaying() {
     document.querySelectorAll("#plo li").forEach((li, i) => li.classList.toggle("playing", i === playingIdx));
-  }, plusMinus2 = function(a, key) {
+  }
+  const S = () => db.collection("points"), K = () => db.collection("players"), T = () => db.collection("tasks");
+  function plusMinus(a, key) {
     const [kind, id, task] = key.split(":");
     const match = kind === "t" ? (q) => q.team === id && !q.c && q.task === task : (q) => q.c === id && (q.task || "") === (task || "");
     const want = a === "plus" ? -1 : 1;
@@ -1354,29 +1513,37 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     }
     const n = a === "plus" ? 1 : -1;
     act(() => S().add(kind === "t" ? { team: id, task: task || "", n, t: Date.now() } : { c: id, task: task || "", n, t: Date.now() }));
-  }, clickMain2 = function(e) {
+  }
+  document.addEventListener("click", (e) => {
+    try {
+      clickMain(e);
+    } catch (err) {
+      diag("click: " + (err && err.message));
+    }
+  });
+  function clickMain(e) {
     var _a;
     const b = e.target.closest("button[data-a]");
     if (!b) return;
     const a = b.dataset.a;
-    if (a === "plus" || a === "minus") return plusMinus2(a, b.dataset.k);
+    if (a === "plus" || a === "minus") return plusMinus(a, b.dataset.k);
     const tid = b.dataset.id, t = tasks.find((x) => x.id === tid);
     if (a === "tgo" && t) {
-      unlock2();
+      unlock();
       const st = Date.now() + 3e3, en = st + (Number(t.timer) || 60) * 1e3;
       mine.add(tid + en);
       rang.add(tid + en + "c3");
-      say2("Three", true) || play2(beep);
+      say("Three", true) || play(beep);
       act(() => T().doc(tid).update({ startAt: st, endsAt: en }));
       return;
     }
     if (a === "rnext" && t) {
-      unlock2();
+      unlock();
       const r = (Number(t.round) || 0) + 1, s = r === 1 ? 5 : RAND[Math.floor(Math.random() * RAND.length)];
       const st = Date.now() + 3e3, en = st + s * 1e3;
       mine.add(tid + en);
       rang.add(tid + en + "c3");
-      say2("Three", true) || play2(beep);
+      say("Three", true) || play(beep);
       act(() => T().doc(tid).update({ round: r, startAt: st, endsAt: en }));
       return;
     }
@@ -1417,7 +1584,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
         return;
       }
       if (a === "ereset") {
-        ask2("Reset this task?", "Everyone is back in round 1 and the points from this task are removed.").then((ok) => {
+        ask("Reset this task?", "Everyone is back in round 1 and the points from this task are removed.").then((ok) => {
           if (!ok) return;
           const ops = points.filter((q) => q.task === tid).map((q) => ({ op: "delete", col: "points", id: q.id }));
           ops.push({ op: "set", col: "tasks", id: tid, data: __spreadProps(__spreadValues({}, strip(t)), { round: 1, out: {}, done: false }) });
@@ -1448,7 +1615,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
         return;
       }
       if (a === "lfinish") {
-        ask2("Finish this task?", "Last one standing gets 3, out in the final round 2, out earlier 1. Missed it = the average.").then((ok) => {
+        ask("Finish this task?", "Last one standing gets 3, out in the final round 2, out earlier 1. Missed it = the average.").then((ok) => {
           if (!ok) return;
           const maxR = Math.max(0, ...Object.values(out).filter((o) => o > 0)), give = {};
           for (const p of people) {
@@ -1465,7 +1632,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
         return;
       }
       if (a === "lreset") {
-        ask2("Reset this task?", "Everyone is back in round 1 and the points from this task are removed.").then((ok) => {
+        ask("Reset this task?", "Everyone is back in round 1 and the points from this task are removed.").then((ok) => {
           if (!ok) return;
           const ops = points.filter((q) => q.task === tid).map((q) => ({ op: "delete", col: "points", id: q.id }));
           ops.push({ op: "set", col: "tasks", id: tid, data: __spreadProps(__spreadValues({}, strip(t)), { round: 1, out: {}, done: false }) });
@@ -1478,14 +1645,14 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       const pid = b.dataset.p, others = people.filter((p) => p.id !== pid);
       const vals = others.map((p) => sum((q) => q.c === p.id && q.task === tid)), avg = vals.length ? Math.round(vals.reduce((x, y) => x + y, 0) / vals.length) : 0;
       const who = (people.find((p) => p.id === pid) || {}).name || "";
-      ask2("Give the average?", "".concat(who, " gets ").concat(avg, " point").concat(avg === 1 ? "" : "s", " \u2013 the average of everyone else in this task. Do this after the task is finished.")).then((ok) => {
+      ask("Give the average?", "".concat(who, " gets ").concat(avg, " point").concat(avg === 1 ? "" : "s", " \u2013 the average of everyone else in this task. Do this after the task is finished.")).then((ok) => {
         if (!ok || !avg) return;
         act(() => S().add({ c: pid, task: tid, n: avg, avg: true, t: Date.now() }));
       });
       return;
     }
     if (a === "scron" && t) {
-      act(() => db.batch([{ op: "set", col: "screen", id: "main", data: { show: "list", task: tid, title: dispTitle2(t), items: (t.list || []).slice(0, 30), clips: (t.clips || []).slice(0, 30) } }]));
+      act(() => db.batch([{ op: "set", col: "screen", id: "main", data: { show: "list", task: tid, title: dispTitle(t), items: (t.list || []).slice(0, 30), clips: (t.clips || []).slice(0, 30) } }]));
       return;
     }
     if (a === "pic" && t && /^https:\/\//.test(t.img || "")) {
@@ -1522,17 +1689,17 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     }
     if (a === "tedit") {
       editTask = tid;
-      render2();
+      render();
       return;
     }
     if (a === "tcancel") {
       editTask = null;
       document.activeElement && document.activeElement.blur();
-      render2();
+      render();
       return;
     }
     if (a === "trm" && t) {
-      ask2("Delete task?", '"'.concat(t.title, '" and its points will be removed.')).then((ok) => {
+      ask("Delete task?", '"'.concat(t.title, '" and its points will be removed.')).then((ok) => {
         if (!ok) return;
         editTask = null;
         const ops = points.filter((q) => q.task === tid).map((q) => ({ op: "delete", col: "points", id: q.id }));
@@ -1549,25 +1716,79 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     }
     if (a === "del") {
       const p = people.find((x) => x.id === id);
-      ask2("Remove player?", "".concat(p ? p.name : "", " and all their points will be removed.")).then((ok) => {
+      ask("Remove player?", "".concat(p ? p.name : "", " and all their points will be removed.")).then((ok) => {
         if (!ok) return;
         const ops = points.filter((q) => q.c === id).map((q) => ({ op: "delete", col: "points", id: q.id }));
         ops.push({ op: "delete", col: "players", id });
         act(() => db.batch(ops));
       });
     }
-  }, addTask2 = function(kind) {
+  }
+  document.addEventListener("submit", (e) => {
+    const f = e.target.closest("form.form");
+    if (!f) return;
+    e.preventDefault();
+    const id = f.dataset.form;
+    const fd = new FormData(f);
+    const timer = Math.min(7200, Math.max(5, parseInt(fd.get("timer")) || 60));
+    editTask = null;
+    document.activeElement && document.activeElement.blur();
+    act(() => T().doc(id).update(__spreadValues(__spreadValues({ title: String(fd.get("title")).trim().slice(0, 60) || "Untitled", desc: String(fd.get("desc")).slice(0, 4e3), timer, notimer: !!fd.get("notimer"), img: /^https:\/\//.test(String(fd.get("img") || "").trim()) ? String(fd.get("img")).trim() : "" }, (() => {
+      const rows = String(fd.get("list") || "").split("\n").map((x) => x.trim()).filter(Boolean).slice(0, 30).map((r) => r.split("|").map((x) => x.trim()));
+      return { list: rows.map((r) => r[0]), clips: rows.map((r) => ({ yt: ytId(r[1] || ""), start: secs(r[2] || "") })) };
+    })()), ["elim", "last"].includes((tasks.find((x) => x.id === id) || {}).mode) ? {} : { mode: fd.get("random") ? "random" : "", round: 0, endsAt: 0 })));
+    render();
+  });
+  $("tasks").addEventListener("toggle", (e) => {
+    const d = e.target;
+    if (!d.dataset || !d.dataset.id) return;
+    d.open ? openTasks.add(d.dataset.id) : openTasks.delete(d.dataset.id);
+  }, true);
+  function addTask(kind) {
     const list = sortedTasks(kind), n = list.length + 1, order = (list.length ? Math.max(...list.map((x) => x.order || 0)) : 0) + 1;
     const ref = T().doc();
     openTasks.add(ref.id);
     editTask = ref.id;
     act(() => ref.set({ kind, order, title: (kind === "team" ? "Team task " : "Task ") + n, desc: "", timer: 60, endsAt: 0 }));
-  }, rid2 = function() {
+  }
+  $("addSolo").addEventListener("click", () => addTask("solo"));
+  $("addTeam").addEventListener("click", () => addTask("team"));
+  $("addf").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const n = $("nafn").value.trim();
+    if (!n) return;
+    $("nafn").value = "";
+    act(() => K().add({ name: n.slice(0, 40), team: "", created: Date.now() }));
+    $("nafn").focus();
+  });
+  $("edit").addEventListener("click", () => {
+    editing = !editing;
+    render();
+  });
+  $("reset").addEventListener("click", () => ask("Reset all points?", "Everyone goes back to 0, in all tasks. Names, teams and tasks stay.").then((ok) => {
+    if (!ok) return;
+    act(() => db.batch(points.map((q) => ({ op: "delete", col: "points", id: q.id }))));
+  }));
+  function rid() {
     const a = "abcdefghijklmnopqrstuvwxyz0123456789";
     let s = "";
     for (const b of crypto.getRandomValues(new Uint8Array(20))) s += a[b % 36];
     return s;
-  }, applyState2 = function(msg) {
+  }
+  const store = { get(k) {
+    try {
+      return localStorage.getItem(k);
+    } catch (e) {
+      return null;
+    }
+  }, set(k, v) {
+    try {
+      v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v);
+    } catch (e) {
+    }
+  } };
+  let pin = store.get("tmPin") || "", state = { players: {}, points: {}, tasks: {} }, rev = -1;
+  function applyState(msg) {
     admin = !!msg.admin;
     pinSet = msg.pinSet !== false;
     rev = msg.rev;
@@ -1576,11 +1797,13 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     points = Object.entries(state.points || {}).map(([id, d]) => __spreadValues({ id }, d));
     tasks = Object.entries(state.tasks || {}).map(([id, d]) => __spreadValues({ id }, d));
     ready.c = ready.p = ready.t = true;
-    if (admin) migrate2();
+    if (admin) migrate();
     status(admin ? "Connected \u2713" : "Live \u2713");
-    view2();
-    render2();
-  }, migrate2 = function() {
+    view();
+    render();
+  }
+  let migrating = false;
+  function migrate() {
     const sc = state.screen || {}, T0 = state.tasks || {};
     if (migrating || sc.mig && sc.mig.v >= 1 || !Object.keys(T0).length) return;
     migrating = true;
@@ -1604,7 +1827,8 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     }).finally(() => {
       migrating = false;
     });
-  }, applyLocal2 = function(ops) {
+  }
+  function applyLocal(ops) {
     const st = JSON.parse(JSON.stringify(state));
     for (const o of ops) {
       const c = st[o.col] || (st[o.col] = {});
@@ -1619,8 +1843,42 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
         c[o.id] = m(c[o.id], o.data);
       }
     }
-    applyState2({ admin, pinSet, rev, data: st });
-  }, connect2 = function() {
+    applyState({ admin, pinSet, rev, data: st });
+  }
+  async function send(ops) {
+    if (!ops.length) return;
+    applyLocal(ops);
+    const r = await fetch("/api/tm/ops", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pin, ops }) });
+    if (r.status === 401) {
+      pin = "";
+      store.set("tmPin", null);
+      connect();
+      throw { code: "pin" };
+    }
+    if (!r.ok) {
+      poll();
+      throw { code: "server" };
+    }
+  }
+  const docRef = (col, id) => ({ id, set: (d) => send([{ op: "set", col, id, data: d }]), update: (d) => send([{ op: "update", col, id, data: d }]), delete: () => send([{ op: "delete", col, id }]) });
+  db = { collection: (col) => ({ doc: (id) => docRef(col, id || rid()), add: async (d) => {
+    const id = rid();
+    await send([{ op: "set", col, id, data: d }]);
+    return docRef(col, id);
+  } }), batch: (ops) => send(ops) };
+  let ws = null, wsOk = false, retry = 0, pollT = null;
+  async function poll() {
+    try {
+      const r = await fetch("/api/tm/state", { headers: pin ? { "X-PIN": pin } : {}, cache: "no-store" });
+      if (r.ok) {
+        const m = await r.json();
+        if (m.rev !== rev || m.admin !== admin) applyState(m);
+      }
+    } catch (e) {
+      status("Offline \u2013 retrying\u2026");
+    }
+  }
+  function connect() {
     try {
       if (ws) {
         ws.onclose = null;
@@ -1645,7 +1903,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     ws.onmessage = (e) => {
       try {
         const m = JSON.parse(e.data);
-        if (m.type === "state") applyState2(m);
+        if (m.type === "state") applyState(m);
       } catch (err) {
       }
     };
@@ -1653,9 +1911,58 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       wsOk = false;
       status("Reconnecting\u2026");
       poll();
-      setTimeout(connect2, Math.min(1e4, 1e3 * ++retry));
+      setTimeout(connect, Math.min(1e4, 1e3 * ++retry));
     };
-  }, startSnow2 = function() {
+  }
+  setInterval(() => {
+    if (!wsOk && document.visibilityState === "visible") poll();
+    else if (ws && wsOk) try {
+      ws.send('{"type":"ping"}');
+    } catch (e) {
+    }
+  }, 3e3);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+      if (!wsOk) connect();
+      else poll();
+    }
+  });
+  $("lockf").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const v = $("pin").value.trim();
+    $("lockerr").textContent = "";
+    if (v.length < 4) {
+      $("lockerr").textContent = "At least 4 characters.";
+      return;
+    }
+    try {
+      const r = await fetch("/api/tm/pin", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pin: v }) });
+      const m = await r.json();
+      if (m.ok) {
+        pin = v;
+        store.set("tmPin", v);
+        $("pin").value = "";
+        connect();
+        poll();
+      } else $("lockerr").textContent = m.error === "locked" ? "Too many tries \u2013 wait 5 minutes." : "Wrong PIN.";
+    } catch (err) {
+      $("lockerr").textContent = "No connection.";
+    }
+  });
+  $("embx").addEventListener("click", () => {
+    $("embf").src = "about:blank";
+    $("emb").classList.add("hide");
+  });
+  $("pic").addEventListener("click", () => $("pic").classList.add("hide"));
+  $("logout").addEventListener("click", () => {
+    pin = "";
+    store.set("tmPin", null);
+    admin = false;
+    connect();
+    view();
+  });
+  let snowOn = false;
+  function startSnow() {
     if (snowOn) return;
     snowOn = true;
     const L = $("lights");
@@ -1693,299 +2000,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       }
       requestAnimationFrame(f);
     })(0);
-  }, diag2 = function(msg) {
-    try {
-      status("Error: " + String(msg).slice(0, 60));
-      if (!pin || diagSent > 20) return;
-      diagSent++;
-      fetch("/api/tm/ops", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pin, ops: [{ op: "set", col: "screen", id: "diag" + diagSent, data: { m: String(msg).slice(0, 400), ua: navigator.userAgent, t: Date.now() } }] }) });
-    } catch (e) {
-    }
-  };
-  var wav = wav2, unlock = unlock2, play = play2, ring = ring2, pickVoice = pickVoice2, say = say2, view = view2, dispTitle = dispTitle2, clockHTML = clockHTML2, taskHTML = taskHTML2, render = render2, ask = ask2, ytId = ytId2, secs = secs2, ytLoad = ytLoad2, markPlaying = markPlaying2, plusMinus = plusMinus2, clickMain = clickMain2, addTask = addTask2, rid = rid2, applyState = applyState2, migrate = migrate2, applyLocal = applyLocal2, connect = connect2, startSnow = startSnow2, diag = diag2;
-  const $ = (id) => document.getElementById(id);
-  const TEAMS = ["A", "B", "C"], PRESETS = [60, 120, 300, 600];
-  let db = null, people = [], points = [], tasks = [], editing = false, editTask = null, openTasks = /* @__PURE__ */ new Set(), busy = /* @__PURE__ */ new Set(), ready = { c: false, p: false, t: false }, rang = /* @__PURE__ */ new Set();
-  const esc = (s) => String(s != null ? s : "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-  const status = (t) => $("status").textContent = t;
-  const sum = (f) => points.filter(f).reduce((a, p) => a + (Number(p.n) || 0), 0);
-  const teamOf = (id) => (people.find((p) => p.id === id) || {}).team || "";
-  const total = (p) => sum((q) => q.c === p.id) + (p.team ? sum((q) => q.team === p.team && !q.c) : 0);
-  const badge = (t) => t ? '<span class="badge '.concat(esc(t), '">Team ').concat(esc(t), "</span>") : "";
-  const mmss = (s) => {
-    s = Math.max(0, Math.ceil(s));
-    return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
-  };
-  const pm = (sc, label, key) => '<button class="pm minus" data-a="minus" data-k="'.concat(key, '" type="button" aria-label="Minus point for ').concat(label, '">\u2212</button><div class="sc">').concat(sc, '</div><button class="pm plus" data-a="plus" data-k="').concat(key, '" type="button" aria-label="Point for ').concat(label, '">+</button>');
-  const audio = wav2(3, /* @__PURE__ */ (() => {
-    let ph = 0;
-    const sr = 22050;
-    return (t) => {
-      const c = t % 0.75;
-      if (c >= 0.6) return 0;
-      const f = 380 + c / 0.6 * 900;
-      ph += 2 * Math.PI * f / sr;
-      const env = Math.min(1, c / 0.02, (0.6 - c) / 0.03);
-      return env * (Math.sin(ph) * 0.75 + Math.sin(ph * 3) * 0.15);
-    };
-  })());
-  const beep = wav2(0.25, (t) => Math.sin(2 * Math.PI * 660 * t) * Math.min(1, t / 0.01) * (1 - t / 0.25));
-  const goSnd = wav2(0.7, (t) => Math.sin(2 * Math.PI * 1320 * t) * Math.min(1, t / 0.01) * (1 - t / 0.7));
-  const SOUNDS = [audio, beep, goSnd];
-  let unlocked = false;
-  document.addEventListener("pointerdown", unlock2, true);
-  const SS = window.speechSynthesis;
-  let voice = null;
-  if (SS) {
-    pickVoice2();
-    try {
-      SS.onvoiceschanged = pickVoice2;
-    } catch (e) {
-    }
   }
-  const count = (n) => ["", "One", "Two", "Three"][n] || String(n);
-  const mine = /* @__PURE__ */ new Set();
-  let admin = false, pinSet = true;
-  addEventListener("hashchange", view2);
-  const sortedTasks = (kind) => tasks.filter((t) => t.kind === kind).sort((a, b) => (a.order || 0) - (b.order || 0));
-  const RAND = [3, 5, 5, 8, 10, 12, 15, 20, 20, 25, 30];
-  setInterval(() => {
-    const now = Date.now();
-    for (const t of tasks) {
-      if (!t.endsAt) continue;
-      const el = document.querySelector('[data-left="'.concat(CSS.escape(t.id), '"]'));
-      const left = (t.endsAt - now) / 1e3;
-      const sa = Number(t.startAt) || 0;
-      const loud = mine.has(t.id + t.endsAt);
-      if (sa && now < sa && t.endsAt > now) {
-        const n = Math.ceil((sa - now) / 1e3);
-        if (el) el.textContent = n;
-        const key = t.id + t.endsAt + "c" + n;
-        if (!rang.has(key) && sa - now < 3200) {
-          rang.add(key);
-          if (loud) say2(count(n)) || play2(beep);
-        }
-        continue;
-      }
-      if (sa && now < sa + 900 && t.endsAt > now) {
-        if (el) el.textContent = "GO!";
-        const key = t.id + t.endsAt + "go";
-        if (!rang.has(key) && now - sa < 1500) {
-          rang.add(key);
-          if (loud) say2("Go!") || play2(goSnd);
-        }
-        continue;
-      }
-      if (left > 0) {
-        if (el) el.textContent = mmss(left);
-      } else if (left > -5 && !rang.has(t.id + t.endsAt)) {
-        rang.add(t.id + t.endsAt);
-        if (loud) ring2();
-        if (loud && t.mode === "random") setTimeout(() => {
-          say2("Contestants, get back!", true);
-          say2("Contestants, get back!");
-          say2("Contestants, get back!");
-        }, 3e3);
-        render2();
-        const c = document.querySelector('[data-clock="'.concat(CSS.escape(t.id), '"]'));
-        if (c) {
-          c.classList.add("done");
-          const d = c.querySelector(".tm2");
-          if (d) d.textContent = "TIME'S UP";
-        }
-      }
-    }
-  }, 250);
-  async function act(fn) {
-    if (!db) {
-      status("Not connected");
-      return;
-    }
-    try {
-      await fn();
-    } catch (e) {
-      status(e && e.code === "pin" ? "Wrong PIN \u2013 enter it again" : "Not saved \u2013 check connection");
-      if (e && e.code === "pin") {
-        admin = false;
-        view2();
-      }
-    }
-  }
-  const strip = (t) => {
-    const o = __spreadValues({}, t);
-    delete o.id;
-    return o;
-  };
-  const pt = (d) => ({ op: "set", col: "points", id: rid2(), data: d });
-  const CLIP = 8;
-  const fmt = (s) => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
-  let ytP = null, ytReady = null, ytStop = null, playingIdx = null;
-  async function playClip(c, idx) {
-    const id = ytId2(c && c.yt);
-    if (!id) {
-      status("No YouTube link for this song");
-      return;
-    }
-    const p = await ytLoad2();
-    clearTimeout(ytStop);
-    playingIdx = idx;
-    $("ytbox").classList.add("on");
-    markPlaying2();
-    const st = Number(c.start) || 0;
-    p.loadVideoById({ videoId: id, startSeconds: st, endSeconds: st + CLIP });
-    p.unMute();
-    p.setVolume(100);
-    ytStop = setTimeout(() => {
-      try {
-        p.pauseVideo();
-      } catch (e) {
-      }
-      $("ytbox").classList.remove("on");
-      playingIdx = null;
-      markPlaying2();
-    }, CLIP * 1e3 + 1500);
-  }
-  const S = () => db.collection("points"), K = () => db.collection("players"), T = () => db.collection("tasks");
-  document.addEventListener("click", (e) => {
-    try {
-      clickMain2(e);
-    } catch (err) {
-      diag2("click: " + (err && err.message));
-    }
-  });
-  document.addEventListener("submit", (e) => {
-    const f = e.target.closest("form.form");
-    if (!f) return;
-    e.preventDefault();
-    const id = f.dataset.form;
-    const fd = new FormData(f);
-    const timer = Math.min(7200, Math.max(5, parseInt(fd.get("timer")) || 60));
-    editTask = null;
-    document.activeElement && document.activeElement.blur();
-    act(() => T().doc(id).update(__spreadValues(__spreadValues({ title: String(fd.get("title")).trim().slice(0, 60) || "Untitled", desc: String(fd.get("desc")).slice(0, 4e3), timer, notimer: !!fd.get("notimer"), img: /^https:\/\//.test(String(fd.get("img") || "").trim()) ? String(fd.get("img")).trim() : "" }, (() => {
-      const rows = String(fd.get("list") || "").split("\n").map((x) => x.trim()).filter(Boolean).slice(0, 30).map((r) => r.split("|").map((x) => x.trim()));
-      return { list: rows.map((r) => r[0]), clips: rows.map((r) => ({ yt: ytId2(r[1] || ""), start: secs2(r[2] || "") })) };
-    })()), ["elim", "last"].includes((tasks.find((x) => x.id === id) || {}).mode) ? {} : { mode: fd.get("random") ? "random" : "", round: 0, endsAt: 0 })));
-    render2();
-  });
-  $("tasks").addEventListener("toggle", (e) => {
-    const d = e.target;
-    if (!d.dataset || !d.dataset.id) return;
-    d.open ? openTasks.add(d.dataset.id) : openTasks.delete(d.dataset.id);
-  }, true);
-  $("addSolo").addEventListener("click", () => addTask2("solo"));
-  $("addTeam").addEventListener("click", () => addTask2("team"));
-  $("addf").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const n = $("nafn").value.trim();
-    if (!n) return;
-    $("nafn").value = "";
-    act(() => K().add({ name: n.slice(0, 40), team: "", created: Date.now() }));
-    $("nafn").focus();
-  });
-  $("edit").addEventListener("click", () => {
-    editing = !editing;
-    render2();
-  });
-  $("reset").addEventListener("click", () => ask2("Reset all points?", "Everyone goes back to 0, in all tasks. Names, teams and tasks stay.").then((ok) => {
-    if (!ok) return;
-    act(() => db.batch(points.map((q) => ({ op: "delete", col: "points", id: q.id }))));
-  }));
-  const store = { get(k) {
-    try {
-      return localStorage.getItem(k);
-    } catch (e) {
-      return null;
-    }
-  }, set(k, v) {
-    try {
-      v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v);
-    } catch (e) {
-    }
-  } };
-  let pin = store.get("tmPin") || "", state = { players: {}, points: {}, tasks: {} }, rev = -1;
-  let migrating = false;
-  async function send(ops) {
-    if (!ops.length) return;
-    applyLocal2(ops);
-    const r = await fetch("/api/tm/ops", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pin, ops }) });
-    if (r.status === 401) {
-      pin = "";
-      store.set("tmPin", null);
-      connect2();
-      throw { code: "pin" };
-    }
-    if (!r.ok) {
-      poll();
-      throw { code: "server" };
-    }
-  }
-  const docRef = (col, id) => ({ id, set: (d) => send([{ op: "set", col, id, data: d }]), update: (d) => send([{ op: "update", col, id, data: d }]), delete: () => send([{ op: "delete", col, id }]) });
-  db = { collection: (col) => ({ doc: (id) => docRef(col, id || rid2()), add: async (d) => {
-    const id = rid2();
-    await send([{ op: "set", col, id, data: d }]);
-    return docRef(col, id);
-  } }), batch: (ops) => send(ops) };
-  let ws = null, wsOk = false, retry = 0, pollT = null;
-  async function poll() {
-    try {
-      const r = await fetch("/api/tm/state", { headers: pin ? { "X-PIN": pin } : {}, cache: "no-store" });
-      if (r.ok) {
-        const m = await r.json();
-        if (m.rev !== rev || m.admin !== admin) applyState2(m);
-      }
-    } catch (e) {
-      status("Offline \u2013 retrying\u2026");
-    }
-  }
-  setInterval(() => {
-    if (!wsOk && document.visibilityState === "visible") poll();
-    else if (ws && wsOk) try {
-      ws.send('{"type":"ping"}');
-    } catch (e) {
-    }
-  }, 3e3);
-  document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible") {
-      if (!wsOk) connect2();
-      else poll();
-    }
-  });
-  $("lockf").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const v = $("pin").value.trim();
-    $("lockerr").textContent = "";
-    if (v.length < 4) {
-      $("lockerr").textContent = "At least 4 characters.";
-      return;
-    }
-    try {
-      const r = await fetch("/api/tm/pin", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pin: v }) });
-      const m = await r.json();
-      if (m.ok) {
-        pin = v;
-        store.set("tmPin", v);
-        $("pin").value = "";
-        connect2();
-        poll();
-      } else $("lockerr").textContent = m.error === "locked" ? "Too many tries \u2013 wait 5 minutes." : "Wrong PIN.";
-    } catch (err) {
-      $("lockerr").textContent = "No connection.";
-    }
-  });
-  $("embx").addEventListener("click", () => {
-    $("embf").src = "about:blank";
-    $("emb").classList.add("hide");
-  });
-  $("pic").addEventListener("click", () => $("pic").classList.add("hide"));
-  $("logout").addEventListener("click", () => {
-    pin = "";
-    store.set("tmPin", null);
-    admin = false;
-    connect2();
-    view2();
-  });
-  let snowOn = false;
   let lockW = null;
   async function keepAwake() {
     try {
@@ -2000,11 +2015,20 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     if (document.visibilityState === "visible" && document.body.classList.contains("proj")) keepAwake();
   });
   var diagSent = 0;
+  function diag(msg) {
+    try {
+      status("Error: " + String(msg).slice(0, 60));
+      if (!pin || diagSent > 20) return;
+      diagSent++;
+      fetch("/api/tm/ops", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pin, ops: [{ op: "set", col: "screen", id: "diag" + diagSent, data: { m: String(msg).slice(0, 400), ua: navigator.userAgent, t: Date.now() } }] }) });
+    } catch (e) {
+    }
+  }
   window.addEventListener("error", function(e) {
-    diag2((e.message || "err") + " @" + (e.lineno || "") + ":" + (e.colno || ""));
+    diag((e.message || "err") + " @" + (e.lineno || "") + ":" + (e.colno || ""));
   });
   window.addEventListener("unhandledrejection", function(e) {
-    diag2("rej " + (e.reason && (e.reason.message || e.reason.code) || e.reason));
+    diag("rej " + (e.reason && (e.reason.message || e.reason.code) || e.reason));
   });
   document.addEventListener("click", function(e) {
     var b = e.target && e.target.closest ? e.target.closest("button[data-a]") : null;
@@ -2013,12 +2037,12 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       fetch("/api/tm/ops", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pin, ops: [{ op: "set", col: "screen", id: "click", data: { a: b.getAttribute("data-a"), ua: navigator.userAgent, t: Date.now() } }] }) });
     }
   }, true);
-  view2();
-  render2();
+  view();
+  render();
   status("Connecting\u2026");
-  connect2();
+  connect();
   poll();
-}
+})();
 </script>
 </body>
 </html>

@@ -206,7 +206,7 @@ h1{font:400 clamp(30px,6vw,44px)/1.05 Anton,Impact,sans-serif;color:var(--onbg);
 <div class="dlg hide" id="dlg" role="dialog" aria-modal="true"><div class="box"><h2 id="dh"></h2><p id="dp"></p><div class="act"><button class="no" id="dno" type="button">Cancel</button><button class="yes" id="dyes" type="button">Yes</button></div></div></div>
 
 <script>
-{
+(function(){
 const $=id=>document.getElementById(id);
 const TEAMS=['A','B','C'],PRESETS=[60,120,300,600];
 let db=null,people=[],points=[],tasks=[],editing=false,editTask=null,openTasks=new Set(),busy=new Set(),ready={c:false,p:false,t:false},rang=new Set();
@@ -553,7 +553,7 @@ window.addEventListener('error',function(e){diag((e.message||'err')+' @'+(e.line
 window.addEventListener('unhandledrejection',function(e){diag('rej '+(e.reason&&(e.reason.message||e.reason.code)||e.reason))});
 document.addEventListener('click',function(e){var b=e.target&&e.target.closest?e.target.closest('button[data-a]'):null;if(b&&pin&&!window.__clk){window.__clk=1;fetch('/api/tm/ops',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin:pin,ops:[{op:'set',col:'screen',id:'click',data:{a:b.getAttribute('data-a'),ua:navigator.userAgent,t:Date.now()}}]})})}},true);
 view();render();status('Connecting…');connect();poll();
-}
+})();
 </script>
 </body>
 </html>
