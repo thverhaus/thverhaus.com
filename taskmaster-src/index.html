@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Scoreboard">
+<title>Taskmaster Scoreboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: loud, playful game-show night at the bar
+   IDEA: the studio scoreboard — names on a strip, big painted numbers, a stage clock
+   PICTURE: the score rows and the countdown clock themselves, huge numerals
+   COLOUR and TYPE: show red ground, warm white cards, gold accent; Anton numbers + Inter
+   LAYOUT: three tabs on top; one column of big rows, thumb-sized buttons */
+:root{color-scheme:light dark;--bg:light-dark(#b3121b,#2a0507);--card:light-dark(#fff8f0,#3d0a0d);--ink:light-dark(#1d0405,#fff3ea);--onbg:#fff3ea;--muted:light-dark(#7a4a4c,#d6a9a6);--gold:#ffc83d;--line:light-dark(#ecd9d0,#5a1a1d);--A:#2f7de1;--B:#1f9e5a;--C:#8a4fd8}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh;padding-bottom:env(safe-area-inset-bottom)}
+button,input,textarea{font:inherit}button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:860px;margin:0 auto;padding:0 max(4vw,14px) 40px}.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding-top:max(10px,env(safe-area-inset-top))}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0 10px}
+h1{font:400 clamp(30px,6vw,44px)/1.05 Anton,Impact,sans-serif;color:var(--onbg);margin:0;letter-spacing:.5px}
+.status{font-size:13px;color:var(--onbg);opacity:.85;text-align:right}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:rgba(0,0,0,.22);padding:5px;border-radius:14px;margin-bottom:16px}
+.tabs a{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:10px;color:var(--onbg);text-decoration:none;font-weight:700;font-size:16px;text-align:center}
+.tabs a[aria-current=page]{background:var(--gold);color:#1d0405}
+</style>
+<header><div class="wrap" style="padding-bottom:0">
+  <div class="top"><h1>Scoreboard</h1><div class="status" id="status">Connecting…</div></div>
+  <nav class="tabs"><a href="#players" id="t-players">Players</a><a href="#tasks" id="t-tasks">Tasks</a><a href="#scores" id="t-scores">Scores</a></nav>
+</div></header>
+
+<style>
+.add{display:flex;gap:8px;margin-bottom:16px}
+.add input{flex:1;min-height:52px;border-radius:12px;border:0;padding:0 16px;font-size:17px;background:var(--card);color:var(--ink)}
+.btn{min-height:52px;border:0;border-radius:12px;padding:0 18px;font-weight:700;font-size:16px;background:var(--gold);color:#1d0405}
+.list{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;grid-template-areas:"nm mi sc pl" "tm mi sc pl";align-items:center;column-gap:10px;row-gap:6px;background:var(--card);border-radius:16px;padding:12px 12px 12px 16px;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.row.simple{grid-template-areas:"nm mi sc pl"}
+.nm{grid-area:nm;font-weight:700;font-size:19px;overflow-wrap:anywhere}
+.nm small{display:block;font-weight:400;font-size:13px;color:var(--muted)}
+.tm{grid-area:tm;display:flex;gap:6px;flex-wrap:wrap}
+.tb{min-width:44px;height:36px;border-radius:9px;border:2px solid var(--line);background:transparent;color:var(--muted);font-weight:700}
+.tb.on{color:#fff;border-color:transparent}
+.tb.on[data-t=A],.badge.A{background:var(--A)}.tb.on[data-t=B],.badge.B{background:var(--B)}.tb.on[data-t=C],.badge.C{background:var(--C)}
+.badge{display:inline-block;color:#fff;font-size:12px;font-weight:700;border-radius:6px;padding:0 7px;margin-left:6px;vertical-align:2px}
+.sc{grid-area:sc;font:400 40px/1 Anton,Impact,sans-serif;min-width:2.2ch;text-align:center;font-variant-numeric:tabular-nums}
+.pm{width:56px;height:56px;border-radius:14px;border:0;font:400 30px/1 Anton,Impact,sans-serif}
+.plus{grid-area:pl;background:var(--gold);color:#1d0405}
+.minus{grid-area:mi;background:transparent;color:var(--muted);border:2px solid var(--line)!important}
+.empty{background:rgba(0,0,0,.18);color:var(--onbg);border-radius:16px;padding:28px 20px;text-align:center}
+.task .empty{background:var(--card);color:var(--muted)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.ghost{min-height:44px;border-radius:10px;border:2px solid rgba(255,243,234,.5);background:transparent;color:var(--onbg);padding:0 14px;font-weight:600;font-size:15px}
+.del{grid-area:pl;min-height:44px;border-radius:10px;border:0;background:#7a0d12;color:#fff;padding:0 14px;font-weight:600}
+.note{color:var(--onbg);opacity:.8;font-size:13px;margin-top:14px}
+@media(max-width:420px){.pm{width:50px;height:50px}.sc{font-size:34px}.row{column-gap:7px;padding-left:12px}}
+</style>
+<main class="wrap">
+<section id="v-players">
+  <form class="add" id="addf"><input id="nafn" placeholder="Player name" autocomplete="off" maxlength="40" aria-label="Player name"><button class="btn" type="submit">Add</button></form>
+  <div class="list" id="klist"></div>
+  <div class="tools">
+    <button class="ghost" id="edit" type="button">Remove players</button>
+    <button class="ghost" id="reset" type="button">Reset all points</button>
+  </div>
+  <p class="note">Points here are bonus points outside the tasks. Everything syncs between devices. <a href="#projector" style="color:inherit">Projector view</a> · <button type="button" id="logout" style="background:none;border:0;color:inherit;text-decoration:underline;padding:0;font:inherit">Forget PIN on this device</button></p>
+</section>
+
+<style>
+.task{background:rgba(0,0,0,.18);border-radius:16px;margin-bottom:10px}
+.task>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:60px;padding:8px 18px;color:var(--onbg);font:400 24px/1.1 Anton,Impact,sans-serif;cursor:pointer}
+.task>summary::-webkit-details-marker{display:none}
+.task>summary span{font:600 14px Inter,sans-serif;opacity:.85;white-space:nowrap}
+.task[open]>summary{color:var(--gold)}
+.task .body{padding:0 10px 12px;display:grid;gap:10px}
+.task.team{border:2px solid var(--gold)}
+.sect{color:var(--gold);font:400 22px/1 Anton,Impact,sans-serif;margin:26px 4px 10px}
+.desc{background:var(--card);border-radius:14px;padding:14px 16px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px}
+.clock{background:#1d0405;color:#fff3ea;border-radius:14px;padding:14px;display:grid;gap:10px;text-align:center}
+.clock .tm2{font:400 clamp(64px,18vw,120px)/1 Anton,Impact,sans-serif;font-variant-numeric:tabular-nums}
+.clock.run .tm2{color:var(--gold)}
+.clock.done{animation:flash .5s steps(2) 8}
+@keyframes flash{50%{background:var(--gold);color:#1d0405}}
+.clock .ctl{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.clock .ctl button{min-height:48px;border-radius:12px;border:0;padding:0 18px;font-weight:700}
+.go{background:var(--gold);color:#1d0405}.stop{background:#5a1a1d;color:#fff}
+.pre{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.pre button{min-height:40px;border-radius:9px;border:1px solid #5a1a1d;background:transparent;color:#d6a9a6;padding:0 12px;font-weight:600}
+.pre button.on{background:#5a1a1d;color:#fff}
+.edt{display:flex;justify-content:flex-end}
+
+.row.outrow{opacity:.45;filter:grayscale(1)}
+.avgb{border:0;background:none;color:var(--muted);text-decoration:underline;padding:4px 0;font-size:13px;min-height:32px}
+.edt button{min-height:44px;border-radius:10px;border:0;background:transparent;color:var(--onbg);text-decoration:underline;font-weight:600}
+.form{background:var(--card);border-radius:14px;padding:14px;display:grid;gap:10px}
+.form label{font-weight:600;font-size:14px;display:grid;gap:4px}
+.form input,.form textarea{border:2px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px;background:transparent;color:var(--ink)}
+.form textarea{min-height:160px;resize:vertical}
+.form .act{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap}
+.form .act button{min-height:48px;border-radius:12px;border:0;padding:0 16px;font-weight:700}
+.save{background:var(--gold);color:#1d0405}.cancel{background:var(--line);color:var(--ink)}.rm{background:#7a0d12;color:#fff}
+</style>
+<section id="v-tasks" class="hide"><div id="tasks"></div>
+  <div class="tools"><button class="ghost" id="addSolo" type="button">+ Add task</button><button class="ghost" id="addTeam" type="button">+ Add team task</button></div>
+</section>
+
+<style>
+.board{display:grid;gap:12px}
+.lb{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:16px;row-gap:8px;background:var(--card);border-radius:18px;padding:14px 22px;box-shadow:0 4px 0 rgba(0,0,0,.28)}
+.lb .rk{font:400 28px/1 Anton,Impact,sans-serif;color:var(--muted);width:1.6ch;text-align:center}
+.lb .who{font-weight:700;font-size:clamp(20px,4vw,30px);overflow-wrap:anywhere}
+.lb .pts{font:400 clamp(44px,10vw,80px)/1 Anton,Impact,sans-serif;font-variant-numeric:tabular-nums}
+.lb.first{background:var(--gold);color:#1d0405;padding:22px}
+.lb.first .rk{color:#1d0405}.lb.first .who{font-size:clamp(26px,5.5vw,42px)}.lb.first .pts{font-size:clamp(60px,14vw,110px)}
+.lb .bar{grid-column:1/-1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.lb .bar i{display:block;height:100%;background:#b3121b}
+.lb.first .bar{background:rgba(0,0,0,.15)}.lb.first .bar i{background:#1d0405}
+.tot{color:var(--onbg);opacity:.85;font-size:14px;margin:4px 0 14px}
+</style>
+<style>
+.lock{max-width:420px;margin:30px auto;background:var(--card);border-radius:18px;padding:22px;display:grid;gap:12px}
+.lock h2{margin:0;font:400 28px/1.1 Anton,Impact,sans-serif}
+.lock input{min-height:56px;border-radius:12px;border:2px solid var(--line);padding:0 16px;font-size:22px;letter-spacing:4px;background:transparent;color:var(--ink);text-align:center}
+.lock .err{color:#b3121b;font-weight:600;min-height:1.5em;margin:0}
+.proj header,.proj #v-players,.proj #v-tasks,.proj #v-lock,.proj .tot{display:none!important}
+.proj main.wrap{max-width:none;padding:0 3vw;position:fixed;top:clamp(90px,15vh,150px);bottom:2vh;left:0;right:0}
+.proj #v-scores{display:block!important;height:100%}
+.proj .board{height:100%;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:1.4vh 1.6vw}
+.proj .lb{padding:0 2vw;row-gap:0;min-height:0;box-shadow:0 .4vh 0 rgba(0,0,0,.28)}
+.proj .lb.first{padding:0 2vw}
+.proj .lb .bar{display:none}
+.proj .lb .rk{font-size:min(4vh,3vw)}
+.proj .lb .who,.proj .lb.first .who{font-size:min(4.2vh,3.2vw)}
+.proj .lb .pts,.proj .lb.first .pts{font-size:min(7vh,5vw)}
+.proj .badge{font-size:min(1.8vh,1.3vw)}
+.ptitle{display:none}
+.plist{display:none}
+#pic{position:fixed;inset:0;z-index:40;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+#pic.hide{display:none}
+#pic img{max-width:100%;max-height:92vh;object-fit:contain}
+#pic p{color:#fff;opacity:.6;margin:0;font-size:14px}
+#ytbox{position:fixed;right:2vw;bottom:2vh;width:320px;height:180px;z-index:30;border-radius:12px;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.4);transform:translateY(200%);transition:transform .3s}
+#ytbox.on{transform:none}
+.plist li{cursor:pointer;transition:transform .2s}
+.plist li.playing{background:var(--gold);transform:scale(1.03)}
+.plist li.noclip{cursor:default}
+.cl{display:flex;align-items:center;gap:8px;padding:2px 0}
+.cl button{min-width:44px;min-height:40px;border-radius:10px;border:0;background:var(--gold);color:#1d0405;font-weight:700}
+.cl button:disabled{opacity:.35}
+.proj .plist:not(.hide){display:flex;flex-direction:column;position:fixed;inset:0;padding:max(60px,8vh) 5vw 4vh;z-index:3;background:var(--bg)}
+.plist h2{margin:0 0 3vh;text-align:center;color:var(--gold);font:400 min(8vh,6vw)/1 Anton,Impact,sans-serif}
+.plist ol{flex:1;margin:0;padding:0;list-style:none;counter-reset:s;display:grid;grid-template-columns:repeat(var(--lc,2),minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:1.6vh 2vw}
+.plist li{counter-increment:s;display:flex;align-items:center;gap:1.6vw;background:var(--card);color:var(--ink);border-radius:2vh;padding:0 2vw;font-weight:700;font-size:min(4vh,2.6vw);overflow-wrap:anywhere}
+.plist li::before{content:counter(s);font:400 min(6vh,4vw)/1 Anton,Impact,sans-serif;color:#b3121b;min-width:1.4em}
+.proj.showlist .ptitle,.proj.showlist #v-scores{display:none!important}
+.scr{display:flex;gap:8px;flex-wrap:wrap}
+.scr button{min-height:48px;border-radius:12px;border:0;padding:0 16px;font-weight:700;background:var(--gold);color:#1d0405}
+.scr button.off{background:var(--line);color:var(--ink)}
+.proj .ptitle{display:block;position:fixed;top:max(40px,5vh);left:0;right:0;text-align:center;color:var(--onbg);font:400 min(8vh,6vw)/1 Anton,Impact,sans-serif;z-index:3;text-shadow:0 4px 0 rgba(0,0,0,.3)}
+#snow{display:none}
+.proj #snow{display:block;position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+.lights{display:none}
+.proj .lights{display:flex;justify-content:space-around;position:fixed;top:0;left:0;right:0;height:36px;z-index:5;border-top:3px solid #1d3b1d}
+.lights i{width:16px;height:24px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;margin-top:6px;animation:tw 1.6s infinite alternate;box-shadow:0 0 14px currentColor;background:currentColor}
+.lights i:nth-child(4n+1){color:#ff3b3b}.lights i:nth-child(4n+2){color:#ffc83d;animation-delay:.4s}.lights i:nth-child(4n+3){color:#3bd16f;animation-delay:.8s}.lights i:nth-child(4n){color:#4fa3ff;animation-delay:1.2s}
+@keyframes tw{from{opacity:1}to{opacity:.35;box-shadow:none}}
+.proj .back{display:block}
+.back{display:none;position:fixed;bottom:10px;right:14px;z-index:6;color:var(--onbg);opacity:.25;font-size:13px}
+</style>
+<section id="v-lock" class="hide"><form class="lock" id="lockf"><h2 id="lockh">Enter PIN</h2><p id="lockp" style="margin:0">Only the host can see the tasks and give points.</p>
+  <input id="pin" type="password" inputmode="numeric" autocomplete="current-password" aria-label="PIN" maxlength="40">
+  <p class="err" id="lockerr"></p><button class="btn" type="submit">Unlock</button>
+  <a href="#projector" style="color:var(--muted);text-align:center">Just show the scoreboard (projector)</a></form></section>
+<div class="ptitle">Scoreboard</div><div class="lights" id="lights"></div><canvas id="snow"></canvas><a class="back" href="#scores">exit</a>
+<div id="pic" class="hide" role="dialog" aria-label="Picture"><img id="picimg" alt=""><p>Tap to close</p></div>
+<div id="ytbox"><div id="ytp"></div></div>
+<div id="plist" class="plist hide"><h2 id="plt"></h2><ol id="plo"></ol></div>
+<section id="v-scores" class="hide"><p class="tot" id="tot"></p><div class="board" id="board"></div></section>
+</main>
+
+<style>
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:20}
+.box{background:var(--card);color:var(--ink);border-radius:18px;padding:22px;max-width:380px;width:100%}
+.box h2{margin:0 0 8px;font:400 26px/1.1 Anton,Impact,sans-serif}.box p{margin:0 0 18px}
+.box .act{display:flex;gap:8px;justify-content:flex-end}
+.box .act button{min-height:48px;border-radius:12px;padding:0 16px;font-weight:700;border:0}
+.no{background:var(--line);color:var(--ink)}.yes{background:#b3121b;color:#fff}
+</style>
+<div class="dlg hide" id="dlg" role="dialog" aria-modal="true"><div class="box"><h2 id="dh"></h2><p id="dp"></p><div class="act"><button class="no" id="dno" type="button">Cancel</button><button class="yes" id="dyes" type="button">Yes</button></div></div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const TEAMS=['A','B','C'],PRESETS=[60,120,300,600];
+let db=null,people=[],points=[],tasks=[],editing=false,editTask=null,openTasks=new Set(),busy=new Set(),ready={c:false,p:false,t:false},rang=new Set();
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const status=t=>$('status').textContent=t;
+const sum=f=>points.filter(f).reduce((a,p)=>a+(Number(p.n)||0),0);
+const teamOf=id=>(people.find(p=>p.id===id)||{}).team||'';
+const total=p=>sum(q=>q.c===p.id)+(p.team?sum(q=>q.team===p.team&&!q.c):0);
+const badge=t=>t?`<span class="badge ${esc(t)}">Team ${esc(t)}</span>`:'';
+const mmss=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const pm=(sc,label,key)=>`<button class="pm minus" data-a="minus" data-k="${key}" type="button" aria-label="Minus point for ${label}">−</button><div class="sc">${sc}</div><button class="pm plus" data-a="plus" data-k="${key}" type="button" aria-label="Point for ${label}">+</button>`;
+
+/* ---------- alarm sound (plays even with iPhone silent switch via <audio>) ---------- */
+function wav(secs,fn){const sr=22050,len=Math.floor(sr*secs),b=new ArrayBuffer(44+len*2),v=new DataView(b);const w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+  w(0,'RIFF');v.setUint32(4,36+len*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,len*2,true);
+  for(let i=0;i<len;i++)v.setInt16(44+i*2,fn(i/sr)*12000,true);
+  const a=new Audio();a.src=URL.createObjectURL(new Blob([b],{type:'audio/wav'}));return a}
+/* "red alert" whoop siren: rising sweep, square-ish wave, 4 times */
+const audio=wav(3,(()=>{let ph=0;const sr=22050;return t=>{const c=t%0.75;if(c>=0.6)return 0;const f=380+c/0.6*900;ph+=2*Math.PI*f/sr;const env=Math.min(1,c/0.02,(0.6-c)/0.03);return env*(Math.sin(ph)*0.75+Math.sin(ph*3)*0.15)}})());
+const beep=wav(0.25,t=>Math.sin(2*Math.PI*660*t)*Math.min(1,t/0.01)*(1-t/0.25));
+const goSnd=wav(0.7,t=>Math.sin(2*Math.PI*1320*t)*Math.min(1,t/0.01)*(1-t/0.7));
+const SOUNDS=[audio,beep,goSnd];
+let unlocked=false;
+function unlock(){if(unlocked)return;unlocked=true;for(const s of SOUNDS){try{s.muted=true;const p=s.play();if(p&&p.then)p.then(()=>{s.pause();s.currentTime=0;s.muted=false}).catch(()=>{unlocked=false;s.muted=false})}catch(e){unlocked=false}}}
+document.addEventListener('pointerdown',unlock,true);
+function play(s){try{s.muted=false;s.currentTime=0;const p=s.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+function ring(){play(audio)}
+/* spoken words via the device's own voices (Web Speech) */
+const SS=window.speechSynthesis;let voice=null;
+function pickVoice(){try{const vs=SS.getVoices();voice=vs.find(v=>/Daniel/.test(v.name)&&/en-GB/i.test(v.lang))||vs.find(v=>/en-GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null}catch(e){}}
+if(SS){pickVoice();try{SS.onvoiceschanged=pickVoice}catch(e){}}
+function say(text,cancel){if(!SS)return false;try{if(cancel)SS.cancel();const u=new SpeechSynthesisUtterance(text);if(voice){u.voice=voice;u.lang=voice.lang}else u.lang='en-GB';u.rate=1;u.volume=1;SS.speak(u);return true}catch(e){return false}}
+const count=n=>['','One','Two','Three'][n]||String(n);
+const mine=new Set();
+
+let admin=false,pinSet=true;
+function view(){
+  const h=location.hash.slice(1);
+  document.body.classList.toggle('proj',h==='projector');
+  if(h==='projector'){startSnow();keepAwake();render();return}
+  let v=['tasks','scores'].includes(h)?h:'players';
+  const locked=!admin&&v!=='scores';
+  for(const k of ['players','tasks','scores']){$('v-'+k).classList.toggle('hide',k!==v||locked);const t=$('t-'+k);if(k===v)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current')}
+  $('v-lock').classList.toggle('hide',!locked);
+  $('lockh').textContent=pinSet?'Enter PIN':'Choose a PIN';
+  $('lockp').textContent=pinSet?'Only the host can see the tasks and give points.':'First time here: choose a PIN (at least 4 characters). You will need it on every device you use to give points.';
+}
+addEventListener('hashchange',view);
+
+const sortedTasks=kind=>tasks.filter(t=>t.kind===kind).sort((a,b)=>(a.order||0)-(b.order||0));
+function dispTitle(t){const list=sortedTasks(t.kind),i=list.findIndex(x=>x.id===t.id)+1,base=String(t.title||'').replace(/^(team\s*)?task\s*\d+\s*[:.\-–]?\s*/i,'');return (t.kind==='team'?'Team task ':'Task ')+i+(base?': '+base:'')}
+
+const RAND=[3,5,5,8,10,12,15,20,20,25,30];
+function clockHTML(t){
+  if(t.mode==='random'){
+    const run=t.endsAt&&t.endsAt>Date.now(),r=Number(t.round)||0;
+    return `<div class="clock${run?' run':''}" data-clock="${esc(t.id)}"><div style="font-weight:700;color:#d6a9a6">${r?'Runner '+r:'Random runs'}</div>
+      <div class="tm2" data-left="${esc(t.id)}">${run?mmss((t.endsAt-Date.now())/1000):(r?"TIME'S UP":'?')}</div>
+      <div class="ctl">${run?`<button class="stop" data-a="tstop" data-id="${esc(t.id)}" type="button">Stop</button>`
+        :(r?`<button class="go" data-a="rnext" data-id="${esc(t.id)}" type="button">Next runner</button><button class="stop" data-a="rreset" data-id="${esc(t.id)}" type="button">Reset</button>`
+        :`<button class="go" data-a="rnext" data-id="${esc(t.id)}" type="button">Start</button>`)}</div></div>`;
+  }
+  const run=t.endsAt&&t.endsAt>Date.now(),dur=Number(t.timer)||60;
+  return `<div class="clock${run?' run':''}" data-clock="${esc(t.id)}"><div class="tm2" data-left="${esc(t.id)}">${mmss(run?(t.endsAt-Date.now())/1000:dur)}</div>
+    <div class="ctl">${run?`<button class="stop" data-a="tstop" data-id="${esc(t.id)}" type="button">Stop</button>`:`<button class="go" data-a="tgo" data-id="${esc(t.id)}" type="button">Start ${mmss(dur)}</button>`}</div>
+    ${run?'':`<div class="pre">${PRESETS.map(s=>`<button class="${s===dur?'on':''}" data-a="tset" data-id="${esc(t.id)}" data-s="${s}" type="button">${mmss(s)}</button>`).join('')}</div>`}</div>`;
+}
+
+function taskHTML(t){
+  const team=t.kind==='team',open=openTasks.has(t.id);
+  let inner;
+  if(editTask===t.id){
+    inner=`<form class="form" data-form="${esc(t.id)}"><label>Title<input name="title" value="${esc(t.title)}" maxlength="60"></label>
+      <label>Description<textarea name="desc">${esc(t.desc)}</textarea></label>
+      <label>Projector list – one song per line: Title | YouTube link | start time (e.g. 0:45)<textarea name="list" style="min-height:200px;font-size:14px">${esc((t.list||[]).map((x,i)=>{const c=(t.clips||[])[i]||{};return x+(c.yt||c.start?' | '+(c.yt?'https://youtu.be/'+c.yt:'')+' | '+fmt(Number(c.start)||0):'')}).join('\n'))}</textarea></label>
+      <label>Picture link (optional, https://…)<input name="img" value="${esc(t.img||'')}"></label>
+      <label>Timer (seconds)<input name="timer" type="number" min="5" max="7200" inputmode="numeric" value="${esc(t.timer||60)}"></label>
+      <label style="display:flex;align-items:center;gap:10px"><input name="random" type="checkbox" style="width:24px;height:24px"${t.mode==='random'?' checked':''}> Random runs (each run gets a random time)</label>
+      <label style="display:flex;align-items:center;gap:10px"><input name="notimer" type="checkbox" style="width:24px;height:24px"${t.notimer?' checked':''}> No timer in this task</label>
+      <div class="act"><button class="rm" data-a="trm" data-id="${esc(t.id)}" type="button">Delete task</button><span style="display:flex;gap:8px"><button class="cancel" data-a="tcancel" type="button">Cancel</button><button class="save" type="submit">Save</button></span></div></form>`;
+  } else if(t.mode==='last'){
+    const round=Number(t.round)||1,out=t.out||{},done=!!t.done;
+    const res=pid=>{const q=points.filter(q=>q.c===pid&&q.task===t.id&&q.elim);return q.reduce((a,x)=>a+(Number(x.n)||0),0)};
+    const lord=p=>{const o=Number(out[p.id])||0;return o===0?0:o===-1?2:1};
+    const rows=people.length?people.slice().sort((a,b)=>lord(a)-lord(b)||(Number(out[b.id])||0)-(Number(out[a.id])||0)).map(p=>{const o=Number(out[p.id])||0;
+      const label=done?(o===-1?'Average':o?'Out in round '+o:'Winner')+' · '+res(p.id)+' pts':(o===-1?'Missed it – gets the average':o?'Out in round '+o:'Still in');
+      return `<div class="row simple${o>0?' outrow':''}"><div class="nm">${esc(p.name)}${badge(p.team)}<small>${label}</small>${!done&&!o?`<small><button class="avgb" data-a="labs" data-id="${esc(t.id)}" data-p="${esc(p.id)}" type="button">Missed it? Give average</button></small>`:''}</div>
+        ${done?'':(o?`<button class="del" style="grid-area:pl;background:var(--line);color:var(--ink)" data-a="lundo" data-id="${esc(t.id)}" data-p="${esc(p.id)}" type="button">Undo</button>`:`<button class="del" data-a="lout" data-id="${esc(t.id)}" data-p="${esc(p.id)}" type="button">Out</button>`)}</div>`}).join(''):'<div class="empty">Add players first.</div>';
+    const left=people.filter(p=>!out[p.id]).length;
+    inner=`${t.desc?`<div class="desc">${esc(t.desc)}</div>`:''}<div class="clock"><div class="tm2" style="font-size:clamp(34px,8vw,56px)">${done?'Finished':'Round '+round}</div><div style="color:#d6a9a6">${left} still in</div>
+      <div class="ctl">${done?'':`<button class="go" data-a="lnext" data-id="${esc(t.id)}" type="button">Next round</button><button class="go" data-a="lfinish" data-id="${esc(t.id)}" type="button">Finish &amp; give points</button>`}
+        <button class="stop" data-a="lreset" data-id="${esc(t.id)}" type="button">Reset</button></div></div>${rows}<div class="edt"><button data-a="tedit" data-id="${esc(t.id)}" type="button">Edit task</button></div>`;
+  } else if(t.mode==='elim'){
+    const R=Array.isArray(t.rounds)&&t.rounds.length?t.rounds:['Round 1','Round 2','Round 3'],round=Number(t.round)||1,out=t.out||{},fin=round>R.length;
+    const head=fin?(t.done?'Finished':'Final'):`Round ${round}: ${esc(R[round-1])}`;
+    const ord=p=>{const o=Number(out[p.id])||0;return o===0?0:o>R.length?0:o===-1?2:1};
+    const rows=people.length?people.slice().sort((a,b)=>ord(a)-ord(b)||(Number(out[b.id])||0)-(Number(out[a.id])||0)).map(p=>{const o=Number(out[p.id])||0;
+      return `<div class="row simple${o&&o<=R.length?' outrow':''}"><div class="nm">${esc(p.name)}${badge(p.team)}<small>${o===-1?'Missed it – gets the average'+(t.done?' · '+sum(q=>q.c===p.id&&q.task===t.id)+' pts':''):o?(o>R.length?'Reached the final':'Out in round '+o)+' · '+o+' pts':'Still in'}</small>${!o&&!fin?`<small><button class="avgb" data-a="eabs" data-id="${esc(t.id)}" data-p="${esc(p.id)}" type="button">Missed it? Give average</button></small>`:''}</div>
+        ${o?`<button class="del" style="grid-area:pl;background:var(--line);color:var(--ink)" data-a="eundo" data-id="${esc(t.id)}" data-p="${esc(p.id)}" type="button">Undo</button>`
+          :(fin?'':`<button class="del" data-a="eout" data-id="${esc(t.id)}" data-p="${esc(p.id)}" type="button">Out</button>`)}</div>`}).join(''):'<div class="empty">Add players first.</div>';
+    const left=people.filter(p=>!out[p.id]).length;
+    inner=`${t.desc?`<div class="desc">${esc(t.desc)}</div>`:''}<div class="clock"><div class="tm2" style="font-size:clamp(34px,8vw,56px)">${head}</div><div style="color:#d6a9a6">${left} still in</div>
+      <div class="ctl">${fin?(t.done?'':`<button class="go" data-a="efinal" data-id="${esc(t.id)}" type="button">Give ${R.length+1} pts to everyone left</button>`)
+        :`<button class="go" data-a="enext" data-id="${esc(t.id)}" type="button">${round===R.length?'Go to final':'Next round'}</button>`}
+        <button class="stop" data-a="ereset" data-id="${esc(t.id)}" type="button">Reset</button></div></div>${rows}<div class="edt"><button data-a="tedit" data-id="${esc(t.id)}" type="button">Edit task</button></div>`;
+  } else {
+    let rows;
+    if(team){const teams=TEAMS.filter(x=>people.some(p=>p.team===x));
+      rows=teams.length?teams.map(x=>`<div class="row simple"><div class="nm">Team ${x}<small>${people.filter(p=>p.team===x).map(p=>esc(p.name)).join(', ')}</small></div>${pm(sum(q=>q.team===x&&!q.c&&q.task===t.id),'team '+x,'t:'+x+':'+esc(t.id))}</div>`).join('')
+        :'<div class="empty">Put players in team A, B or C on the Players tab.</div>';}
+    else rows=people.length?people.map(p=>{const sc=sum(q=>q.c===p.id&&q.task===t.id),hasAvg=points.some(q=>q.c===p.id&&q.task===t.id&&q.avg);
+      return `<div class="row simple"><div class="nm">${esc(p.name)}${badge(p.team)}${hasAvg?'<small>Got the average</small>':(sc===0?`<small><button class="avgb" data-a="avg" data-id="${esc(t.id)}" data-p="${esc(p.id)}" type="button">Missed it? Give average</button></small>`:'')}</div>${pm(sc,esc(p.name),'c:'+esc(p.id)+':'+esc(t.id))}</div>`}).join(''):'<div class="empty">Add players first.</div>';
+    const lst=Array.isArray(t.list)&&t.list.length?t.list:null,onScr=((state.screen||{}).main||{}).task===t.id&&((state.screen||{}).main||{}).show==='list';
+    inner=`${t.desc?`<div class="desc">${esc(t.desc)}</div>`:''}${/^https:\/\//.test(t.img||'')?`<div class="scr"><button type="button" data-a="pic" data-id="${esc(t.id)}">🖼️ Show picture</button></div>`:''}${lst?`<div class="desc"><b>On the projector</b> (▶ = test the ${CLIP}-second clip here)${lst.map((x,i)=>{const c=(t.clips||[])[i]||{},ok=!!ytId(c.yt);return `<div class="cl"><button type="button" data-a="clip" data-id="${esc(t.id)}" data-i="${i}" ${ok?'':'disabled'} aria-label="Play clip">▶</button><span>${i+1}. ${esc(x)}${ok?` <small style="color:var(--muted)">from ${fmt(Number(c.start)||0)}</small>`:' <small style="color:#b3121b">no YouTube link</small>'}</span></div>`}).join('')}</div><div class="scr"><button data-a="scron" data-id="${esc(t.id)}" class="${onScr?'off':''}" type="button">${onScr?'List is on the projector':'Show list on projector'}</button><button data-a="scroff" data-id="${esc(t.id)}" class="${onScr?'':'off'}" type="button">Show scoreboard</button></div>`:''}${t.notimer?'':clockHTML(t)}${rows}<div class="edt"><button data-a="tedit" data-id="${esc(t.id)}" type="button">Edit task</button></div>`;
+  }
+  const pts=team?sum(q=>q.task===t.id):sum(q=>q.task===t.id);
+  return `<details class="task${team?' team':''}" data-id="${esc(t.id)}"${open?' open':''}><summary>${esc(dispTitle(t))}<span>${team?'Whole team scores':pts+' pts'}</span></summary><div class="body">${inner}</div></details>`;
+}
+
+function render(){
+  if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('form.form'))return; // don't wipe an open edit form
+  const k=$('klist');
+  $('edit').textContent=editing?'Done':'Remove players';
+  k.innerHTML=people.length?people.map(p=>`<div class="row" data-c="${esc(p.id)}">
+    <div class="nm">${esc(p.name)}</div>
+    <div class="tm">${TEAMS.map(t=>`<button class="tb${p.team===t?' on':''}" data-a="team" data-t="${t}" type="button" aria-pressed="${p.team===t}">${t}</button>`).join('')}</div>
+    ${editing?`<button class="del" data-a="del" type="button">Remove</button>`:pm(total(p),esc(p.name),'c:'+esc(p.id)+':')}
+  </div>`).join(''):'<div class="empty">No players yet. Type a name above.</div>';
+
+  const solo=sortedTasks('solo'),team=sortedTasks('team');
+  $('tasks').innerHTML=(solo.length?solo.map(taskHTML).join(''):(ready.t?'<div class="empty">No tasks yet.</div>':''))
+    +(team.length?`<div class="sect">Team tasks</div>`+team.map(taskHTML).join(''):'');
+
+  const ranked=people.map(p=>({...p,sc:total(p)})).sort((a,b)=>b.sc-a.sc||(a.created||0)-(b.created||0));
+  const top=ranked.length?Math.max(1,ranked[0].sc):1;let rank=0,prev=null;
+  $('board').innerHTML=ranked.length?ranked.map((p,i)=>{if(p.sc!==prev){rank=i+1;prev=p.sc}
+    return `<div class="lb${rank===1&&p.sc>0?' first':''}"><div class="rk">${rank}</div><div class="who">${esc(p.name)}${badge(p.team)}</div><div class="pts">${p.sc}</div><div class="bar"><i style="width:${Math.round(Math.max(0,p.sc)/top*100)}%"></i></div></div>`}).join('')
+    :'<div class="empty">No players yet.</div>';
+  $('tot').textContent=people.length?`${people.length} players`:'';
+  const scr=(state.screen&&state.screen.main)||{},showList=scr.show==='list'&&Array.isArray(scr.items)&&scr.items.length;
+  document.body.classList.toggle('showlist',!!showList);$('plist').classList.toggle('hide',!showList);
+  if(showList){$('plt').textContent=scr.title||'';const ol=$('plo');ol.innerHTML='';scr.items.forEach((it,i)=>{const li=document.createElement('li');li.textContent=it;const c=(scr.clips||[])[i];if(c&&ytId(c.yt)){li.tabIndex=0;li.onclick=()=>playClip(c,i);li.onkeydown=e=>{if(e.key==='Enter')playClip(c,i)}}else li.classList.add('noclip');ol.appendChild(li)});markPlaying();ol.style.setProperty('--lc',scr.items.length>6?2:1)}
+  const n=Math.max(1,people.length),cols=n<=5?1:n<=12?2:3;$('board').style.setProperty('--cols',cols);$('board').style.gridTemplateRows=document.body.classList.contains('proj')?`repeat(${Math.ceil(n/cols)},minmax(0,1fr))`:'';
+}
+
+/* ticking clocks */
+setInterval(()=>{const now=Date.now();
+  for(const t of tasks){if(!t.endsAt)continue;const el=document.querySelector(`[data-left="${CSS.escape(t.id)}"]`);const left=(t.endsAt-now)/1000;
+    const sa=Number(t.startAt)||0;
+    const loud=mine.has(t.id+t.endsAt);
+    if(sa&&now<sa&&t.endsAt>now){const n=Math.ceil((sa-now)/1000);if(el)el.textContent=n;const key=t.id+t.endsAt+'c'+n;if(!rang.has(key)&&sa-now<3200){rang.add(key);if(loud)say(count(n))||play(beep)}continue}
+    if(sa&&now<sa+900&&t.endsAt>now){if(el)el.textContent='GO!';const key=t.id+t.endsAt+'go';if(!rang.has(key)&&now-sa<1500){rang.add(key);if(loud)say('Go!')||play(goSnd)}continue}
+    if(left>0){if(el)el.textContent=mmss(left)}
+    else if(left>-5&&!rang.has(t.id+t.endsAt)){rang.add(t.id+t.endsAt);if(loud)ring();
+      if(loud&&t.mode==='random')setTimeout(()=>{say('Contestants, get back!',true);say('Contestants, get back!');say('Contestants, get back!')},3000);render();const c=document.querySelector(`[data-clock="${CSS.escape(t.id)}"]`);if(c){c.classList.add('done');const d=c.querySelector('.tm2');if(d)d.textContent="TIME'S UP"}}}
+},250);
+
+function ask(h,p){return new Promise(res=>{$('dh').textContent=h;$('dp').textContent=p;$('dlg').classList.remove('hide');
+  const done=v=>{$('dlg').classList.add('hide');$('dyes').onclick=$('dno').onclick=null;res(v)};
+  $('dyes').onclick=()=>done(true);$('dno').onclick=()=>done(false);$('dyes').focus()})}
+async function act(fn){if(!db){status('Not connected');return}try{await fn()}catch(e){status(e&&e.code==='pin'?'Wrong PIN – enter it again':'Not saved – check connection');if(e&&e.code==='pin'){admin=false;view()}}}
+const strip=t=>{const o={...t};delete o.id;return o};
+const pt=d=>({op:'set',col:'points',id:rid(),data:d});
+const CLIP=8;
+function ytId(u){u=String(u||'').trim();if(/^[A-Za-z0-9_-]{11}$/.test(u))return u;const m=u.match(/(?:v=|youtu\.be\/|\/shorts\/|\/embed\/|\/live\/)([A-Za-z0-9_-]{11})/);return m?m[1]:''}
+function secs(v){v=String(v||'').trim();if(!v)return 0;if(/^\d+:\d{1,2}$/.test(v)){const[a,b]=v.split(':');return +a*60+ +b}return Math.max(0,parseInt(v)||0)}
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+let ytP=null,ytReady=null,ytStop=null,playingIdx=null;
+function ytLoad(){if(ytReady)return ytReady;ytReady=new Promise(res=>{window.onYouTubeIframeAPIReady=()=>{ytP=new YT.Player('ytp',{width:320,height:180,playerVars:{playsinline:1,controls:0,rel:0},events:{onReady:()=>res(ytP)}})};const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';document.head.appendChild(sc)});return ytReady}
+async function playClip(c,idx){const id=ytId(c&&c.yt);if(!id){status('No YouTube link for this song');return}
+  const p=await ytLoad();clearTimeout(ytStop);playingIdx=idx;$('ytbox').classList.add('on');markPlaying();
+  const st=Number(c.start)||0;p.loadVideoById({videoId:id,startSeconds:st,endSeconds:st+CLIP});p.unMute();p.setVolume(100);
+  ytStop=setTimeout(()=>{try{p.pauseVideo()}catch(e){}$('ytbox').classList.remove('on');playingIdx=null;markPlaying()},CLIP*1000+1500)}
+function markPlaying(){document.querySelectorAll('#plo li').forEach((li,i)=>li.classList.toggle('playing',i===playingIdx))}
+const S=()=>db.collection('points'),K=()=>db.collection('players'),T=()=>db.collection('tasks');
+
+function plusMinus(a,key){
+  const [kind,id,task]=key.split(':');
+  const match=kind==='t'?(q=>q.team===id&&!q.c&&q.task===task):(q=>q.c===id&&(q.task||'')===(task||''));
+  const want=a==='plus'?-1:1; // undo an opposite point first
+  const opp=points.filter(q=>match(q)&&Math.sign(Number(q.n))===want&&!busy.has(q.id)).sort((x,y)=>(y.t||0)-(x.t||0));
+  if(opp.length){const q=opp[0];busy.add(q.id);act(()=>S().doc(q.id).delete()).finally(()=>busy.delete(q.id));return}
+  const n=a==='plus'?1:-1;
+  act(()=>S().add(kind==='t'?{team:id,task:task||'',n,t:Date.now()}:{c:id,task:task||'',n,t:Date.now()}));
+}
+
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a;
+  if(a==='plus'||a==='minus')return plusMinus(a,b.dataset.k);
+  const tid=b.dataset.id,t=tasks.find(x=>x.id===tid);
+  if(a==='tgo'&&t){unlock();const st=Date.now()+3000,en=st+(Number(t.timer)||60)*1000;mine.add(tid+en);rang.add(tid+en+'c3');say('Three',true)||play(beep);act(()=>T().doc(tid).update({startAt:st,endsAt:en}));return}
+  if(a==='rnext'&&t){unlock();const r=(Number(t.round)||0)+1,s=r===1?5:RAND[Math.floor(Math.random()*RAND.length)];
+    const st=Date.now()+3000,en=st+s*1000;mine.add(tid+en);rang.add(tid+en+'c3');say('Three',true)||play(beep);act(()=>T().doc(tid).update({round:r,startAt:st,endsAt:en}));return}
+  if(t&&t.mode==='elim'&&['eout','eundo','enext','efinal','ereset'].includes(a)){
+    const round=Number(t.round)||1,out={...(t.out||{})},pid=b.dataset.p,R=(t.rounds&&t.rounds.length)||3;
+    if(a==='eout'&&pid){out[pid]=round;act(async()=>{await S().add({c:pid,task:tid,n:round,elim:true,t:Date.now()});await T().doc(tid).update({out})});return}
+    if(a==='eundo'&&pid){delete out[pid];const ops=points.filter(q=>q.c===pid&&q.task===tid&&q.elim).map(q=>({op:'delete',col:'points',id:q.id}));
+      ops.push({op:'set',col:'tasks',id:tid,data:{...strip(t),out,done:false}});act(()=>db.batch(ops));return}
+    if(a==='enext'){act(()=>T().doc(tid).update({round:round+1}));return}
+    if(a==='efinal'){const left=people.filter(p=>!out[p.id]);for(const p of left)out[p.id]=R+1;
+      const vals=Object.values(out).filter(o=>o>0),avg=vals.length?Math.round(vals.reduce((x,y)=>x+y,0)/vals.length):0;
+      const ops=left.map(p=>pt({c:p.id,task:tid,n:R+1,elim:true,t:Date.now()}));
+      for(const [pid2,o] of Object.entries(out))if(o===-1&&avg)ops.push(pt({c:pid2,task:tid,n:avg,elim:true,avg:true,t:Date.now()}));
+      ops.push({op:'update',col:'tasks',id:tid,data:{out,done:true}});act(()=>db.batch(ops));return}
+    if(a==='eabs'&&pid){out[pid]=-1;act(()=>T().doc(tid).update({out}));return}
+    if(a==='ereset'){ask('Reset this task?','Everyone is back in round 1 and the points from this task are removed.').then(ok=>{if(!ok)return;
+      const ops=points.filter(q=>q.task===tid).map(q=>({op:'delete',col:'points',id:q.id}));ops.push({op:'set',col:'tasks',id:tid,data:{...strip(t),round:1,out:{},done:false}});act(()=>db.batch(ops))});return}
+  }
+  if(t&&t.mode==='last'&&['lout','lundo','labs','lnext','lfinish','lreset'].includes(a)){
+    const round=Number(t.round)||1,out={...(t.out||{})},pid=b.dataset.p;
+    if(a==='lout'&&pid){out[pid]=round;act(()=>T().doc(tid).update({out}));return}
+    if(a==='labs'&&pid){out[pid]=-1;act(()=>T().doc(tid).update({out}));return}
+    if(a==='lundo'&&pid){delete out[pid];act(()=>T().doc(tid).set({...strip(t),out}));return}
+    if(a==='lnext'){act(()=>T().doc(tid).update({round:round+1}));return}
+    if(a==='lfinish'){ask('Finish this task?','Last one standing gets 3, out in the final round 2, out earlier 1. Missed it = the average.').then(ok=>{if(!ok)return;
+      const maxR=Math.max(0,...Object.values(out).filter(o=>o>0)),give={};
+      for(const p of people){const o=Number(out[p.id])||0;if(o===-1)continue;give[p.id]=!o?3:(o===maxR?2:1)}
+      const vals=Object.values(give),avg=vals.length?Math.round(vals.reduce((x,y)=>x+y,0)/vals.length):0;
+      for(const p of people)if(Number(out[p.id])===-1)give[p.id]=avg;
+      const ops=Object.entries(give).filter(([,n])=>n).map(([c,n])=>pt({c,task:tid,n,elim:true,avg:Number(out[c])===-1,t:Date.now()}));
+      ops.push({op:'update',col:'tasks',id:tid,data:{done:true}});act(()=>db.batch(ops))});return}
+    if(a==='lreset'){ask('Reset this task?','Everyone is back in round 1 and the points from this task are removed.').then(ok=>{if(!ok)return;
+      const ops=points.filter(q=>q.task===tid).map(q=>({op:'delete',col:'points',id:q.id}));ops.push({op:'set',col:'tasks',id:tid,data:{...strip(t),round:1,out:{},done:false}});act(()=>db.batch(ops))});return}
+  }
+  if(a==='avg'&&t){const pid=b.dataset.p,others=people.filter(p=>p.id!==pid);
+    const vals=others.map(p=>sum(q=>q.c===p.id&&q.task===tid)),avg=vals.length?Math.round(vals.reduce((x,y)=>x+y,0)/vals.length):0;
+    const who=(people.find(p=>p.id===pid)||{}).name||'';
+    ask('Give the average?',`${who} gets ${avg} point${avg===1?'':'s'} – the average of everyone else in this task. Do this after the task is finished.`).then(ok=>{if(!ok||!avg)return;act(()=>S().add({c:pid,task:tid,n:avg,avg:true,t:Date.now()}))});return}
+  if(a==='scron'&&t){act(()=>db.batch([{op:'set',col:'screen',id:'main',data:{show:'list',task:tid,title:dispTitle(t),items:(t.list||[]).slice(0,30),clips:(t.clips||[]).slice(0,30)}}]));return}
+  if(a==='pic'&&t&&/^https:\/\//.test(t.img||'')){$('picimg').src=t.img;$('pic').classList.remove('hide');return}
+  if(a==='clip'&&t){const i=+b.dataset.i;playClip((t.clips||[])[i],i);return}
+  if(a==='scroff'){act(()=>db.batch([{op:'set',col:'screen',id:'main',data:{show:'scores'}}]));return}
+  if(a==='rreset'&&t){act(()=>T().doc(tid).update({round:0,endsAt:0}));return}
+  if(a==='tstop'&&t){act(()=>T().doc(tid).update({endsAt:0}));return}
+  if(a==='tset'&&t){act(()=>T().doc(tid).update({timer:Number(b.dataset.s)}));return}
+  if(a==='tedit'){editTask=tid;render();return}
+  if(a==='tcancel'){editTask=null;document.activeElement&&document.activeElement.blur();render();return}
+  if(a==='trm'&&t){ask('Delete task?',`"${t.title}" and its points will be removed.`).then(ok=>{if(!ok)return;editTask=null;
+    const ops=points.filter(q=>q.task===tid).map(q=>({op:'delete',col:'points',id:q.id}));ops.push({op:'delete',col:'tasks',id:tid});act(()=>db.batch(ops))});return}
+  const id=b.closest('[data-c]')?.dataset.c;if(!id)return;
+  if(a==='team'){const nt=teamOf(id)===b.dataset.t?'':b.dataset.t;act(()=>K().doc(id).update({team:nt}))}
+  if(a==='del'){const p=people.find(x=>x.id===id);ask('Remove player?',`${p?p.name:''} and all their points will be removed.`).then(ok=>{if(!ok)return;
+    const ops=points.filter(q=>q.c===id).map(q=>({op:'delete',col:'points',id:q.id}));ops.push({op:'delete',col:'players',id});act(()=>db.batch(ops))})}
+});
+document.addEventListener('submit',e=>{const f=e.target.closest('form.form');if(!f)return;e.preventDefault();const id=f.dataset.form;const fd=new FormData(f);
+  const timer=Math.min(7200,Math.max(5,parseInt(fd.get('timer'))||60));
+  editTask=null;document.activeElement&&document.activeElement.blur();
+  act(()=>T().doc(id).update({title:String(fd.get('title')).trim().slice(0,60)||'Untitled',desc:String(fd.get('desc')).slice(0,4000),timer,notimer:!!fd.get('notimer'),img:/^https:\/\//.test(String(fd.get('img')||'').trim())?String(fd.get('img')).trim():'',...(()=>{const rows=String(fd.get('list')||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,30).map(r=>r.split('|').map(x=>x.trim()));return{list:rows.map(r=>r[0]),clips:rows.map(r=>({yt:ytId(r[1]||''),start:secs(r[2]||'')}))}})(),...(['elim','last'].includes((tasks.find(x=>x.id===id)||{}).mode)?{}:{mode:fd.get('random')?'random':'',round:0,endsAt:0})}));render()});
+$('tasks').addEventListener('toggle',e=>{const d=e.target;if(!d.dataset||!d.dataset.id)return;d.open?openTasks.add(d.dataset.id):openTasks.delete(d.dataset.id)},true);
+function addTask(kind){const list=sortedTasks(kind),n=list.length+1,order=(list.length?Math.max(...list.map(x=>x.order||0)):0)+1;
+  const ref=T().doc();openTasks.add(ref.id);editTask=ref.id;
+  act(()=>ref.set({kind,order,title:(kind==='team'?'Team task ':'Task ')+n,desc:'',timer:60,endsAt:0}))}
+$('addSolo').addEventListener('click',()=>addTask('solo'));$('addTeam').addEventListener('click',()=>addTask('team'));
+$('addf').addEventListener('submit',e=>{e.preventDefault();const n=$('nafn').value.trim();if(!n)return;$('nafn').value='';
+  act(()=>K().add({name:n.slice(0,40),team:'',created:Date.now()}));$('nafn').focus()});
+$('edit').addEventListener('click',()=>{editing=!editing;render()});
+$('reset').addEventListener('click',()=>ask('Reset all points?','Everyone goes back to 0, in all tasks. Names, teams and tasks stay.').then(ok=>{if(!ok)return;
+  act(()=>db.batch(points.map(q=>({op:'delete',col:'points',id:q.id}))))}));
+
+/* ---------- sync with thverhaus.com (WebSocket + REST, polling fallback) ---------- */
+function rid(){const a='abcdefghijklmnopqrstuvwxyz0123456789';let s='';for(const b of crypto.getRandomValues(new Uint8Array(20)))s+=a[b%36];return s}
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+let pin=store.get('tmPin')||'',state={players:{},points:{},tasks:{}},rev=-1;
+function applyState(msg){
+  admin=!!msg.admin;pinSet=msg.pinSet!==false;rev=msg.rev;state=msg.data||state;
+  people=Object.entries(state.players||{}).map(([id,d])=>({id,...d})).sort((a,b)=>(a.created||0)-(b.created||0));
+  points=Object.entries(state.points||{}).map(([id,d])=>({id,...d}));
+  tasks=Object.entries(state.tasks||{}).map(([id,d])=>({id,...d}));
+  ready.c=ready.p=ready.t=true;
+  if(admin)migrate();
+  status(admin?'Connected ✓':'Live ✓');view();render();
+}
+let migrating=false;
+function migrate(){
+  const sc=state.screen||{},T0=state.tasks||{};if(migrating||(sc.mig&&sc.mig.v>=1)||!Object.keys(T0).length)return;migrating=true;
+  const ops=[];
+  if(T0.lt2)ops.push({op:'update',col:'tasks',id:'lt2',data:{order:1,img:'https://cdn11.bigcommerce.com/s-vm6doh2w4n/images/stencil/1280x1280/products/8292/20555/lzfzrfrufgq2xgob9zi7__35613.1728510282.jpg?c=1',
+    desc:'PART 1 – BUILD (10 minutes)\nTwo players from each team, both blindfolded. One may only touch the glue, the other may only touch the gingerbread pieces.\n\nREPAIR\nFor −2 points, a team may repair its house for 60 seconds, eyes open.\n\nPART 2 – DECORATE (10 minutes)\nDecorate with the icing tubes. Kata and Ola describe the picture – only in Slovak and Polish. Two Icelanders, blindfolded, decorate. Breaking the rules = minus points.\n\nJUDGING\nHouses are judged as they stand when time runs out.'}});
+  if(T0.lt1)ops.push({op:'update',col:'tasks',id:'lt1',data:{order:2}});
+  if(T0.lt3)ops.push({op:'update',col:'tasks',id:'lt3',data:{order:3,desc:'Each team: pick 3 objects from anywhere – except the snacks.\n\nWith the 3 objects you picked, make the best snowman.\n\nYour team also has 1 minute to fetch ONE extra item.'}});
+  const t6=T0.t6;if(t6&&!(t6.list||[]).some(x=>/City of Joy/i.test(x))){const L=(t6.list||[]).slice(),C=(t6.clips||[]).slice(),at=Math.min(5,L.length);
+    L.splice(at,0,'City of Joy – FM95BLÖ');C.splice(at,0,{yt:'haZbdIRNzxw',start:30});ops.push({op:'update',col:'tasks',id:'t6',data:{list:L,clips:C}})}
+  ops.push({op:'set',col:'screen',id:'mig',data:{v:1}});
+  db.batch(ops).catch(()=>{}).finally(()=>{migrating=false});
+}
+
+function applyLocal(ops){
+  const st=JSON.parse(JSON.stringify(state));
+  for(const o of ops){const c=st[o.col]||(st[o.col]={});
+    if(o.op==='delete')delete c[o.id];else if(o.op==='set')c[o.id]=o.data;else if(o.op==='update'&&c[o.id]){const m=(x,y)=>{const r={...x};for(const[k,v]of Object.entries(y))r[k]=v&&typeof v==='object'&&!Array.isArray(v)&&x[k]&&typeof x[k]==='object'?m(x[k],v):v;return r};c[o.id]=m(c[o.id],o.data)}}
+  applyState({admin,pinSet,rev,data:st});
+}
+async function send(ops){
+  if(!ops.length)return;
+  applyLocal(ops);
+  const r=await fetch('/api/tm/ops',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin,ops})});
+  if(r.status===401){pin='';store.set('tmPin',null);connect();throw{code:'pin'}}
+  if(!r.ok){poll();throw{code:'server'}}
+}
+const docRef=(col,id)=>({id,set:d=>send([{op:'set',col,id,data:d}]),update:d=>send([{op:'update',col,id,data:d}]),delete:()=>send([{op:'delete',col,id}])});
+db={collection:col=>({doc:id=>docRef(col,id||rid()),add:async d=>{const id=rid();await send([{op:'set',col,id,data:d}]);return docRef(col,id)}}),batch:ops=>send(ops)};
+
+let ws=null,wsOk=false,retry=0,pollT=null;
+async function poll(){try{const r=await fetch('/api/tm/state',{headers:pin?{'X-PIN':pin}:{},cache:'no-store'});if(r.ok){const m=await r.json();if(m.rev!==rev||m.admin!==admin)applyState(m)}}catch(e){status('Offline – retrying…')}}
+function connect(){
+  try{if(ws){ws.onclose=null;ws.close()}}catch(e){}
+  try{ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/api/tm/ws')}catch(e){ws=null}
+  if(!ws){poll();return}
+  ws.onopen=()=>{wsOk=true;retry=0;ws.send(JSON.stringify(pin?{type:'auth',pin}:{type:'hello'}))};
+  ws.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.type==='state')applyState(m)}catch(err){}};
+  ws.onclose=()=>{wsOk=false;status('Reconnecting…');poll();setTimeout(connect,Math.min(10000,1000*(++retry)))};
+}
+setInterval(()=>{if(!wsOk&&document.visibilityState==='visible')poll();else if(ws&&wsOk)try{ws.send('{"type":"ping"}')}catch(e){}},3000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(!wsOk)connect();else poll()}});
+
+$('lockf').addEventListener('submit',async e=>{e.preventDefault();const v=$('pin').value.trim();$('lockerr').textContent='';
+  if(v.length<4){$('lockerr').textContent='At least 4 characters.';return}
+  try{const r=await fetch('/api/tm/pin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin:v})});const m=await r.json();
+    if(m.ok){pin=v;store.set('tmPin',v);$('pin').value='';connect();poll()}else $('lockerr').textContent=m.error==='locked'?'Too many tries – wait 5 minutes.':'Wrong PIN.'}
+  catch(err){$('lockerr').textContent='No connection.'}});
+$('pic').addEventListener('click',()=>$('pic').classList.add('hide'));
+$('logout').addEventListener('click',()=>{pin='';store.set('tmPin',null);admin=false;connect();view()});
+
+/* ---------- projector: snow + lights + keep screen awake ---------- */
+let snowOn=false;
+function startSnow(){if(snowOn)return;snowOn=true;
+  const L=$('lights');L.innerHTML='<i></i>'.repeat(Math.max(12,Math.round(innerWidth/70)));
+  const c=$('snow'),x=c.getContext('2d');let W,H,fl=[];
+  const size=()=>{W=c.width=innerWidth;H=c.height=innerHeight;fl=Array.from({length:Math.round(W*H/9000)},()=>({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*3,s:.4+Math.random()*1.2,d:Math.random()*6}))};
+  size();addEventListener('resize',size);
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  (function f(t){if(!document.body.classList.contains('proj')){snowOn=false;x.clearRect(0,0,W,H);return}
+    x.clearRect(0,0,W,H);x.fillStyle='rgba(255,255,255,.85)';
+    for(const p of fl){if(!reduce){p.y+=p.s;p.x+=Math.sin(t/1500+p.d)*.4;if(p.y>H+5){p.y=-5;p.x=Math.random()*W}}x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()}
+    requestAnimationFrame(f)})(0);
+}
+let lockW=null;async function keepAwake(){try{if(navigator.wakeLock&&!lockW){lockW=await navigator.wakeLock.request('screen');lockW.addEventListener('release',()=>lockW=null)}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&document.body.classList.contains('proj'))keepAwake()});
+
+view();render();status('Connecting…');connect();poll();
+}
+</script>
+</body>
+</html>
