@@ -61,6 +61,18 @@ export class TaskmasterStore extends DurableObject {
         this.data.tasks.t6.clips = L.map((x) => (/IRIS OUT/.test(x) ? { yt: "LmZD-TU96q4", start: 0 } : /White Foxes/.test(x) ? { yt: "MCIaj-oLi28", start: 0 } : { yt: "", start: 0 }));
         await ctx.storage.put({ data: this.data, m_t6b: true });
       }
+      // YouTube-hlekkir og ágiskaður upphafstími (fyllir bara í það sem er autt)
+      if (!(await ctx.storage.get("m_t6c")) && this.data.tasks.t6) {
+        const Y = [[/Lorelei/, "8qDK2E57V7M", 30], [/Hero Too/i, "booT23k7w_g", 48], [/WAP/, "ANiAuYKaMB4", 30], [/Efem/, "aBFxefx2F4Y", 15],
+          [/IRIS OUT/, "LmZD-TU96q4", 20], [/White Foxes/, "MCIaj-oLi28", 40], [/Milk/, "GL5sBp5qHOE", 15], [/Sunrise/, "JfyBjgXpPtY", 65], [/Bhibo/, "NWvEXzQngz8", 45]];
+        const t = this.data.tasks.t6, L = t.list || [], C = t.clips || [];
+        t.clips = L.map((x, i) => {
+          const c = C[i] || { yt: "", start: 0 }, m = Y.find(([re]) => re.test(x));
+          if (!m) return c;
+          return { yt: c.yt || m[1], start: c.start || m[2] };
+        });
+        await ctx.storage.put({ data: this.data, m_t6c: true });
+      }
     });
   }
 
