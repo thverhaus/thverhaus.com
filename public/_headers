@@ -28,3 +28,6 @@
 /mtv/latest.json
   Cache-Control: no-store
   Content-Type: application/json; charset=utf-8
+/taskmaster/*
+  Cache-Control: no-cache
+  X-Robots-Tag: noindex
