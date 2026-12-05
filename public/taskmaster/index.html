@@ -143,6 +143,14 @@ h1{font:400 clamp(30px,6vw,44px)/1.05 Anton,Impact,sans-serif;color:var(--onbg);
 .proj .badge{font-size:min(1.8vh,1.3vw)}
 .ptitle{display:none}
 .plist{display:none}
+#ytbox{position:fixed;right:2vw;bottom:2vh;width:320px;height:180px;z-index:30;border-radius:12px;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.4);transform:translateY(200%);transition:transform .3s}
+#ytbox.on{transform:none}
+.plist li{cursor:pointer;transition:transform .2s}
+.plist li.playing{background:var(--gold);transform:scale(1.03)}
+.plist li.noclip{cursor:default}
+.cl{display:flex;align-items:center;gap:8px;padding:2px 0}
+.cl button{min-width:44px;min-height:40px;border-radius:10px;border:0;background:var(--gold);color:#1d0405;font-weight:700}
+.cl button:disabled{opacity:.35}
 .proj .plist:not(.hide){display:flex;flex-direction:column;position:fixed;inset:0;padding:max(60px,8vh) 5vw 4vh;z-index:3;background:var(--bg)}
 .plist h2{margin:0 0 3vh;text-align:center;color:var(--gold);font:400 min(8vh,6vw)/1 Anton,Impact,sans-serif}
 .plist ol{flex:1;margin:0;padding:0;list-style:none;counter-reset:s;display:grid;grid-template-columns:repeat(var(--lc,2),minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:1.6vh 2vw}
@@ -168,6 +176,7 @@ h1{font:400 clamp(30px,6vw,44px)/1.05 Anton,Impact,sans-serif;color:var(--onbg);
   <p class="err" id="lockerr"></p><button class="btn" type="submit">Unlock</button>
   <a href="#projector" style="color:var(--muted);text-align:center">Just show the scoreboard (projector)</a></form></section>
 <div class="ptitle">Scoreboard</div><div class="lights" id="lights"></div><canvas id="snow"></canvas><a class="back" href="#scores">exit</a>
+<div id="ytbox"><div id="ytp"></div></div>
 <div id="plist" class="plist hide"><h2 id="plt"></h2><ol id="plo"></ol></div>
 <section id="v-scores" class="hide"><p class="tot" id="tot"></p><div class="board" id="board"></div></section>
 </main>
@@ -256,7 +265,7 @@ function taskHTML(t){
   if(editTask===t.id){
     inner=`<form class="form" data-form="${esc(t.id)}"><label>Title<input name="title" value="${esc(t.title)}" maxlength="60"></label>
       <label>Description<textarea name="desc">${esc(t.desc)}</textarea></label>
-      <label>Projector list (one per line, optional)<textarea name="list" style="min-height:120px">${esc((t.list||[]).join('\n'))}</textarea></label>
+      <label>Projector list – one song per line: Title | YouTube link | start time (e.g. 0:45)<textarea name="list" style="min-height:200px;font-size:14px">${esc((t.list||[]).map((x,i)=>{const c=(t.clips||[])[i]||{};return x+(c.yt||c.start?' | '+(c.yt?'https://youtu.be/'+c.yt:'')+' | '+fmt(Number(c.start)||0):'')}).join('\n'))}</textarea></label>
       <label>Timer (seconds)<input name="timer" type="number" min="5" max="7200" inputmode="numeric" value="${esc(t.timer||60)}"></label>
       <label style="display:flex;align-items:center;gap:10px"><input name="random" type="checkbox" style="width:24px;height:24px"${t.mode==='random'?' checked':''}> Random runs (each run gets a random time)</label>
       <label style="display:flex;align-items:center;gap:10px"><input name="notimer" type="checkbox" style="width:24px;height:24px"${t.notimer?' checked':''}> No timer in this task</label>
@@ -292,7 +301,7 @@ function taskHTML(t){
     else rows=people.length?people.map(p=>{const sc=sum(q=>q.c===p.id&&q.task===t.id),hasAvg=points.some(q=>q.c===p.id&&q.task===t.id&&q.avg);
       return `<div class="row simple"><div class="nm">${esc(p.name)}${badge(p.team)}${hasAvg?'<small>Got the average</small>':(sc===0?`<small><button class="avgb" data-a="avg" data-id="${esc(t.id)}" data-p="${esc(p.id)}" type="button">Missed it? Give average</button></small>`:'')}</div>${pm(sc,esc(p.name),'c:'+esc(p.id)+':'+esc(t.id))}</div>`}).join(''):'<div class="empty">Add players first.</div>';
     const lst=Array.isArray(t.list)&&t.list.length?t.list:null,onScr=((state.screen||{}).main||{}).task===t.id&&((state.screen||{}).main||{}).show==='list';
-    inner=`${t.desc?`<div class="desc">${esc(t.desc)}</div>`:''}${lst?`<div class="desc"><b>On the projector:</b>\n${lst.map((x,i)=>(i+1)+'. '+esc(x)).join('\n')}</div><div class="scr"><button data-a="scron" data-id="${esc(t.id)}" class="${onScr?'off':''}" type="button">${onScr?'List is on the projector':'Show list on projector'}</button><button data-a="scroff" data-id="${esc(t.id)}" class="${onScr?'':'off'}" type="button">Show scoreboard</button></div>`:''}${t.notimer?'':clockHTML(t)}${rows}<div class="edt"><button data-a="tedit" data-id="${esc(t.id)}" type="button">Edit task</button></div>`;
+    inner=`${t.desc?`<div class="desc">${esc(t.desc)}</div>`:''}${lst?`<div class="desc"><b>On the projector</b> (▶ = test the ${CLIP}-second clip here)${lst.map((x,i)=>{const c=(t.clips||[])[i]||{},ok=!!ytId(c.yt);return `<div class="cl"><button type="button" data-a="clip" data-id="${esc(t.id)}" data-i="${i}" ${ok?'':'disabled'} aria-label="Play clip">▶</button><span>${i+1}. ${esc(x)}${ok?` <small style="color:var(--muted)">from ${fmt(Number(c.start)||0)}</small>`:' <small style="color:#b3121b">no YouTube link</small>'}</span></div>`}).join('')}</div><div class="scr"><button data-a="scron" data-id="${esc(t.id)}" class="${onScr?'off':''}" type="button">${onScr?'List is on the projector':'Show list on projector'}</button><button data-a="scroff" data-id="${esc(t.id)}" class="${onScr?'':'off'}" type="button">Show scoreboard</button></div>`:''}${t.notimer?'':clockHTML(t)}${rows}<div class="edt"><button data-a="tedit" data-id="${esc(t.id)}" type="button">Edit task</button></div>`;
   }
   const pts=team?sum(q=>q.task===t.id):sum(q=>q.task===t.id);
   return `<details class="task${team?' team':''}" data-id="${esc(t.id)}"${open?' open':''}><summary>${esc(t.title||'Untitled')}<span>${team?'Whole team scores':pts+' pts'}</span></summary><div class="body">${inner}</div></details>`;
@@ -320,7 +329,7 @@ function render(){
   $('tot').textContent=people.length?`${people.length} players`:'';
   const scr=(state.screen&&state.screen.main)||{},showList=scr.show==='list'&&Array.isArray(scr.items)&&scr.items.length;
   document.body.classList.toggle('showlist',!!showList);$('plist').classList.toggle('hide',!showList);
-  if(showList){$('plt').textContent=scr.title||'';const ol=$('plo');ol.innerHTML='';for(const it of scr.items){const li=document.createElement('li');li.textContent=it;ol.appendChild(li)}ol.style.setProperty('--lc',scr.items.length>6?2:1)}
+  if(showList){$('plt').textContent=scr.title||'';const ol=$('plo');ol.innerHTML='';scr.items.forEach((it,i)=>{const li=document.createElement('li');li.textContent=it;const c=(scr.clips||[])[i];if(c&&ytId(c.yt)){li.tabIndex=0;li.onclick=()=>playClip(c,i);li.onkeydown=e=>{if(e.key==='Enter')playClip(c,i)}}else li.classList.add('noclip');ol.appendChild(li)});markPlaying();ol.style.setProperty('--lc',scr.items.length>6?2:1)}
   const n=Math.max(1,people.length),cols=n<=5?1:n<=12?2:3;$('board').style.setProperty('--cols',cols);$('board').style.gridTemplateRows=document.body.classList.contains('proj')?`repeat(${Math.ceil(n/cols)},minmax(0,1fr))`:'';
 }
 
@@ -341,6 +350,17 @@ function ask(h,p){return new Promise(res=>{$('dh').textContent=h;$('dp').textCon
 async function act(fn){if(!db){status('Not connected');return}try{await fn()}catch(e){status(e&&e.code==='pin'?'Wrong PIN – enter it again':'Not saved – check connection');if(e&&e.code==='pin'){admin=false;view()}}}
 const strip=t=>{const o={...t};delete o.id;return o};
 const pt=d=>({op:'set',col:'points',id:rid(),data:d});
+const CLIP=8;
+function ytId(u){u=String(u||'').trim();if(/^[A-Za-z0-9_-]{11}$/.test(u))return u;const m=u.match(/(?:v=|youtu\.be\/|\/shorts\/|\/embed\/|\/live\/)([A-Za-z0-9_-]{11})/);return m?m[1]:''}
+function secs(v){v=String(v||'').trim();if(!v)return 0;if(/^\d+:\d{1,2}$/.test(v)){const[a,b]=v.split(':');return +a*60+ +b}return Math.max(0,parseInt(v)||0)}
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+let ytP=null,ytReady=null,ytStop=null,playingIdx=null;
+function ytLoad(){if(ytReady)return ytReady;ytReady=new Promise(res=>{window.onYouTubeIframeAPIReady=()=>{ytP=new YT.Player('ytp',{width:320,height:180,playerVars:{playsinline:1,controls:0,rel:0},events:{onReady:()=>res(ytP)}})};const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';document.head.appendChild(sc)});return ytReady}
+async function playClip(c,idx){const id=ytId(c&&c.yt);if(!id){status('No YouTube link for this song');return}
+  const p=await ytLoad();clearTimeout(ytStop);playingIdx=idx;$('ytbox').classList.add('on');markPlaying();
+  const st=Number(c.start)||0;p.loadVideoById({videoId:id,startSeconds:st,endSeconds:st+CLIP});p.unMute();p.setVolume(100);
+  ytStop=setTimeout(()=>{try{p.pauseVideo()}catch(e){}$('ytbox').classList.remove('on');playingIdx=null;markPlaying()},CLIP*1000+1500)}
+function markPlaying(){document.querySelectorAll('#plo li').forEach((li,i)=>li.classList.toggle('playing',i===playingIdx))}
 const S=()=>db.collection('points'),K=()=>db.collection('players'),T=()=>db.collection('tasks');
 
 function plusMinus(a,key){
@@ -394,7 +414,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button[data-a]')
     const vals=others.map(p=>sum(q=>q.c===p.id&&q.task===tid)),avg=vals.length?Math.round(vals.reduce((x,y)=>x+y,0)/vals.length):0;
     const who=(people.find(p=>p.id===pid)||{}).name||'';
     ask('Give the average?',`${who} gets ${avg} point${avg===1?'':'s'} – the average of everyone else in this task. Do this after the task is finished.`).then(ok=>{if(!ok||!avg)return;act(()=>S().add({c:pid,task:tid,n:avg,avg:true,t:Date.now()}))});return}
-  if(a==='scron'&&t){act(()=>db.batch([{op:'set',col:'screen',id:'main',data:{show:'list',task:tid,title:t.title||'',items:(t.list||[]).slice(0,30)}}]));return}
+  if(a==='scron'&&t){act(()=>db.batch([{op:'set',col:'screen',id:'main',data:{show:'list',task:tid,title:t.title||'',items:(t.list||[]).slice(0,30),clips:(t.clips||[]).slice(0,30)}}]));return}
+  if(a==='clip'&&t){const i=+b.dataset.i;playClip((t.clips||[])[i],i);return}
   if(a==='scroff'){act(()=>db.batch([{op:'set',col:'screen',id:'main',data:{show:'scores'}}]));return}
   if(a==='rreset'&&t){act(()=>T().doc(tid).update({round:0,endsAt:0}));return}
   if(a==='tstop'&&t){act(()=>T().doc(tid).update({endsAt:0}));return}
@@ -411,7 +432,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button[data-a]')
 document.addEventListener('submit',e=>{const f=e.target.closest('form.form');if(!f)return;e.preventDefault();const id=f.dataset.form;const fd=new FormData(f);
   const timer=Math.min(7200,Math.max(5,parseInt(fd.get('timer'))||60));
   editTask=null;document.activeElement&&document.activeElement.blur();
-  act(()=>T().doc(id).update({title:String(fd.get('title')).trim().slice(0,60)||'Untitled',desc:String(fd.get('desc')).slice(0,4000),timer,notimer:!!fd.get('notimer'),list:String(fd.get('list')||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,30),...(['elim','last'].includes((tasks.find(x=>x.id===id)||{}).mode)?{}:{mode:fd.get('random')?'random':'',round:0,endsAt:0})}));render()});
+  act(()=>T().doc(id).update({title:String(fd.get('title')).trim().slice(0,60)||'Untitled',desc:String(fd.get('desc')).slice(0,4000),timer,notimer:!!fd.get('notimer'),...(()=>{const rows=String(fd.get('list')||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,30).map(r=>r.split('|').map(x=>x.trim()));return{list:rows.map(r=>r[0]),clips:rows.map(r=>({yt:ytId(r[1]||''),start:secs(r[2]||'')}))}})(),...(['elim','last'].includes((tasks.find(x=>x.id===id)||{}).mode)?{}:{mode:fd.get('random')?'random':'',round:0,endsAt:0})}));render()});
 $('tasks').addEventListener('toggle',e=>{const d=e.target;if(!d.dataset||!d.dataset.id)return;d.open?openTasks.add(d.dataset.id):openTasks.delete(d.dataset.id)},true);
 function addTask(kind){const list=sortedTasks(kind),n=list.length+1,order=(list.length?Math.max(...list.map(x=>x.order||0)):0)+1;
   const ref=T().doc();openTasks.add(ref.id);editTask=ref.id;

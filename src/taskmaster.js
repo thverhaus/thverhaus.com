@@ -56,6 +56,11 @@ export class TaskmasterStore extends DurableObject {
         };
         await ctx.storage.put({ data: this.data, m_t6: true });
       }
+      if (!(await ctx.storage.get("m_t6b")) && this.data.tasks.t6 && !this.data.tasks.t6.clips) {
+        const L = this.data.tasks.t6.list || [];
+        this.data.tasks.t6.clips = L.map((x) => (/IRIS OUT/.test(x) ? { yt: "LmZD-TU96q4", start: 0 } : /White Foxes/.test(x) ? { yt: "MCIaj-oLi28", start: 0 } : { yt: "", start: 0 }));
+        await ctx.storage.put({ data: this.data, m_t6b: true });
+      }
     });
   }
 
