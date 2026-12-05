@@ -477,7 +477,7 @@ function applyState(msg){
   points=Object.entries(state.points||{}).map(([id,d])=>({id,...d}));
   tasks=Object.entries(state.tasks||{}).map(([id,d])=>({id,...d}));
   ready.c=ready.p=ready.t=true;
-  if(admin){migrate();migrate2()}
+  if(admin){migrate();migrate2();migrate3()}
   status(admin?'Connected ✓':'Live ✓');view();render();
 }
 let migrating=false;
@@ -492,6 +492,15 @@ function migrate(){
     L.splice(at,0,'City of Joy – FM95BLÖ');C.splice(at,0,{yt:'haZbdIRNzxw',start:30});ops.push({op:'update',col:'tasks',id:'t6',data:{list:L,clips:C}})}
   ops.push({op:'set',col:'screen',id:'mig',data:{v:1}});
   db.batch(ops).catch(()=>{}).finally(()=>{migrating=false});
+}
+let migrating3=false;
+function migrate3(){
+  const sc=state.screen||{},T0=state.tasks||{};if(migrating3||!(sc.mig&&sc.mig.v>=1)||(sc.mig3&&sc.mig3.v>=1)||!Object.keys(T0).length)return;migrating3=true;
+  const ord=Math.max(0,...Object.values(T0).filter(t=>t.kind==='solo').map(t=>t.order||0))+1;
+  const ops=[];if(!T0.tfin)ops.push({op:'set',col:'tasks',id:'tfin',data:{kind:'solo',order:ord,title:'Who Made the Gift Basket?',notimer:true,timer:60,endsAt:0,
+    desc:'One of you secretly put together the gift basket.\n\nWrite down who you think made it.\n\n1 point if you guess right.'}});
+  ops.push({op:'set',col:'screen',id:'mig3',data:{v:1}});
+  db.batch(ops).catch(()=>{}).finally(()=>{migrating3=false});
 }
 let migrating2=false;
 function migrate2(){
