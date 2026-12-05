@@ -393,7 +393,8 @@ function plusMinus(a,key){
   act(()=>S().add(kind==='t'?{team:id,task:task||'',n,t:Date.now()}:{c:id,task:task||'',n,t:Date.now()}));
 }
 
-document.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a;
+document.addEventListener('click',e=>{try{clickMain(e)}catch(err){diag('click: '+(err&&err.message))}});
+function clickMain(e){const b=e.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a;
   if(a==='plus'||a==='minus')return plusMinus(a,b.dataset.k);
   const tid=b.dataset.id,t=tasks.find(x=>x.id===tid);
   if(a==='tgo'&&t){unlock();const st=Date.now()+3000,en=st+(Number(t.timer)||60)*1000;mine.add(tid+en);rang.add(tid+en+'c3');say('Three',true)||play(beep);act(()=>T().doc(tid).update({startAt:st,endsAt:en}));return}
@@ -450,7 +451,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button[data-a]')
   if(a==='team'){const nt=teamOf(id)===b.dataset.t?'':b.dataset.t;act(()=>K().doc(id).update({team:nt}))}
   if(a==='del'){const p=people.find(x=>x.id===id);ask('Remove player?',`${p?p.name:''} and all their points will be removed.`).then(ok=>{if(!ok)return;
     const ops=points.filter(q=>q.c===id).map(q=>({op:'delete',col:'points',id:q.id}));ops.push({op:'delete',col:'players',id});act(()=>db.batch(ops))})}
-});
+}
 document.addEventListener('submit',e=>{const f=e.target.closest('form.form');if(!f)return;e.preventDefault();const id=f.dataset.form;const fd=new FormData(f);
   const timer=Math.min(7200,Math.max(5,parseInt(fd.get('timer'))||60));
   editTask=null;document.activeElement&&document.activeElement.blur();
@@ -547,6 +548,10 @@ function startSnow(){if(snowOn)return;snowOn=true;
 let lockW=null;async function keepAwake(){try{if(navigator.wakeLock&&!lockW){lockW=await navigator.wakeLock.request('screen');lockW.addEventListener('release',()=>lockW=null)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&document.body.classList.contains('proj'))keepAwake()});
 
+var diagSent=0;function diag(msg){try{status('Error: '+String(msg).slice(0,60));if(!pin||diagSent>20)return;diagSent++;fetch('/api/tm/ops',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin:pin,ops:[{op:'set',col:'screen',id:'diag'+diagSent,data:{m:String(msg).slice(0,400),ua:navigator.userAgent,t:Date.now()}}]})})}catch(e){}}
+window.addEventListener('error',function(e){diag((e.message||'err')+' @'+(e.lineno||'')+':'+(e.colno||''))});
+window.addEventListener('unhandledrejection',function(e){diag('rej '+(e.reason&&(e.reason.message||e.reason.code)||e.reason))});
+document.addEventListener('click',function(e){var b=e.target&&e.target.closest?e.target.closest('button[data-a]'):null;if(b&&pin&&!window.__clk){window.__clk=1;fetch('/api/tm/ops',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin:pin,ops:[{op:'set',col:'screen',id:'click',data:{a:b.getAttribute('data-a'),ua:navigator.userAgent,t:Date.now()}}]})})}},true);
 view();render();status('Connecting…');connect();poll();
 }
 </script>

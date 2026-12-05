@@ -1354,289 +1354,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     }
     const n = a === "plus" ? 1 : -1;
     act(() => S().add(kind === "t" ? { team: id, task: task || "", n, t: Date.now() } : { c: id, task: task || "", n, t: Date.now() }));
-  }, addTask2 = function(kind) {
-    const list = sortedTasks(kind), n = list.length + 1, order = (list.length ? Math.max(...list.map((x) => x.order || 0)) : 0) + 1;
-    const ref = T().doc();
-    openTasks.add(ref.id);
-    editTask = ref.id;
-    act(() => ref.set({ kind, order, title: (kind === "team" ? "Team task " : "Task ") + n, desc: "", timer: 60, endsAt: 0 }));
-  }, rid2 = function() {
-    const a = "abcdefghijklmnopqrstuvwxyz0123456789";
-    let s = "";
-    for (const b of crypto.getRandomValues(new Uint8Array(20))) s += a[b % 36];
-    return s;
-  }, applyState2 = function(msg) {
-    admin = !!msg.admin;
-    pinSet = msg.pinSet !== false;
-    rev = msg.rev;
-    state = msg.data || state;
-    people = Object.entries(state.players || {}).map(([id, d]) => __spreadValues({ id }, d)).sort((a, b) => (a.created || 0) - (b.created || 0));
-    points = Object.entries(state.points || {}).map(([id, d]) => __spreadValues({ id }, d));
-    tasks = Object.entries(state.tasks || {}).map(([id, d]) => __spreadValues({ id }, d));
-    ready.c = ready.p = ready.t = true;
-    if (admin) migrate2();
-    status(admin ? "Connected \u2713" : "Live \u2713");
-    view2();
-    render2();
-  }, migrate2 = function() {
-    const sc = state.screen || {}, T0 = state.tasks || {};
-    if (migrating || sc.mig && sc.mig.v >= 1 || !Object.keys(T0).length) return;
-    migrating = true;
-    const ops = [];
-    if (T0.lt2) ops.push({ op: "update", col: "tasks", id: "lt2", data: {
-      order: 1,
-      img: "https://cdn11.bigcommerce.com/s-vm6doh2w4n/images/stencil/1280x1280/products/8292/20555/lzfzrfrufgq2xgob9zi7__35613.1728510282.jpg?c=1",
-      desc: "PART 1 \u2013 BUILD (10 minutes)\nTwo players from each team, both blindfolded. One may only touch the glue, the other may only touch the gingerbread pieces.\n\nREPAIR\nFor \u22122 points, a team may repair its house for 60 seconds, eyes open.\n\nPART 2 \u2013 DECORATE (10 minutes)\nDecorate with the icing tubes. Kata and Ola describe the picture \u2013 only in Slovak and Polish. Two Icelanders, blindfolded, decorate. Breaking the rules = minus points.\n\nJUDGING\nHouses are judged as they stand when time runs out."
-    } });
-    if (T0.lt1) ops.push({ op: "update", col: "tasks", id: "lt1", data: { order: 2 } });
-    if (T0.lt3) ops.push({ op: "update", col: "tasks", id: "lt3", data: { order: 3, desc: "Each team: pick 3 objects from anywhere \u2013 except the snacks.\n\nWith the 3 objects you picked, make the best snowman.\n\nYour team also has 1 minute to fetch ONE extra item." } });
-    const t6 = T0.t6;
-    if (t6 && !(t6.list || []).some((x) => /City of Joy/i.test(x))) {
-      const L = (t6.list || []).slice(), C = (t6.clips || []).slice(), at = Math.min(5, L.length);
-      L.splice(at, 0, "City of Joy \u2013 FM95BL\xD6");
-      C.splice(at, 0, { yt: "haZbdIRNzxw", start: 30 });
-      ops.push({ op: "update", col: "tasks", id: "t6", data: { list: L, clips: C } });
-    }
-    ops.push({ op: "set", col: "screen", id: "mig", data: { v: 1 } });
-    db.batch(ops).catch(() => {
-    }).finally(() => {
-      migrating = false;
-    });
-  }, applyLocal2 = function(ops) {
-    const st = JSON.parse(JSON.stringify(state));
-    for (const o of ops) {
-      const c = st[o.col] || (st[o.col] = {});
-      if (o.op === "delete") delete c[o.id];
-      else if (o.op === "set") c[o.id] = o.data;
-      else if (o.op === "update" && c[o.id]) {
-        const m = (x, y) => {
-          const r = __spreadValues({}, x);
-          for (const [k, v] of Object.entries(y)) r[k] = v && typeof v === "object" && !Array.isArray(v) && x[k] && typeof x[k] === "object" ? m(x[k], v) : v;
-          return r;
-        };
-        c[o.id] = m(c[o.id], o.data);
-      }
-    }
-    applyState2({ admin, pinSet, rev, data: st });
-  }, connect2 = function() {
-    try {
-      if (ws) {
-        ws.onclose = null;
-        ws.close();
-      }
-    } catch (e) {
-    }
-    try {
-      ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/api/tm/ws");
-    } catch (e) {
-      ws = null;
-    }
-    if (!ws) {
-      poll();
-      return;
-    }
-    ws.onopen = () => {
-      wsOk = true;
-      retry = 0;
-      ws.send(JSON.stringify(pin ? { type: "auth", pin } : { type: "hello" }));
-    };
-    ws.onmessage = (e) => {
-      try {
-        const m = JSON.parse(e.data);
-        if (m.type === "state") applyState2(m);
-      } catch (err) {
-      }
-    };
-    ws.onclose = () => {
-      wsOk = false;
-      status("Reconnecting\u2026");
-      poll();
-      setTimeout(connect2, Math.min(1e4, 1e3 * ++retry));
-    };
-  }, startSnow2 = function() {
-    if (snowOn) return;
-    snowOn = true;
-    const L = $("lights");
-    L.innerHTML = "<i></i>".repeat(Math.max(12, Math.round(innerWidth / 70)));
-    const c = $("snow"), x = c.getContext("2d");
-    let W, H, fl = [];
-    const size = () => {
-      W = c.width = innerWidth;
-      H = c.height = innerHeight;
-      fl = Array.from({ length: Math.round(W * H / 9e3) }, () => ({ x: Math.random() * W, y: Math.random() * H, r: 1 + Math.random() * 3, s: 0.4 + Math.random() * 1.2, d: Math.random() * 6 }));
-    };
-    size();
-    addEventListener("resize", size);
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    (function f(t) {
-      if (!document.body.classList.contains("proj")) {
-        snowOn = false;
-        x.clearRect(0, 0, W, H);
-        return;
-      }
-      x.clearRect(0, 0, W, H);
-      x.fillStyle = "rgba(255,255,255,.85)";
-      for (const p of fl) {
-        if (!reduce) {
-          p.y += p.s;
-          p.x += Math.sin(t / 1500 + p.d) * 0.4;
-          if (p.y > H + 5) {
-            p.y = -5;
-            p.x = Math.random() * W;
-          }
-        }
-        x.beginPath();
-        x.arc(p.x, p.y, p.r, 0, 7);
-        x.fill();
-      }
-      requestAnimationFrame(f);
-    })(0);
-  };
-  var wav = wav2, unlock = unlock2, play = play2, ring = ring2, pickVoice = pickVoice2, say = say2, view = view2, dispTitle = dispTitle2, clockHTML = clockHTML2, taskHTML = taskHTML2, render = render2, ask = ask2, ytId = ytId2, secs = secs2, ytLoad = ytLoad2, markPlaying = markPlaying2, plusMinus = plusMinus2, addTask = addTask2, rid = rid2, applyState = applyState2, migrate = migrate2, applyLocal = applyLocal2, connect = connect2, startSnow = startSnow2;
-  const $ = (id) => document.getElementById(id);
-  const TEAMS = ["A", "B", "C"], PRESETS = [60, 120, 300, 600];
-  let db = null, people = [], points = [], tasks = [], editing = false, editTask = null, openTasks = /* @__PURE__ */ new Set(), busy = /* @__PURE__ */ new Set(), ready = { c: false, p: false, t: false }, rang = /* @__PURE__ */ new Set();
-  const esc = (s) => String(s != null ? s : "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-  const status = (t) => $("status").textContent = t;
-  const sum = (f) => points.filter(f).reduce((a, p) => a + (Number(p.n) || 0), 0);
-  const teamOf = (id) => (people.find((p) => p.id === id) || {}).team || "";
-  const total = (p) => sum((q) => q.c === p.id) + (p.team ? sum((q) => q.team === p.team && !q.c) : 0);
-  const badge = (t) => t ? '<span class="badge '.concat(esc(t), '">Team ').concat(esc(t), "</span>") : "";
-  const mmss = (s) => {
-    s = Math.max(0, Math.ceil(s));
-    return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
-  };
-  const pm = (sc, label, key) => '<button class="pm minus" data-a="minus" data-k="'.concat(key, '" type="button" aria-label="Minus point for ').concat(label, '">\u2212</button><div class="sc">').concat(sc, '</div><button class="pm plus" data-a="plus" data-k="').concat(key, '" type="button" aria-label="Point for ').concat(label, '">+</button>');
-  const audio = wav2(3, /* @__PURE__ */ (() => {
-    let ph = 0;
-    const sr = 22050;
-    return (t) => {
-      const c = t % 0.75;
-      if (c >= 0.6) return 0;
-      const f = 380 + c / 0.6 * 900;
-      ph += 2 * Math.PI * f / sr;
-      const env = Math.min(1, c / 0.02, (0.6 - c) / 0.03);
-      return env * (Math.sin(ph) * 0.75 + Math.sin(ph * 3) * 0.15);
-    };
-  })());
-  const beep = wav2(0.25, (t) => Math.sin(2 * Math.PI * 660 * t) * Math.min(1, t / 0.01) * (1 - t / 0.25));
-  const goSnd = wav2(0.7, (t) => Math.sin(2 * Math.PI * 1320 * t) * Math.min(1, t / 0.01) * (1 - t / 0.7));
-  const SOUNDS = [audio, beep, goSnd];
-  let unlocked = false;
-  document.addEventListener("pointerdown", unlock2, true);
-  const SS = window.speechSynthesis;
-  let voice = null;
-  if (SS) {
-    pickVoice2();
-    try {
-      SS.onvoiceschanged = pickVoice2;
-    } catch (e) {
-    }
-  }
-  const count = (n) => ["", "One", "Two", "Three"][n] || String(n);
-  const mine = /* @__PURE__ */ new Set();
-  let admin = false, pinSet = true;
-  addEventListener("hashchange", view2);
-  const sortedTasks = (kind) => tasks.filter((t) => t.kind === kind).sort((a, b) => (a.order || 0) - (b.order || 0));
-  const RAND = [3, 5, 5, 8, 10, 12, 15, 20, 20, 25, 30];
-  setInterval(() => {
-    const now = Date.now();
-    for (const t of tasks) {
-      if (!t.endsAt) continue;
-      const el = document.querySelector('[data-left="'.concat(CSS.escape(t.id), '"]'));
-      const left = (t.endsAt - now) / 1e3;
-      const sa = Number(t.startAt) || 0;
-      const loud = mine.has(t.id + t.endsAt);
-      if (sa && now < sa && t.endsAt > now) {
-        const n = Math.ceil((sa - now) / 1e3);
-        if (el) el.textContent = n;
-        const key = t.id + t.endsAt + "c" + n;
-        if (!rang.has(key) && sa - now < 3200) {
-          rang.add(key);
-          if (loud) say2(count(n)) || play2(beep);
-        }
-        continue;
-      }
-      if (sa && now < sa + 900 && t.endsAt > now) {
-        if (el) el.textContent = "GO!";
-        const key = t.id + t.endsAt + "go";
-        if (!rang.has(key) && now - sa < 1500) {
-          rang.add(key);
-          if (loud) say2("Go!") || play2(goSnd);
-        }
-        continue;
-      }
-      if (left > 0) {
-        if (el) el.textContent = mmss(left);
-      } else if (left > -5 && !rang.has(t.id + t.endsAt)) {
-        rang.add(t.id + t.endsAt);
-        if (loud) ring2();
-        if (loud && t.mode === "random") setTimeout(() => {
-          say2("Contestants, get back!", true);
-          say2("Contestants, get back!");
-          say2("Contestants, get back!");
-        }, 3e3);
-        render2();
-        const c = document.querySelector('[data-clock="'.concat(CSS.escape(t.id), '"]'));
-        if (c) {
-          c.classList.add("done");
-          const d = c.querySelector(".tm2");
-          if (d) d.textContent = "TIME'S UP";
-        }
-      }
-    }
-  }, 250);
-  async function act(fn) {
-    if (!db) {
-      status("Not connected");
-      return;
-    }
-    try {
-      await fn();
-    } catch (e) {
-      status(e && e.code === "pin" ? "Wrong PIN \u2013 enter it again" : "Not saved \u2013 check connection");
-      if (e && e.code === "pin") {
-        admin = false;
-        view2();
-      }
-    }
-  }
-  const strip = (t) => {
-    const o = __spreadValues({}, t);
-    delete o.id;
-    return o;
-  };
-  const pt = (d) => ({ op: "set", col: "points", id: rid2(), data: d });
-  const CLIP = 8;
-  const fmt = (s) => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
-  let ytP = null, ytReady = null, ytStop = null, playingIdx = null;
-  async function playClip(c, idx) {
-    const id = ytId2(c && c.yt);
-    if (!id) {
-      status("No YouTube link for this song");
-      return;
-    }
-    const p = await ytLoad2();
-    clearTimeout(ytStop);
-    playingIdx = idx;
-    $("ytbox").classList.add("on");
-    markPlaying2();
-    const st = Number(c.start) || 0;
-    p.loadVideoById({ videoId: id, startSeconds: st, endSeconds: st + CLIP });
-    p.unMute();
-    p.setVolume(100);
-    ytStop = setTimeout(() => {
-      try {
-        p.pauseVideo();
-      } catch (e) {
-      }
-      $("ytbox").classList.remove("on");
-      playingIdx = null;
-      markPlaying2();
-    }, CLIP * 1e3 + 1500);
-  }
-  const S = () => db.collection("points"), K = () => db.collection("players"), T = () => db.collection("tasks");
-  document.addEventListener("click", (e) => {
+  }, clickMain2 = function(e) {
     var _a;
     const b = e.target.closest("button[data-a]");
     if (!b) return;
@@ -1838,6 +1556,302 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
         act(() => db.batch(ops));
       });
     }
+  }, addTask2 = function(kind) {
+    const list = sortedTasks(kind), n = list.length + 1, order = (list.length ? Math.max(...list.map((x) => x.order || 0)) : 0) + 1;
+    const ref = T().doc();
+    openTasks.add(ref.id);
+    editTask = ref.id;
+    act(() => ref.set({ kind, order, title: (kind === "team" ? "Team task " : "Task ") + n, desc: "", timer: 60, endsAt: 0 }));
+  }, rid2 = function() {
+    const a = "abcdefghijklmnopqrstuvwxyz0123456789";
+    let s = "";
+    for (const b of crypto.getRandomValues(new Uint8Array(20))) s += a[b % 36];
+    return s;
+  }, applyState2 = function(msg) {
+    admin = !!msg.admin;
+    pinSet = msg.pinSet !== false;
+    rev = msg.rev;
+    state = msg.data || state;
+    people = Object.entries(state.players || {}).map(([id, d]) => __spreadValues({ id }, d)).sort((a, b) => (a.created || 0) - (b.created || 0));
+    points = Object.entries(state.points || {}).map(([id, d]) => __spreadValues({ id }, d));
+    tasks = Object.entries(state.tasks || {}).map(([id, d]) => __spreadValues({ id }, d));
+    ready.c = ready.p = ready.t = true;
+    if (admin) migrate2();
+    status(admin ? "Connected \u2713" : "Live \u2713");
+    view2();
+    render2();
+  }, migrate2 = function() {
+    const sc = state.screen || {}, T0 = state.tasks || {};
+    if (migrating || sc.mig && sc.mig.v >= 1 || !Object.keys(T0).length) return;
+    migrating = true;
+    const ops = [];
+    if (T0.lt2) ops.push({ op: "update", col: "tasks", id: "lt2", data: {
+      order: 1,
+      img: "https://cdn11.bigcommerce.com/s-vm6doh2w4n/images/stencil/1280x1280/products/8292/20555/lzfzrfrufgq2xgob9zi7__35613.1728510282.jpg?c=1",
+      desc: "PART 1 \u2013 BUILD (10 minutes)\nTwo players from each team, both blindfolded. One may only touch the glue, the other may only touch the gingerbread pieces.\n\nREPAIR\nFor \u22122 points, a team may repair its house for 60 seconds, eyes open.\n\nPART 2 \u2013 DECORATE (10 minutes)\nDecorate with the icing tubes. Kata and Ola describe the picture \u2013 only in Slovak and Polish. Two Icelanders, blindfolded, decorate. Breaking the rules = minus points.\n\nJUDGING\nHouses are judged as they stand when time runs out."
+    } });
+    if (T0.lt1) ops.push({ op: "update", col: "tasks", id: "lt1", data: { order: 2 } });
+    if (T0.lt3) ops.push({ op: "update", col: "tasks", id: "lt3", data: { order: 3, desc: "Each team: pick 3 objects from anywhere \u2013 except the snacks.\n\nWith the 3 objects you picked, make the best snowman.\n\nYour team also has 1 minute to fetch ONE extra item." } });
+    const t6 = T0.t6;
+    if (t6 && !(t6.list || []).some((x) => /City of Joy/i.test(x))) {
+      const L = (t6.list || []).slice(), C = (t6.clips || []).slice(), at = Math.min(5, L.length);
+      L.splice(at, 0, "City of Joy \u2013 FM95BL\xD6");
+      C.splice(at, 0, { yt: "haZbdIRNzxw", start: 30 });
+      ops.push({ op: "update", col: "tasks", id: "t6", data: { list: L, clips: C } });
+    }
+    ops.push({ op: "set", col: "screen", id: "mig", data: { v: 1 } });
+    db.batch(ops).catch(() => {
+    }).finally(() => {
+      migrating = false;
+    });
+  }, applyLocal2 = function(ops) {
+    const st = JSON.parse(JSON.stringify(state));
+    for (const o of ops) {
+      const c = st[o.col] || (st[o.col] = {});
+      if (o.op === "delete") delete c[o.id];
+      else if (o.op === "set") c[o.id] = o.data;
+      else if (o.op === "update" && c[o.id]) {
+        const m = (x, y) => {
+          const r = __spreadValues({}, x);
+          for (const [k, v] of Object.entries(y)) r[k] = v && typeof v === "object" && !Array.isArray(v) && x[k] && typeof x[k] === "object" ? m(x[k], v) : v;
+          return r;
+        };
+        c[o.id] = m(c[o.id], o.data);
+      }
+    }
+    applyState2({ admin, pinSet, rev, data: st });
+  }, connect2 = function() {
+    try {
+      if (ws) {
+        ws.onclose = null;
+        ws.close();
+      }
+    } catch (e) {
+    }
+    try {
+      ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/api/tm/ws");
+    } catch (e) {
+      ws = null;
+    }
+    if (!ws) {
+      poll();
+      return;
+    }
+    ws.onopen = () => {
+      wsOk = true;
+      retry = 0;
+      ws.send(JSON.stringify(pin ? { type: "auth", pin } : { type: "hello" }));
+    };
+    ws.onmessage = (e) => {
+      try {
+        const m = JSON.parse(e.data);
+        if (m.type === "state") applyState2(m);
+      } catch (err) {
+      }
+    };
+    ws.onclose = () => {
+      wsOk = false;
+      status("Reconnecting\u2026");
+      poll();
+      setTimeout(connect2, Math.min(1e4, 1e3 * ++retry));
+    };
+  }, startSnow2 = function() {
+    if (snowOn) return;
+    snowOn = true;
+    const L = $("lights");
+    L.innerHTML = "<i></i>".repeat(Math.max(12, Math.round(innerWidth / 70)));
+    const c = $("snow"), x = c.getContext("2d");
+    let W, H, fl = [];
+    const size = () => {
+      W = c.width = innerWidth;
+      H = c.height = innerHeight;
+      fl = Array.from({ length: Math.round(W * H / 9e3) }, () => ({ x: Math.random() * W, y: Math.random() * H, r: 1 + Math.random() * 3, s: 0.4 + Math.random() * 1.2, d: Math.random() * 6 }));
+    };
+    size();
+    addEventListener("resize", size);
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    (function f(t) {
+      if (!document.body.classList.contains("proj")) {
+        snowOn = false;
+        x.clearRect(0, 0, W, H);
+        return;
+      }
+      x.clearRect(0, 0, W, H);
+      x.fillStyle = "rgba(255,255,255,.85)";
+      for (const p of fl) {
+        if (!reduce) {
+          p.y += p.s;
+          p.x += Math.sin(t / 1500 + p.d) * 0.4;
+          if (p.y > H + 5) {
+            p.y = -5;
+            p.x = Math.random() * W;
+          }
+        }
+        x.beginPath();
+        x.arc(p.x, p.y, p.r, 0, 7);
+        x.fill();
+      }
+      requestAnimationFrame(f);
+    })(0);
+  }, diag2 = function(msg) {
+    try {
+      status("Error: " + String(msg).slice(0, 60));
+      if (!pin || diagSent > 20) return;
+      diagSent++;
+      fetch("/api/tm/ops", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pin, ops: [{ op: "set", col: "screen", id: "diag" + diagSent, data: { m: String(msg).slice(0, 400), ua: navigator.userAgent, t: Date.now() } }] }) });
+    } catch (e) {
+    }
+  };
+  var wav = wav2, unlock = unlock2, play = play2, ring = ring2, pickVoice = pickVoice2, say = say2, view = view2, dispTitle = dispTitle2, clockHTML = clockHTML2, taskHTML = taskHTML2, render = render2, ask = ask2, ytId = ytId2, secs = secs2, ytLoad = ytLoad2, markPlaying = markPlaying2, plusMinus = plusMinus2, clickMain = clickMain2, addTask = addTask2, rid = rid2, applyState = applyState2, migrate = migrate2, applyLocal = applyLocal2, connect = connect2, startSnow = startSnow2, diag = diag2;
+  const $ = (id) => document.getElementById(id);
+  const TEAMS = ["A", "B", "C"], PRESETS = [60, 120, 300, 600];
+  let db = null, people = [], points = [], tasks = [], editing = false, editTask = null, openTasks = /* @__PURE__ */ new Set(), busy = /* @__PURE__ */ new Set(), ready = { c: false, p: false, t: false }, rang = /* @__PURE__ */ new Set();
+  const esc = (s) => String(s != null ? s : "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const status = (t) => $("status").textContent = t;
+  const sum = (f) => points.filter(f).reduce((a, p) => a + (Number(p.n) || 0), 0);
+  const teamOf = (id) => (people.find((p) => p.id === id) || {}).team || "";
+  const total = (p) => sum((q) => q.c === p.id) + (p.team ? sum((q) => q.team === p.team && !q.c) : 0);
+  const badge = (t) => t ? '<span class="badge '.concat(esc(t), '">Team ').concat(esc(t), "</span>") : "";
+  const mmss = (s) => {
+    s = Math.max(0, Math.ceil(s));
+    return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+  };
+  const pm = (sc, label, key) => '<button class="pm minus" data-a="minus" data-k="'.concat(key, '" type="button" aria-label="Minus point for ').concat(label, '">\u2212</button><div class="sc">').concat(sc, '</div><button class="pm plus" data-a="plus" data-k="').concat(key, '" type="button" aria-label="Point for ').concat(label, '">+</button>');
+  const audio = wav2(3, /* @__PURE__ */ (() => {
+    let ph = 0;
+    const sr = 22050;
+    return (t) => {
+      const c = t % 0.75;
+      if (c >= 0.6) return 0;
+      const f = 380 + c / 0.6 * 900;
+      ph += 2 * Math.PI * f / sr;
+      const env = Math.min(1, c / 0.02, (0.6 - c) / 0.03);
+      return env * (Math.sin(ph) * 0.75 + Math.sin(ph * 3) * 0.15);
+    };
+  })());
+  const beep = wav2(0.25, (t) => Math.sin(2 * Math.PI * 660 * t) * Math.min(1, t / 0.01) * (1 - t / 0.25));
+  const goSnd = wav2(0.7, (t) => Math.sin(2 * Math.PI * 1320 * t) * Math.min(1, t / 0.01) * (1 - t / 0.7));
+  const SOUNDS = [audio, beep, goSnd];
+  let unlocked = false;
+  document.addEventListener("pointerdown", unlock2, true);
+  const SS = window.speechSynthesis;
+  let voice = null;
+  if (SS) {
+    pickVoice2();
+    try {
+      SS.onvoiceschanged = pickVoice2;
+    } catch (e) {
+    }
+  }
+  const count = (n) => ["", "One", "Two", "Three"][n] || String(n);
+  const mine = /* @__PURE__ */ new Set();
+  let admin = false, pinSet = true;
+  addEventListener("hashchange", view2);
+  const sortedTasks = (kind) => tasks.filter((t) => t.kind === kind).sort((a, b) => (a.order || 0) - (b.order || 0));
+  const RAND = [3, 5, 5, 8, 10, 12, 15, 20, 20, 25, 30];
+  setInterval(() => {
+    const now = Date.now();
+    for (const t of tasks) {
+      if (!t.endsAt) continue;
+      const el = document.querySelector('[data-left="'.concat(CSS.escape(t.id), '"]'));
+      const left = (t.endsAt - now) / 1e3;
+      const sa = Number(t.startAt) || 0;
+      const loud = mine.has(t.id + t.endsAt);
+      if (sa && now < sa && t.endsAt > now) {
+        const n = Math.ceil((sa - now) / 1e3);
+        if (el) el.textContent = n;
+        const key = t.id + t.endsAt + "c" + n;
+        if (!rang.has(key) && sa - now < 3200) {
+          rang.add(key);
+          if (loud) say2(count(n)) || play2(beep);
+        }
+        continue;
+      }
+      if (sa && now < sa + 900 && t.endsAt > now) {
+        if (el) el.textContent = "GO!";
+        const key = t.id + t.endsAt + "go";
+        if (!rang.has(key) && now - sa < 1500) {
+          rang.add(key);
+          if (loud) say2("Go!") || play2(goSnd);
+        }
+        continue;
+      }
+      if (left > 0) {
+        if (el) el.textContent = mmss(left);
+      } else if (left > -5 && !rang.has(t.id + t.endsAt)) {
+        rang.add(t.id + t.endsAt);
+        if (loud) ring2();
+        if (loud && t.mode === "random") setTimeout(() => {
+          say2("Contestants, get back!", true);
+          say2("Contestants, get back!");
+          say2("Contestants, get back!");
+        }, 3e3);
+        render2();
+        const c = document.querySelector('[data-clock="'.concat(CSS.escape(t.id), '"]'));
+        if (c) {
+          c.classList.add("done");
+          const d = c.querySelector(".tm2");
+          if (d) d.textContent = "TIME'S UP";
+        }
+      }
+    }
+  }, 250);
+  async function act(fn) {
+    if (!db) {
+      status("Not connected");
+      return;
+    }
+    try {
+      await fn();
+    } catch (e) {
+      status(e && e.code === "pin" ? "Wrong PIN \u2013 enter it again" : "Not saved \u2013 check connection");
+      if (e && e.code === "pin") {
+        admin = false;
+        view2();
+      }
+    }
+  }
+  const strip = (t) => {
+    const o = __spreadValues({}, t);
+    delete o.id;
+    return o;
+  };
+  const pt = (d) => ({ op: "set", col: "points", id: rid2(), data: d });
+  const CLIP = 8;
+  const fmt = (s) => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+  let ytP = null, ytReady = null, ytStop = null, playingIdx = null;
+  async function playClip(c, idx) {
+    const id = ytId2(c && c.yt);
+    if (!id) {
+      status("No YouTube link for this song");
+      return;
+    }
+    const p = await ytLoad2();
+    clearTimeout(ytStop);
+    playingIdx = idx;
+    $("ytbox").classList.add("on");
+    markPlaying2();
+    const st = Number(c.start) || 0;
+    p.loadVideoById({ videoId: id, startSeconds: st, endSeconds: st + CLIP });
+    p.unMute();
+    p.setVolume(100);
+    ytStop = setTimeout(() => {
+      try {
+        p.pauseVideo();
+      } catch (e) {
+      }
+      $("ytbox").classList.remove("on");
+      playingIdx = null;
+      markPlaying2();
+    }, CLIP * 1e3 + 1500);
+  }
+  const S = () => db.collection("points"), K = () => db.collection("players"), T = () => db.collection("tasks");
+  document.addEventListener("click", (e) => {
+    try {
+      clickMain2(e);
+    } catch (err) {
+      diag2("click: " + (err && err.message));
+    }
   });
   document.addEventListener("submit", (e) => {
     const f = e.target.closest("form.form");
@@ -1985,6 +1999,20 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible" && document.body.classList.contains("proj")) keepAwake();
   });
+  var diagSent = 0;
+  window.addEventListener("error", function(e) {
+    diag2((e.message || "err") + " @" + (e.lineno || "") + ":" + (e.colno || ""));
+  });
+  window.addEventListener("unhandledrejection", function(e) {
+    diag2("rej " + (e.reason && (e.reason.message || e.reason.code) || e.reason));
+  });
+  document.addEventListener("click", function(e) {
+    var b = e.target && e.target.closest ? e.target.closest("button[data-a]") : null;
+    if (b && pin && !window.__clk) {
+      window.__clk = 1;
+      fetch("/api/tm/ops", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pin, ops: [{ op: "set", col: "screen", id: "click", data: { a: b.getAttribute("data-a"), ua: navigator.userAgent, t: Date.now() } }] }) });
+    }
+  }, true);
   view2();
   render2();
   status("Connecting\u2026");
