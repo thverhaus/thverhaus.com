@@ -793,7 +793,19 @@ h1 {
   color: #1d0405;
   font-weight: 700;
 }
-.cl button:disabled {
+.cl .yt {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 40px;
+  border-radius: 10px;
+  background: var(--gold);
+  color: #1d0405;
+  font-weight: 700;
+  text-decoration: none;
+}
+.cl .yt.off {
   opacity: .35;
 }
 .proj .plist:not(.hide) {
@@ -1201,7 +1213,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       const lst = Array.isArray(t.list) && t.list.length ? t.list : null, onScr = ((state.screen || {}).main || {}).task === t.id && ((state.screen || {}).main || {}).show === "list";
       inner = "".concat(t.desc ? '<div class="desc">'.concat(esc(t.desc), "</div>") : "").concat(/^https:\/\//.test(t.img || "") ? '<div class="scr"><button type="button" data-a="pic" data-id="'.concat(esc(t.id), '">\u{1F5BC}\uFE0F Show picture</button></div>') : "").concat(lst ? '<div class="desc"><b>On the projector</b> (\u25B6 = test the '.concat(CLIP, "-second clip here)").concat(lst.map((x, i) => {
         const c = (t.clips || [])[i] || {}, ok = !!ytId2(c.yt);
-        return '<div class="cl"><button type="button" data-a="clip" data-id="'.concat(esc(t.id), '" data-i="').concat(i, '" ').concat(ok ? "" : "disabled", ' aria-label="Play clip">\u25B6</button><span>').concat(i + 1, ". ").concat(esc(x)).concat(ok ? ' <small style="color:var(--muted)">from '.concat(fmt(Number(c.start) || 0), "</small>") : ' <small style="color:#b3121b">no YouTube link</small>', "</span></div>");
+        return '<div class="cl">'.concat(ok ? '<a class="yt" href="https://youtu.be/'.concat(esc(ytId2(c.yt)), "?t=").concat(Number(c.start) || 0, '" target="_blank" rel="noopener" aria-label="Play on YouTube">\u25B6</a>') : '<span class="yt off">\u25B6</span>', "<span>").concat(i + 1, ". ").concat(esc(x)).concat(ok ? ' <small style="color:var(--muted)">from '.concat(fmt(Number(c.start) || 0), "</small>") : ' <small style="color:#b3121b">no YouTube link</small>', "</span></div>");
       }).join(""), '</div><div class="scr"><button data-a="scron" data-id="').concat(esc(t.id), '" class="').concat(onScr ? "off" : "", '" type="button">').concat(onScr ? "List is on the projector" : "Show list on projector", '</button><button data-a="scroff" data-id="').concat(esc(t.id), '" class="').concat(onScr ? "" : "off", '" type="button">Show scoreboard</button></div>') : "").concat(t.notimer ? "" : clockHTML2(t)).concat(rows, '<div class="edt"><button data-a="tedit" data-id="').concat(esc(t.id), '" type="button">Edit task</button></div>');
     }
     const pts = team ? sum((q) => q.task === t.id) : sum((q) => q.task === t.id);
