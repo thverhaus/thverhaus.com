@@ -751,6 +751,44 @@ h1 {
   margin: 0;
   font-size: 14px;
 }
+#emb {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 45;
+  background: rgba(0, 0, 0, .8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+#emb.hide {
+  display: none;
+}
+.embin {
+  width: min(640px, 100%);
+  display: grid;
+  gap: 10px;
+}
+.embin iframe {
+  width: 100%;
+  aspect-ratio: 16/9;
+  height: auto;
+  min-height: 200px;
+  border: 0;
+  border-radius: 12px;
+  background: #000;
+}
+#embx {
+  min-height: 48px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--gold);
+  color: #1d0405;
+  font-weight: 700;
+}
 #ytbox {
   position: fixed;
   right: 2vw;
@@ -981,6 +1019,7 @@ h1 {
   <a href="#projector" style="color:var(--muted);text-align:center">Just show the scoreboard (projector)</a></form></section>
 <div class="ptitle">Scoreboard</div><div class="lights" id="lights"></div><canvas id="snow"></canvas><a class="back" href="#scores">exit</a>
 <div id="pic" class="hide" role="dialog" aria-label="Picture"><img id="picimg" alt=""><p>Tap to close</p></div>
+<div id="emb" class="hide"><div class="embin"><iframe id="embf" title="Song" allow="autoplay; encrypted-media" allowfullscreen></iframe><button type="button" id="embx">Close</button></div></div>
 <div id="ytbox"><div id="ytp"></div></div>
 <div id="plist" class="plist hide"><h2 id="plt"></h2><ol id="plo"></ol></div>
 <section id="v-scores" class="hide"><p class="tot" id="tot"></p><div class="board" id="board"></div></section>
@@ -1213,7 +1252,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       const lst = Array.isArray(t.list) && t.list.length ? t.list : null, onScr = ((state.screen || {}).main || {}).task === t.id && ((state.screen || {}).main || {}).show === "list";
       inner = "".concat(t.desc ? '<div class="desc">'.concat(esc(t.desc), "</div>") : "").concat(/^https:\/\//.test(t.img || "") ? '<div class="scr"><button type="button" data-a="pic" data-id="'.concat(esc(t.id), '">\u{1F5BC}\uFE0F Show picture</button></div>') : "").concat(lst ? '<div class="desc"><b>On the projector</b> (\u25B6 = test the '.concat(CLIP, "-second clip here)").concat(lst.map((x, i) => {
         const c = (t.clips || [])[i] || {}, ok = !!ytId2(c.yt);
-        return '<div class="cl">'.concat(ok ? '<a class="yt" href="https://youtu.be/'.concat(esc(ytId2(c.yt)), "?t=").concat(Number(c.start) || 0, '" target="_blank" rel="noopener" aria-label="Play on YouTube">\u25B6</a>') : '<span class="yt off">\u25B6</span>', "<span>").concat(i + 1, ". ").concat(esc(x)).concat(ok ? ' <small style="color:var(--muted)">from '.concat(fmt(Number(c.start) || 0), "</small>") : ' <small style="color:#b3121b">no YouTube link</small>', "</span></div>");
+        return '<div class="cl">'.concat(ok ? '<button type="button" class="yt" data-a="emb" data-y="'.concat(esc(ytId2(c.yt)), '" data-s="').concat(Number(c.start) || 0, '" aria-label="Play">\u25B6</button>') : '<span class="yt off">\u25B6</span>', "<span>").concat(i + 1, ". ").concat(esc(x)).concat(ok ? ' <small style="color:var(--muted)">from '.concat(fmt(Number(c.start) || 0), "</small>") : ' <small style="color:#b3121b">no YouTube link</small>', "</span></div>");
       }).join(""), '</div><div class="scr"><button data-a="scron" data-id="').concat(esc(t.id), '" class="').concat(onScr ? "off" : "", '" type="button">').concat(onScr ? "List is on the projector" : "Show list on projector", '</button><button data-a="scroff" data-id="').concat(esc(t.id), '" class="').concat(onScr ? "" : "off", '" type="button">Show scoreboard</button></div>') : "").concat(t.notimer ? "" : clockHTML2(t)).concat(rows, '<div class="edt"><button data-a="tedit" data-id="').concat(esc(t.id), '" type="button">Edit task</button></div>');
     }
     const pts = team ? sum((q) => q.task === t.id) : sum((q) => q.task === t.id);
@@ -1736,6 +1775,12 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       $("pic").classList.remove("hide");
       return;
     }
+    if (a === "emb") {
+      const y = b.dataset.y, st = Number(b.dataset.s) || 0;
+      $("embf").src = "https://www.youtube.com/embed/" + y + "?start=" + st + "&end=" + (st + CLIP) + "&playsinline=1&autoplay=1&rel=0";
+      $("emb").classList.remove("hide");
+      return;
+    }
     if (a === "clip" && t) {
       const i = +b.dataset.i;
       playClip((t.clips || [])[i], i);
@@ -1913,6 +1958,10 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     } catch (err) {
       $("lockerr").textContent = "No connection.";
     }
+  });
+  $("embx").addEventListener("click", () => {
+    $("embf").src = "about:blank";
+    $("emb").classList.add("hide");
   });
   $("pic").addEventListener("click", () => $("pic").classList.add("hide"));
   $("logout").addEventListener("click", () => {

@@ -149,6 +149,11 @@ h1{font:400 clamp(30px,6vw,44px)/1.05 Anton,Impact,sans-serif;color:var(--onbg);
 #pic.hide{display:none}
 #pic img{max-width:100%;max-height:92vh;object-fit:contain}
 #pic p{color:#fff;opacity:.6;margin:0;font-size:14px}
+#emb{position:fixed;inset:0;z-index:45;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;padding:16px}
+#emb.hide{display:none}
+.embin{width:min(640px,100%);display:grid;gap:10px}
+.embin iframe{width:100%;aspect-ratio:16/9;height:auto;min-height:200px;border:0;border-radius:12px;background:#000}
+#embx{min-height:48px;border:0;border-radius:12px;background:var(--gold);color:#1d0405;font-weight:700}
 #ytbox{position:fixed;right:2vw;bottom:2vh;width:320px;height:180px;z-index:30;border-radius:12px;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.4);transform:translateY(200%);transition:transform .3s}
 #ytbox.on{transform:none}
 .plist li{cursor:pointer;transition:transform .2s}
@@ -184,6 +189,7 @@ h1{font:400 clamp(30px,6vw,44px)/1.05 Anton,Impact,sans-serif;color:var(--onbg);
   <a href="#projector" style="color:var(--muted);text-align:center">Just show the scoreboard (projector)</a></form></section>
 <div class="ptitle">Scoreboard</div><div class="lights" id="lights"></div><canvas id="snow"></canvas><a class="back" href="#scores">exit</a>
 <div id="pic" class="hide" role="dialog" aria-label="Picture"><img id="picimg" alt=""><p>Tap to close</p></div>
+<div id="emb" class="hide"><div class="embin"><iframe id="embf" title="Song" allow="autoplay; encrypted-media" allowfullscreen></iframe><button type="button" id="embx">Close</button></div></div>
 <div id="ytbox"><div id="ytp"></div></div>
 <div id="plist" class="plist hide"><h2 id="plt"></h2><ol id="plo"></ol></div>
 <section id="v-scores" class="hide"><p class="tot" id="tot"></p><div class="board" id="board"></div></section>
@@ -314,7 +320,7 @@ function taskHTML(t){
     else rows=people.length?people.map(p=>{const sc=sum(q=>q.c===p.id&&q.task===t.id),hasAvg=points.some(q=>q.c===p.id&&q.task===t.id&&q.avg);
       return `<div class="row simple"><div class="nm">${esc(p.name)}${badge(p.team)}${hasAvg?'<small>Got the average</small>':(sc===0?`<small><button class="avgb" data-a="avg" data-id="${esc(t.id)}" data-p="${esc(p.id)}" type="button">Missed it? Give average</button></small>`:'')}</div>${pm(sc,esc(p.name),'c:'+esc(p.id)+':'+esc(t.id))}</div>`}).join(''):'<div class="empty">Add players first.</div>';
     const lst=Array.isArray(t.list)&&t.list.length?t.list:null,onScr=((state.screen||{}).main||{}).task===t.id&&((state.screen||{}).main||{}).show==='list';
-    inner=`${t.desc?`<div class="desc">${esc(t.desc)}</div>`:''}${/^https:\/\//.test(t.img||'')?`<div class="scr"><button type="button" data-a="pic" data-id="${esc(t.id)}">🖼️ Show picture</button></div>`:''}${lst?`<div class="desc"><b>On the projector</b> (▶ = test the ${CLIP}-second clip here)${lst.map((x,i)=>{const c=(t.clips||[])[i]||{},ok=!!ytId(c.yt);return `<div class="cl">${ok?`<a class="yt" href="https://youtu.be/${esc(ytId(c.yt))}?t=${Number(c.start)||0}" target="_blank" rel="noopener" aria-label="Play on YouTube">▶</a>`:'<span class="yt off">▶</span>'}<span>${i+1}. ${esc(x)}${ok?` <small style="color:var(--muted)">from ${fmt(Number(c.start)||0)}</small>`:' <small style="color:#b3121b">no YouTube link</small>'}</span></div>`}).join('')}</div><div class="scr"><button data-a="scron" data-id="${esc(t.id)}" class="${onScr?'off':''}" type="button">${onScr?'List is on the projector':'Show list on projector'}</button><button data-a="scroff" data-id="${esc(t.id)}" class="${onScr?'':'off'}" type="button">Show scoreboard</button></div>`:''}${t.notimer?'':clockHTML(t)}${rows}<div class="edt"><button data-a="tedit" data-id="${esc(t.id)}" type="button">Edit task</button></div>`;
+    inner=`${t.desc?`<div class="desc">${esc(t.desc)}</div>`:''}${/^https:\/\//.test(t.img||'')?`<div class="scr"><button type="button" data-a="pic" data-id="${esc(t.id)}">🖼️ Show picture</button></div>`:''}${lst?`<div class="desc"><b>On the projector</b> (▶ = test the ${CLIP}-second clip here)${lst.map((x,i)=>{const c=(t.clips||[])[i]||{},ok=!!ytId(c.yt);return `<div class="cl">${ok?`<button type="button" class="yt" data-a="emb" data-y="${esc(ytId(c.yt))}" data-s="${Number(c.start)||0}" aria-label="Play">▶</button>`:'<span class="yt off">▶</span>'}<span>${i+1}. ${esc(x)}${ok?` <small style="color:var(--muted)">from ${fmt(Number(c.start)||0)}</small>`:' <small style="color:#b3121b">no YouTube link</small>'}</span></div>`}).join('')}</div><div class="scr"><button data-a="scron" data-id="${esc(t.id)}" class="${onScr?'off':''}" type="button">${onScr?'List is on the projector':'Show list on projector'}</button><button data-a="scroff" data-id="${esc(t.id)}" class="${onScr?'':'off'}" type="button">Show scoreboard</button></div>`:''}${t.notimer?'':clockHTML(t)}${rows}<div class="edt"><button data-a="tedit" data-id="${esc(t.id)}" type="button">Edit task</button></div>`;
   }
   const pts=team?sum(q=>q.task===t.id):sum(q=>q.task===t.id);
   return `<details class="task${team?' team':''}" data-id="${esc(t.id)}"${open?' open':''}><summary>${esc(dispTitle(t))}<span>${team?'Whole team scores':pts+' pts'}</span></summary><div class="body">${inner}</div></details>`;
@@ -430,6 +436,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button[data-a]')
     ask('Give the average?',`${who} gets ${avg} point${avg===1?'':'s'} – the average of everyone else in this task. Do this after the task is finished.`).then(ok=>{if(!ok||!avg)return;act(()=>S().add({c:pid,task:tid,n:avg,avg:true,t:Date.now()}))});return}
   if(a==='scron'&&t){act(()=>db.batch([{op:'set',col:'screen',id:'main',data:{show:'list',task:tid,title:dispTitle(t),items:(t.list||[]).slice(0,30),clips:(t.clips||[]).slice(0,30)}}]));return}
   if(a==='pic'&&t&&/^https:\/\//.test(t.img||'')){$('picimg').src=t.img;$('pic').classList.remove('hide');return}
+  if(a==='emb'){const y=b.dataset.y,st=Number(b.dataset.s)||0;$('embf').src='https://www.youtube.com/embed/'+y+'?start='+st+'&end='+(st+CLIP)+'&playsinline=1&autoplay=1&rel=0';$('emb').classList.remove('hide');return}
   if(a==='clip'&&t){const i=+b.dataset.i;playClip((t.clips||[])[i],i);return}
   if(a==='scroff'){act(()=>db.batch([{op:'set',col:'screen',id:'main',data:{show:'scores'}}]));return}
   if(a==='rreset'&&t){act(()=>T().doc(tid).update({round:0,endsAt:0}));return}
@@ -520,6 +527,7 @@ $('lockf').addEventListener('submit',async e=>{e.preventDefault();const v=$('pin
   try{const r=await fetch('/api/tm/pin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin:v})});const m=await r.json();
     if(m.ok){pin=v;store.set('tmPin',v);$('pin').value='';connect();poll()}else $('lockerr').textContent=m.error==='locked'?'Too many tries – wait 5 minutes.':'Wrong PIN.'}
   catch(err){$('lockerr').textContent='No connection.'}});
+$('embx').addEventListener('click',()=>{$('embf').src='about:blank';$('emb').classList.add('hide')});
 $('pic').addEventListener('click',()=>$('pic').classList.add('hide'));
 $('logout').addEventListener('click',()=>{pin='';store.set('tmPin',null);admin=false;connect();view()});
 
