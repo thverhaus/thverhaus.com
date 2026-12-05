@@ -4,7 +4,7 @@ import { DurableObject } from "cloudflare:workers";
 import SEED from "./taskmaster-seed.json";
 
 // sha256("tm-import:" + token). Tokeninn sjálfur er aldrei í kóða.
-const IMPORT_HASH = "27bc5503734db2943d7c3e171989b72dcba35c091bf10872f86a6ef1481ff1d6";
+const IMPORT_HASH = "a771b2c650c3a50618788f109b9ccd1bc662f1ec0d1e7fb0d18681b0020251d3";
 const COLS = ["players", "points", "tasks", "screen"];
 const ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
 const MAX_BYTES = 900 * 1024;
@@ -33,7 +33,7 @@ function deepMerge(base, patch) {
 }
 
 export async function handleTaskmaster(request, env) {
-  const stub = env.TM.get(env.TM.idFromName("main"));
+  const stub = env.TM.get(env.TM.idFromName("main2"));
   return stub.fetch(request);
 }
 
@@ -175,7 +175,8 @@ export class TaskmasterStore extends DurableObject {
       const key = await crypto.subtle.importKey("raw", await sha256Bytes("tm-key:" + token), "AES-GCM", false, ["decrypt"]);
       const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(SEED.iv) }, key, b64(SEED.ct));
       const seed = JSON.parse(new TextDecoder().decode(plain));
-      this.data = { players: seed.players || {}, points: seed.points || {}, tasks: seed.tasks || {} };
+      this.data = { players: seed.players || {}, points: seed.points || {}, tasks: seed.tasks || {}, screen: seed.screen || {} };
+      await this.ctx.storage.put({ m_t6: true, m_t6b: true, m_t6c: true });
       await this.save();
       return json({ ok: true, players: Object.keys(this.data.players).length, tasks: Object.keys(this.data.tasks).length });
     }
