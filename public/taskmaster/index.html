@@ -1797,7 +1797,10 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     points = Object.entries(state.points || {}).map(([id, d]) => __spreadValues({ id }, d));
     tasks = Object.entries(state.tasks || {}).map(([id, d]) => __spreadValues({ id }, d));
     ready.c = ready.p = ready.t = true;
-    if (admin) migrate();
+    if (admin) {
+      migrate();
+      migrate2();
+    }
     status(admin ? "Connected \u2713" : "Live \u2713");
     view();
     render();
@@ -1826,6 +1829,29 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     db.batch(ops).catch(() => {
     }).finally(() => {
       migrating = false;
+    });
+  }
+  let migrating2 = false;
+  function migrate2() {
+    const sc = state.screen || {}, t6 = (state.tasks || {}).t6;
+    if (migrating2 || !(sc.mig && sc.mig.v >= 1) || sc.mig2 && sc.mig2.v >= 1 || !t6) return;
+    migrating2 = true;
+    let L = (t6.list || []).slice(), C = (t6.clips || []).slice();
+    if (!L.some((x) => /The Pot/i.test(x))) {
+      L.push("The Pot \u2013 Tool");
+      C.push({ yt: "civuoU_NE38", start: 3 });
+    }
+    const idx = L.map((_, i) => i);
+    for (let i = idx.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = idx[i];
+      idx[i] = idx[j];
+      idx[j] = tmp;
+    }
+    const ops = [{ op: "update", col: "tasks", id: "t6", data: { list: idx.map((i) => L[i]), clips: idx.map((i) => C[i] || { yt: "", start: 0 }) } }, { op: "set", col: "screen", id: "mig2", data: { v: 1 } }];
+    db.batch(ops).catch(() => {
+    }).finally(() => {
+      migrating2 = false;
     });
   }
   function applyLocal(ops) {

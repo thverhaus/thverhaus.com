@@ -477,7 +477,7 @@ function applyState(msg){
   points=Object.entries(state.points||{}).map(([id,d])=>({id,...d}));
   tasks=Object.entries(state.tasks||{}).map(([id,d])=>({id,...d}));
   ready.c=ready.p=ready.t=true;
-  if(admin)migrate();
+  if(admin){migrate();migrate2()}
   status(admin?'Connected ✓':'Live ✓');view();render();
 }
 let migrating=false;
@@ -492,6 +492,15 @@ function migrate(){
     L.splice(at,0,'City of Joy – FM95BLÖ');C.splice(at,0,{yt:'haZbdIRNzxw',start:30});ops.push({op:'update',col:'tasks',id:'t6',data:{list:L,clips:C}})}
   ops.push({op:'set',col:'screen',id:'mig',data:{v:1}});
   db.batch(ops).catch(()=>{}).finally(()=>{migrating=false});
+}
+let migrating2=false;
+function migrate2(){
+  const sc=state.screen||{},t6=(state.tasks||{}).t6;if(migrating2||!(sc.mig&&sc.mig.v>=1)||(sc.mig2&&sc.mig2.v>=1)||!t6)return;migrating2=true;
+  let L=(t6.list||[]).slice(),C=(t6.clips||[]).slice();
+  if(!L.some(x=>/The Pot/i.test(x))){L.push('The Pot – Tool');C.push({yt:'civuoU_NE38',start:3})}
+  const idx=L.map((_,i)=>i);for(let i=idx.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const tmp=idx[i];idx[i]=idx[j];idx[j]=tmp}
+  const ops=[{op:'update',col:'tasks',id:'t6',data:{list:idx.map(i=>L[i]),clips:idx.map(i=>C[i]||{yt:'',start:0})}},{op:'set',col:'screen',id:'mig2',data:{v:1}}];
+  db.batch(ops).catch(()=>{}).finally(()=>{migrating2=false});
 }
 
 function applyLocal(ops){
