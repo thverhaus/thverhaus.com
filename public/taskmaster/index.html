@@ -142,6 +142,16 @@ h1{font:400 clamp(30px,6vw,44px)/1.05 Anton,Impact,sans-serif;color:var(--onbg);
 .proj .lb .pts,.proj .lb.first .pts{font-size:min(7vh,5vw)}
 .proj .badge{font-size:min(1.8vh,1.3vw)}
 .ptitle{display:none}
+.plist{display:none}
+.proj .plist:not(.hide){display:flex;flex-direction:column;position:fixed;inset:0;padding:max(60px,8vh) 5vw 4vh;z-index:3;background:var(--bg)}
+.plist h2{margin:0 0 3vh;text-align:center;color:var(--gold);font:400 min(8vh,6vw)/1 Anton,Impact,sans-serif}
+.plist ol{flex:1;margin:0;padding:0;list-style:none;counter-reset:s;display:grid;grid-template-columns:repeat(var(--lc,2),minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:1.6vh 2vw}
+.plist li{counter-increment:s;display:flex;align-items:center;gap:1.6vw;background:var(--card);color:var(--ink);border-radius:2vh;padding:0 2vw;font-weight:700;font-size:min(4vh,2.6vw);overflow-wrap:anywhere}
+.plist li::before{content:counter(s);font:400 min(6vh,4vw)/1 Anton,Impact,sans-serif;color:#b3121b;min-width:1.4em}
+.proj.showlist .ptitle,.proj.showlist #v-scores{display:none!important}
+.scr{display:flex;gap:8px;flex-wrap:wrap}
+.scr button{min-height:48px;border-radius:12px;border:0;padding:0 16px;font-weight:700;background:var(--gold);color:#1d0405}
+.scr button.off{background:var(--line);color:var(--ink)}
 .proj .ptitle{display:block;position:fixed;top:max(40px,5vh);left:0;right:0;text-align:center;color:var(--onbg);font:400 min(8vh,6vw)/1 Anton,Impact,sans-serif;z-index:3;text-shadow:0 4px 0 rgba(0,0,0,.3)}
 #snow{display:none}
 .proj #snow{display:block;position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
@@ -158,6 +168,7 @@ h1{font:400 clamp(30px,6vw,44px)/1.05 Anton,Impact,sans-serif;color:var(--onbg);
   <p class="err" id="lockerr"></p><button class="btn" type="submit">Unlock</button>
   <a href="#projector" style="color:var(--muted);text-align:center">Just show the scoreboard (projector)</a></form></section>
 <div class="ptitle">Scoreboard</div><div class="lights" id="lights"></div><canvas id="snow"></canvas><a class="back" href="#scores">exit</a>
+<div id="plist" class="plist hide"><h2 id="plt"></h2><ol id="plo"></ol></div>
 <section id="v-scores" class="hide"><p class="tot" id="tot"></p><div class="board" id="board"></div></section>
 </main>
 
@@ -245,6 +256,7 @@ function taskHTML(t){
   if(editTask===t.id){
     inner=`<form class="form" data-form="${esc(t.id)}"><label>Title<input name="title" value="${esc(t.title)}" maxlength="60"></label>
       <label>Description<textarea name="desc">${esc(t.desc)}</textarea></label>
+      <label>Projector list (one per line, optional)<textarea name="list" style="min-height:120px">${esc((t.list||[]).join('\n'))}</textarea></label>
       <label>Timer (seconds)<input name="timer" type="number" min="5" max="7200" inputmode="numeric" value="${esc(t.timer||60)}"></label>
       <label style="display:flex;align-items:center;gap:10px"><input name="random" type="checkbox" style="width:24px;height:24px"${t.mode==='random'?' checked':''}> Random runs (each run gets a random time)</label>
       <label style="display:flex;align-items:center;gap:10px"><input name="notimer" type="checkbox" style="width:24px;height:24px"${t.notimer?' checked':''}> No timer in this task</label>
@@ -279,7 +291,8 @@ function taskHTML(t){
         :'<div class="empty">Put players in team A, B or C on the Players tab.</div>';}
     else rows=people.length?people.map(p=>{const sc=sum(q=>q.c===p.id&&q.task===t.id),hasAvg=points.some(q=>q.c===p.id&&q.task===t.id&&q.avg);
       return `<div class="row simple"><div class="nm">${esc(p.name)}${badge(p.team)}${hasAvg?'<small>Got the average</small>':(sc===0?`<small><button class="avgb" data-a="avg" data-id="${esc(t.id)}" data-p="${esc(p.id)}" type="button">Missed it? Give average</button></small>`:'')}</div>${pm(sc,esc(p.name),'c:'+esc(p.id)+':'+esc(t.id))}</div>`}).join(''):'<div class="empty">Add players first.</div>';
-    inner=`${t.desc?`<div class="desc">${esc(t.desc)}</div>`:''}${t.notimer?'':clockHTML(t)}${rows}<div class="edt"><button data-a="tedit" data-id="${esc(t.id)}" type="button">Edit task</button></div>`;
+    const lst=Array.isArray(t.list)&&t.list.length?t.list:null,onScr=((state.screen||{}).main||{}).task===t.id&&((state.screen||{}).main||{}).show==='list';
+    inner=`${t.desc?`<div class="desc">${esc(t.desc)}</div>`:''}${lst?`<div class="desc"><b>On the projector:</b>\n${lst.map((x,i)=>(i+1)+'. '+esc(x)).join('\n')}</div><div class="scr"><button data-a="scron" data-id="${esc(t.id)}" class="${onScr?'off':''}" type="button">${onScr?'List is on the projector':'Show list on projector'}</button><button data-a="scroff" data-id="${esc(t.id)}" class="${onScr?'':'off'}" type="button">Show scoreboard</button></div>`:''}${t.notimer?'':clockHTML(t)}${rows}<div class="edt"><button data-a="tedit" data-id="${esc(t.id)}" type="button">Edit task</button></div>`;
   }
   const pts=team?sum(q=>q.task===t.id):sum(q=>q.task===t.id);
   return `<details class="task${team?' team':''}" data-id="${esc(t.id)}"${open?' open':''}><summary>${esc(t.title||'Untitled')}<span>${team?'Whole team scores':pts+' pts'}</span></summary><div class="body">${inner}</div></details>`;
@@ -305,6 +318,9 @@ function render(){
     return `<div class="lb${rank===1&&p.sc>0?' first':''}"><div class="rk">${rank}</div><div class="who">${esc(p.name)}${badge(p.team)}</div><div class="pts">${p.sc}</div><div class="bar"><i style="width:${Math.round(Math.max(0,p.sc)/top*100)}%"></i></div></div>`}).join('')
     :'<div class="empty">No players yet.</div>';
   $('tot').textContent=people.length?`${people.length} players`:'';
+  const scr=(state.screen&&state.screen.main)||{},showList=scr.show==='list'&&Array.isArray(scr.items)&&scr.items.length;
+  document.body.classList.toggle('showlist',!!showList);$('plist').classList.toggle('hide',!showList);
+  if(showList){$('plt').textContent=scr.title||'';const ol=$('plo');ol.innerHTML='';for(const it of scr.items){const li=document.createElement('li');li.textContent=it;ol.appendChild(li)}ol.style.setProperty('--lc',scr.items.length>6?2:1)}
   const n=Math.max(1,people.length),cols=n<=5?1:n<=12?2:3;$('board').style.setProperty('--cols',cols);$('board').style.gridTemplateRows=document.body.classList.contains('proj')?`repeat(${Math.ceil(n/cols)},minmax(0,1fr))`:'';
 }
 
@@ -378,6 +394,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button[data-a]')
     const vals=others.map(p=>sum(q=>q.c===p.id&&q.task===tid)),avg=vals.length?Math.round(vals.reduce((x,y)=>x+y,0)/vals.length):0;
     const who=(people.find(p=>p.id===pid)||{}).name||'';
     ask('Give the average?',`${who} gets ${avg} point${avg===1?'':'s'} – the average of everyone else in this task. Do this after the task is finished.`).then(ok=>{if(!ok||!avg)return;act(()=>S().add({c:pid,task:tid,n:avg,avg:true,t:Date.now()}))});return}
+  if(a==='scron'&&t){act(()=>db.batch([{op:'set',col:'screen',id:'main',data:{show:'list',task:tid,title:t.title||'',items:(t.list||[]).slice(0,30)}}]));return}
+  if(a==='scroff'){act(()=>db.batch([{op:'set',col:'screen',id:'main',data:{show:'scores'}}]));return}
   if(a==='rreset'&&t){act(()=>T().doc(tid).update({round:0,endsAt:0}));return}
   if(a==='tstop'&&t){act(()=>T().doc(tid).update({endsAt:0}));return}
   if(a==='tset'&&t){act(()=>T().doc(tid).update({timer:Number(b.dataset.s)}));return}
@@ -393,7 +411,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button[data-a]')
 document.addEventListener('submit',e=>{const f=e.target.closest('form.form');if(!f)return;e.preventDefault();const id=f.dataset.form;const fd=new FormData(f);
   const timer=Math.min(7200,Math.max(5,parseInt(fd.get('timer'))||60));
   editTask=null;document.activeElement&&document.activeElement.blur();
-  act(()=>T().doc(id).update({title:String(fd.get('title')).trim().slice(0,60)||'Untitled',desc:String(fd.get('desc')).slice(0,4000),timer,notimer:!!fd.get('notimer'),...(['elim','last'].includes((tasks.find(x=>x.id===id)||{}).mode)?{}:{mode:fd.get('random')?'random':'',round:0,endsAt:0})}));render()});
+  act(()=>T().doc(id).update({title:String(fd.get('title')).trim().slice(0,60)||'Untitled',desc:String(fd.get('desc')).slice(0,4000),timer,notimer:!!fd.get('notimer'),list:String(fd.get('list')||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,30),...(['elim','last'].includes((tasks.find(x=>x.id===id)||{}).mode)?{}:{mode:fd.get('random')?'random':'',round:0,endsAt:0})}));render()});
 $('tasks').addEventListener('toggle',e=>{const d=e.target;if(!d.dataset||!d.dataset.id)return;d.open?openTasks.add(d.dataset.id):openTasks.delete(d.dataset.id)},true);
 function addTask(kind){const list=sortedTasks(kind),n=list.length+1,order=(list.length?Math.max(...list.map(x=>x.order||0)):0)+1;
   const ref=T().doc();openTasks.add(ref.id);editTask=ref.id;

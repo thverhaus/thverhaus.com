@@ -5,7 +5,7 @@ import SEED from "./taskmaster-seed.json";
 
 // sha256("tm-import:" + token). Tokeninn sjálfur er aldrei í kóða.
 const IMPORT_HASH = "27bc5503734db2943d7c3e171989b72dcba35c091bf10872f86a6ef1481ff1d6";
-const COLS = ["players", "points", "tasks"];
+const COLS = ["players", "points", "tasks", "screen"];
 const ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
 const MAX_BYTES = 900 * 1024;
 
@@ -46,6 +46,16 @@ export class TaskmasterStore extends DurableObject {
       this.data = (await ctx.storage.get("data")) || { players: {}, points: {}, tasks: {} };
       this.pinHash = (await ctx.storage.get("pinHash")) || null;
       this.rev = (await ctx.storage.get("rev")) || 0;
+      if (!this.data.screen) this.data.screen = {};
+      // Einu sinni: Spotify Wrapped-taskið bætt við (kemur ekki aftur ef því er eytt)
+      if (!(await ctx.storage.get("m_t6")) && Object.keys(this.data.tasks).length) {
+        this.data.tasks.t6 = {
+          kind: "solo", order: 6, title: "Task 6: Spotify Wrapped", timer: 10, endsAt: 0,
+          desc: "Everyone sent their most-played song of 2026 (Spotify Wrapped).\n\nYou'll hear 10 seconds of each song. Write down who you think each song belongs to.\n\n1 point for every correct guess.",
+          list: ["Lorelei – Scorpions", "Hero Too – Kyoka Jiro", "WAP – The Claypool Lennon Delirium", "Efemía – Papar", "IRIS OUT – Kenshi Yonezu", "White Foxes – Susanne Sundfør", "Tall Warm Glass of Milk – Oct", "Sunrise – Uriah Heep", "Return to Bhibo – Barry Can't Swim"],
+        };
+        await ctx.storage.put({ data: this.data, m_t6: true });
+      }
     });
   }
 
@@ -69,7 +79,7 @@ export class TaskmasterStore extends DurableObject {
     for (const [id, p] of Object.entries(d.players)) players[id] = { name: p.name, team: p.team || "", created: p.created || 0 };
     const points = {};
     for (const [id, q] of Object.entries(d.points)) points[id] = { c: q.c || "", team: q.team || "", n: q.n, task: q.task || "" };
-    return { type: "state", admin: false, pinSet: !!this.pinHash, rev: this.rev, data: { players, points, tasks: {} } };
+    return { type: "state", admin: false, pinSet: !!this.pinHash, rev: this.rev, data: { players, points, tasks: {}, screen: d.screen || {} } };
   }
 
   broadcast() {
@@ -87,7 +97,7 @@ export class TaskmasterStore extends DurableObject {
 
   applyOps(ops) {
     if (!Array.isArray(ops) || ops.length > 200) return "bad_ops";
-    const next = { players: { ...this.data.players }, points: { ...this.data.points }, tasks: { ...this.data.tasks } };
+    const next = { players: { ...this.data.players }, points: { ...this.data.points }, tasks: { ...this.data.tasks }, screen: { ...(this.data.screen || {}) } };
     for (const o of ops) {
       if (!o || !COLS.includes(o.col) || typeof o.id !== "string" || !ID_RE.test(o.id)) return "bad_op";
       const col = next[o.col];
