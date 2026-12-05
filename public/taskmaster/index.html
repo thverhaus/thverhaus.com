@@ -98,6 +98,8 @@ h1{font:400 clamp(30px,6vw,44px)/1.05 Anton,Impact,sans-serif;color:var(--onbg);
 .pre button{min-height:40px;border-radius:9px;border:1px solid #5a1a1d;background:transparent;color:#d6a9a6;padding:0 12px;font-weight:600}
 .pre button.on{background:#5a1a1d;color:#fff}
 .edt{display:flex;justify-content:flex-end}
+
+.row.outrow{opacity:.45;filter:grayscale(1)}
 .avgb{border:0;background:none;color:var(--muted);text-decoration:underline;padding:4px 0;font-size:13px;min-height:32px}
 .edt button{min-height:44px;border-radius:10px;border:0;background:transparent;color:var(--onbg);text-decoration:underline;font-weight:600}
 .form{background:var(--card);border-radius:14px;padding:14px;display:grid;gap:10px}
@@ -143,6 +145,10 @@ h1{font:400 clamp(30px,6vw,44px)/1.05 Anton,Impact,sans-serif;color:var(--onbg);
 .proj .badge{font-size:min(1.8vh,1.3vw)}
 .ptitle{display:none}
 .plist{display:none}
+#pic{position:fixed;inset:0;z-index:40;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+#pic.hide{display:none}
+#pic img{max-width:100%;max-height:92vh;object-fit:contain}
+#pic p{color:#fff;opacity:.6;margin:0;font-size:14px}
 #ytbox{position:fixed;right:2vw;bottom:2vh;width:320px;height:180px;z-index:30;border-radius:12px;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.4);transform:translateY(200%);transition:transform .3s}
 #ytbox.on{transform:none}
 .plist li{cursor:pointer;transition:transform .2s}
@@ -176,6 +182,7 @@ h1{font:400 clamp(30px,6vw,44px)/1.05 Anton,Impact,sans-serif;color:var(--onbg);
   <p class="err" id="lockerr"></p><button class="btn" type="submit">Unlock</button>
   <a href="#projector" style="color:var(--muted);text-align:center">Just show the scoreboard (projector)</a></form></section>
 <div class="ptitle">Scoreboard</div><div class="lights" id="lights"></div><canvas id="snow"></canvas><a class="back" href="#scores">exit</a>
+<div id="pic" class="hide" role="dialog" aria-label="Picture"><img id="picimg" alt=""><p>Tap to close</p></div>
 <div id="ytbox"><div id="ytp"></div></div>
 <div id="plist" class="plist hide"><h2 id="plt"></h2><ol id="plo"></ol></div>
 <section id="v-scores" class="hide"><p class="tot" id="tot"></p><div class="board" id="board"></div></section>
@@ -211,9 +218,9 @@ function wav(secs,fn){const sr=22050,len=Math.floor(sr*secs),b=new ArrayBuffer(4
   for(let i=0;i<len;i++)v.setInt16(44+i*2,fn(i/sr)*12000,true);
   const a=new Audio();a.src=URL.createObjectURL(new Blob([b],{type:'audio/wav'}));return a}
 /* "red alert" whoop siren: rising sweep, square-ish wave, 4 times */
-const audio=wav(3,(()=>{let ph=0;const sr=22050;return t=>{const c=t%0.75,f=c<0.6?380+c/0.6*900:0;ph+=2*Math.PI*f/sr;const s=Math.sin(ph);return f?Math.tanh(s*4)*0.85+Math.sin(ph*2)*0.15:0}})());
-const beep=wav(0.25,t=>Math.sin(2*Math.PI*660*t)*(1-t/0.25));
-const goSnd=wav(0.7,t=>Math.sin(2*Math.PI*1320*t)*(1-t/0.7));
+const audio=wav(3,(()=>{let ph=0;const sr=22050;return t=>{const c=t%0.75;if(c>=0.6)return 0;const f=380+c/0.6*900;ph+=2*Math.PI*f/sr;const env=Math.min(1,c/0.02,(0.6-c)/0.03);return env*(Math.sin(ph)*0.75+Math.sin(ph*3)*0.15)}})());
+const beep=wav(0.25,t=>Math.sin(2*Math.PI*660*t)*Math.min(1,t/0.01)*(1-t/0.25));
+const goSnd=wav(0.7,t=>Math.sin(2*Math.PI*1320*t)*Math.min(1,t/0.01)*(1-t/0.7));
 const SOUNDS=[audio,beep,goSnd];
 let unlocked=false;
 function unlock(){if(unlocked)return;unlocked=true;for(const s of SOUNDS){try{s.muted=true;const p=s.play();if(p&&p.then)p.then(()=>{s.pause();s.currentTime=0;s.muted=false}).catch(()=>{unlocked=false;s.muted=false})}catch(e){unlocked=false}}}
@@ -226,6 +233,7 @@ function pickVoice(){try{const vs=SS.getVoices();voice=vs.find(v=>/Daniel/.test(
 if(SS){pickVoice();try{SS.onvoiceschanged=pickVoice}catch(e){}}
 function say(text,cancel){if(!SS)return false;try{if(cancel)SS.cancel();const u=new SpeechSynthesisUtterance(text);if(voice){u.voice=voice;u.lang=voice.lang}else u.lang='en-GB';u.rate=1;u.volume=1;SS.speak(u);return true}catch(e){return false}}
 const count=n=>['','One','Two','Three'][n]||String(n);
+const mine=new Set();
 
 let admin=false,pinSet=true;
 function view(){
@@ -242,6 +250,7 @@ function view(){
 addEventListener('hashchange',view);
 
 const sortedTasks=kind=>tasks.filter(t=>t.kind===kind).sort((a,b)=>(a.order||0)-(b.order||0));
+function dispTitle(t){const list=sortedTasks(t.kind),i=list.findIndex(x=>x.id===t.id)+1,base=String(t.title||'').replace(/^(team\s*)?task\s*\d+\s*[:.\-–]?\s*/i,'');return (t.kind==='team'?'Team task ':'Task ')+i+(base?': '+base:'')}
 
 const RAND=[3,5,5,8,10,12,15,20,20,25,30];
 function clockHTML(t){
@@ -266,6 +275,7 @@ function taskHTML(t){
     inner=`<form class="form" data-form="${esc(t.id)}"><label>Title<input name="title" value="${esc(t.title)}" maxlength="60"></label>
       <label>Description<textarea name="desc">${esc(t.desc)}</textarea></label>
       <label>Projector list – one song per line: Title | YouTube link | start time (e.g. 0:45)<textarea name="list" style="min-height:200px;font-size:14px">${esc((t.list||[]).map((x,i)=>{const c=(t.clips||[])[i]||{};return x+(c.yt||c.start?' | '+(c.yt?'https://youtu.be/'+c.yt:'')+' | '+fmt(Number(c.start)||0):'')}).join('\n'))}</textarea></label>
+      <label>Picture link (optional, https://…)<input name="img" value="${esc(t.img||'')}"></label>
       <label>Timer (seconds)<input name="timer" type="number" min="5" max="7200" inputmode="numeric" value="${esc(t.timer||60)}"></label>
       <label style="display:flex;align-items:center;gap:10px"><input name="random" type="checkbox" style="width:24px;height:24px"${t.mode==='random'?' checked':''}> Random runs (each run gets a random time)</label>
       <label style="display:flex;align-items:center;gap:10px"><input name="notimer" type="checkbox" style="width:24px;height:24px"${t.notimer?' checked':''}> No timer in this task</label>
@@ -273,9 +283,10 @@ function taskHTML(t){
   } else if(t.mode==='last'){
     const round=Number(t.round)||1,out=t.out||{},done=!!t.done;
     const res=pid=>{const q=points.filter(q=>q.c===pid&&q.task===t.id&&q.elim);return q.reduce((a,x)=>a+(Number(x.n)||0),0)};
-    const rows=people.length?people.map(p=>{const o=Number(out[p.id])||0;
+    const lord=p=>{const o=Number(out[p.id])||0;return o===0?0:o===-1?2:1};
+    const rows=people.length?people.slice().sort((a,b)=>lord(a)-lord(b)||(Number(out[b.id])||0)-(Number(out[a.id])||0)).map(p=>{const o=Number(out[p.id])||0;
       const label=done?(o===-1?'Average':o?'Out in round '+o:'Winner')+' · '+res(p.id)+' pts':(o===-1?'Missed it – gets the average':o?'Out in round '+o:'Still in');
-      return `<div class="row simple"><div class="nm">${esc(p.name)}${badge(p.team)}<small>${label}</small>${!done&&!o?`<small><button class="avgb" data-a="labs" data-id="${esc(t.id)}" data-p="${esc(p.id)}" type="button">Missed it? Give average</button></small>`:''}</div>
+      return `<div class="row simple${o>0?' outrow':''}"><div class="nm">${esc(p.name)}${badge(p.team)}<small>${label}</small>${!done&&!o?`<small><button class="avgb" data-a="labs" data-id="${esc(t.id)}" data-p="${esc(p.id)}" type="button">Missed it? Give average</button></small>`:''}</div>
         ${done?'':(o?`<button class="del" style="grid-area:pl;background:var(--line);color:var(--ink)" data-a="lundo" data-id="${esc(t.id)}" data-p="${esc(p.id)}" type="button">Undo</button>`:`<button class="del" data-a="lout" data-id="${esc(t.id)}" data-p="${esc(p.id)}" type="button">Out</button>`)}</div>`}).join(''):'<div class="empty">Add players first.</div>';
     const left=people.filter(p=>!out[p.id]).length;
     inner=`${t.desc?`<div class="desc">${esc(t.desc)}</div>`:''}<div class="clock"><div class="tm2" style="font-size:clamp(34px,8vw,56px)">${done?'Finished':'Round '+round}</div><div style="color:#d6a9a6">${left} still in</div>
@@ -284,8 +295,9 @@ function taskHTML(t){
   } else if(t.mode==='elim'){
     const R=Array.isArray(t.rounds)&&t.rounds.length?t.rounds:['Round 1','Round 2','Round 3'],round=Number(t.round)||1,out=t.out||{},fin=round>R.length;
     const head=fin?(t.done?'Finished':'Final'):`Round ${round}: ${esc(R[round-1])}`;
-    const rows=people.length?people.map(p=>{const o=Number(out[p.id])||0;
-      return `<div class="row simple"><div class="nm">${esc(p.name)}${badge(p.team)}<small>${o===-1?'Missed it – gets the average'+(t.done?' · '+sum(q=>q.c===p.id&&q.task===t.id)+' pts':''):o?(o>R.length?'Reached the final':'Out in round '+o)+' · '+o+' pts':'Still in'}</small>${!o&&!fin?`<small><button class="avgb" data-a="eabs" data-id="${esc(t.id)}" data-p="${esc(p.id)}" type="button">Missed it? Give average</button></small>`:''}</div>
+    const ord=p=>{const o=Number(out[p.id])||0;return o===0?0:o>R.length?0:o===-1?2:1};
+    const rows=people.length?people.slice().sort((a,b)=>ord(a)-ord(b)||(Number(out[b.id])||0)-(Number(out[a.id])||0)).map(p=>{const o=Number(out[p.id])||0;
+      return `<div class="row simple${o&&o<=R.length?' outrow':''}"><div class="nm">${esc(p.name)}${badge(p.team)}<small>${o===-1?'Missed it – gets the average'+(t.done?' · '+sum(q=>q.c===p.id&&q.task===t.id)+' pts':''):o?(o>R.length?'Reached the final':'Out in round '+o)+' · '+o+' pts':'Still in'}</small>${!o&&!fin?`<small><button class="avgb" data-a="eabs" data-id="${esc(t.id)}" data-p="${esc(p.id)}" type="button">Missed it? Give average</button></small>`:''}</div>
         ${o?`<button class="del" style="grid-area:pl;background:var(--line);color:var(--ink)" data-a="eundo" data-id="${esc(t.id)}" data-p="${esc(p.id)}" type="button">Undo</button>`
           :(fin?'':`<button class="del" data-a="eout" data-id="${esc(t.id)}" data-p="${esc(p.id)}" type="button">Out</button>`)}</div>`}).join(''):'<div class="empty">Add players first.</div>';
     const left=people.filter(p=>!out[p.id]).length;
@@ -301,10 +313,10 @@ function taskHTML(t){
     else rows=people.length?people.map(p=>{const sc=sum(q=>q.c===p.id&&q.task===t.id),hasAvg=points.some(q=>q.c===p.id&&q.task===t.id&&q.avg);
       return `<div class="row simple"><div class="nm">${esc(p.name)}${badge(p.team)}${hasAvg?'<small>Got the average</small>':(sc===0?`<small><button class="avgb" data-a="avg" data-id="${esc(t.id)}" data-p="${esc(p.id)}" type="button">Missed it? Give average</button></small>`:'')}</div>${pm(sc,esc(p.name),'c:'+esc(p.id)+':'+esc(t.id))}</div>`}).join(''):'<div class="empty">Add players first.</div>';
     const lst=Array.isArray(t.list)&&t.list.length?t.list:null,onScr=((state.screen||{}).main||{}).task===t.id&&((state.screen||{}).main||{}).show==='list';
-    inner=`${t.desc?`<div class="desc">${esc(t.desc)}</div>`:''}${lst?`<div class="desc"><b>On the projector</b> (▶ = test the ${CLIP}-second clip here)${lst.map((x,i)=>{const c=(t.clips||[])[i]||{},ok=!!ytId(c.yt);return `<div class="cl"><button type="button" data-a="clip" data-id="${esc(t.id)}" data-i="${i}" ${ok?'':'disabled'} aria-label="Play clip">▶</button><span>${i+1}. ${esc(x)}${ok?` <small style="color:var(--muted)">from ${fmt(Number(c.start)||0)}</small>`:' <small style="color:#b3121b">no YouTube link</small>'}</span></div>`}).join('')}</div><div class="scr"><button data-a="scron" data-id="${esc(t.id)}" class="${onScr?'off':''}" type="button">${onScr?'List is on the projector':'Show list on projector'}</button><button data-a="scroff" data-id="${esc(t.id)}" class="${onScr?'':'off'}" type="button">Show scoreboard</button></div>`:''}${t.notimer?'':clockHTML(t)}${rows}<div class="edt"><button data-a="tedit" data-id="${esc(t.id)}" type="button">Edit task</button></div>`;
+    inner=`${t.desc?`<div class="desc">${esc(t.desc)}</div>`:''}${/^https:\/\//.test(t.img||'')?`<div class="scr"><button type="button" data-a="pic" data-id="${esc(t.id)}">🖼️ Show picture</button></div>`:''}${lst?`<div class="desc"><b>On the projector</b> (▶ = test the ${CLIP}-second clip here)${lst.map((x,i)=>{const c=(t.clips||[])[i]||{},ok=!!ytId(c.yt);return `<div class="cl"><button type="button" data-a="clip" data-id="${esc(t.id)}" data-i="${i}" ${ok?'':'disabled'} aria-label="Play clip">▶</button><span>${i+1}. ${esc(x)}${ok?` <small style="color:var(--muted)">from ${fmt(Number(c.start)||0)}</small>`:' <small style="color:#b3121b">no YouTube link</small>'}</span></div>`}).join('')}</div><div class="scr"><button data-a="scron" data-id="${esc(t.id)}" class="${onScr?'off':''}" type="button">${onScr?'List is on the projector':'Show list on projector'}</button><button data-a="scroff" data-id="${esc(t.id)}" class="${onScr?'':'off'}" type="button">Show scoreboard</button></div>`:''}${t.notimer?'':clockHTML(t)}${rows}<div class="edt"><button data-a="tedit" data-id="${esc(t.id)}" type="button">Edit task</button></div>`;
   }
   const pts=team?sum(q=>q.task===t.id):sum(q=>q.task===t.id);
-  return `<details class="task${team?' team':''}" data-id="${esc(t.id)}"${open?' open':''}><summary>${esc(t.title||'Untitled')}<span>${team?'Whole team scores':pts+' pts'}</span></summary><div class="body">${inner}</div></details>`;
+  return `<details class="task${team?' team':''}" data-id="${esc(t.id)}"${open?' open':''}><summary>${esc(dispTitle(t))}<span>${team?'Whole team scores':pts+' pts'}</span></summary><div class="body">${inner}</div></details>`;
 }
 
 function render(){
@@ -337,11 +349,12 @@ function render(){
 setInterval(()=>{const now=Date.now();
   for(const t of tasks){if(!t.endsAt)continue;const el=document.querySelector(`[data-left="${CSS.escape(t.id)}"]`);const left=(t.endsAt-now)/1000;
     const sa=Number(t.startAt)||0;
-    if(sa&&now<sa&&t.endsAt>now){const n=Math.ceil((sa-now)/1000);if(el)el.textContent=n;const key=t.id+t.endsAt+'c'+n;if(!rang.has(key)&&sa-now<3200){rang.add(key);say(count(n),true)||play(beep)}continue}
-    if(sa&&now<sa+900&&t.endsAt>now){if(el)el.textContent='GO!';const key=t.id+t.endsAt+'go';if(!rang.has(key)&&now-sa<1500){rang.add(key);say('Go!',true)||play(goSnd)}continue}
+    const loud=mine.has(t.id+t.endsAt);
+    if(sa&&now<sa&&t.endsAt>now){const n=Math.ceil((sa-now)/1000);if(el)el.textContent=n;const key=t.id+t.endsAt+'c'+n;if(!rang.has(key)&&sa-now<3200){rang.add(key);if(loud)say(count(n))||play(beep)}continue}
+    if(sa&&now<sa+900&&t.endsAt>now){if(el)el.textContent='GO!';const key=t.id+t.endsAt+'go';if(!rang.has(key)&&now-sa<1500){rang.add(key);if(loud)say('Go!')||play(goSnd)}continue}
     if(left>0){if(el)el.textContent=mmss(left)}
-    else if(left>-5&&!rang.has(t.id+t.endsAt)){rang.add(t.id+t.endsAt);ring();
-      if(t.mode==='random')setTimeout(()=>{say('Contestants, get back!',true);say('Contestants, get back!');say('Contestants, get back!')},3000);render();const c=document.querySelector(`[data-clock="${CSS.escape(t.id)}"]`);if(c){c.classList.add('done');const d=c.querySelector('.tm2');if(d)d.textContent="TIME'S UP"}}}
+    else if(left>-5&&!rang.has(t.id+t.endsAt)){rang.add(t.id+t.endsAt);if(loud)ring();
+      if(loud&&t.mode==='random')setTimeout(()=>{say('Contestants, get back!',true);say('Contestants, get back!');say('Contestants, get back!')},3000);render();const c=document.querySelector(`[data-clock="${CSS.escape(t.id)}"]`);if(c){c.classList.add('done');const d=c.querySelector('.tm2');if(d)d.textContent="TIME'S UP"}}}
 },250);
 
 function ask(h,p){return new Promise(res=>{$('dh').textContent=h;$('dp').textContent=p;$('dlg').classList.remove('hide');
@@ -376,9 +389,9 @@ function plusMinus(a,key){
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a;
   if(a==='plus'||a==='minus')return plusMinus(a,b.dataset.k);
   const tid=b.dataset.id,t=tasks.find(x=>x.id===tid);
-  if(a==='tgo'&&t){unlock();const st=Date.now()+3000,en=st+(Number(t.timer)||60)*1000;rang.add(tid+en+'c3');say('Three',true)||play(beep);act(()=>T().doc(tid).update({startAt:st,endsAt:en}));return}
+  if(a==='tgo'&&t){unlock();const st=Date.now()+3000,en=st+(Number(t.timer)||60)*1000;mine.add(tid+en);rang.add(tid+en+'c3');say('Three',true)||play(beep);act(()=>T().doc(tid).update({startAt:st,endsAt:en}));return}
   if(a==='rnext'&&t){unlock();const r=(Number(t.round)||0)+1,s=r===1?5:RAND[Math.floor(Math.random()*RAND.length)];
-    const st=Date.now()+3000,en=st+s*1000;rang.add(tid+en+'c3');say('Three',true)||play(beep);act(()=>T().doc(tid).update({round:r,startAt:st,endsAt:en}));return}
+    const st=Date.now()+3000,en=st+s*1000;mine.add(tid+en);rang.add(tid+en+'c3');say('Three',true)||play(beep);act(()=>T().doc(tid).update({round:r,startAt:st,endsAt:en}));return}
   if(t&&t.mode==='elim'&&['eout','eundo','enext','efinal','ereset'].includes(a)){
     const round=Number(t.round)||1,out={...(t.out||{})},pid=b.dataset.p,R=(t.rounds&&t.rounds.length)||3;
     if(a==='eout'&&pid){out[pid]=round;act(async()=>{await S().add({c:pid,task:tid,n:round,elim:true,t:Date.now()});await T().doc(tid).update({out})});return}
@@ -414,7 +427,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button[data-a]')
     const vals=others.map(p=>sum(q=>q.c===p.id&&q.task===tid)),avg=vals.length?Math.round(vals.reduce((x,y)=>x+y,0)/vals.length):0;
     const who=(people.find(p=>p.id===pid)||{}).name||'';
     ask('Give the average?',`${who} gets ${avg} point${avg===1?'':'s'} – the average of everyone else in this task. Do this after the task is finished.`).then(ok=>{if(!ok||!avg)return;act(()=>S().add({c:pid,task:tid,n:avg,avg:true,t:Date.now()}))});return}
-  if(a==='scron'&&t){act(()=>db.batch([{op:'set',col:'screen',id:'main',data:{show:'list',task:tid,title:t.title||'',items:(t.list||[]).slice(0,30),clips:(t.clips||[]).slice(0,30)}}]));return}
+  if(a==='scron'&&t){act(()=>db.batch([{op:'set',col:'screen',id:'main',data:{show:'list',task:tid,title:dispTitle(t),items:(t.list||[]).slice(0,30),clips:(t.clips||[]).slice(0,30)}}]));return}
+  if(a==='pic'&&t&&/^https:\/\//.test(t.img||'')){$('picimg').src=t.img;$('pic').classList.remove('hide');return}
   if(a==='clip'&&t){const i=+b.dataset.i;playClip((t.clips||[])[i],i);return}
   if(a==='scroff'){act(()=>db.batch([{op:'set',col:'screen',id:'main',data:{show:'scores'}}]));return}
   if(a==='rreset'&&t){act(()=>T().doc(tid).update({round:0,endsAt:0}));return}
@@ -432,7 +446,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button[data-a]')
 document.addEventListener('submit',e=>{const f=e.target.closest('form.form');if(!f)return;e.preventDefault();const id=f.dataset.form;const fd=new FormData(f);
   const timer=Math.min(7200,Math.max(5,parseInt(fd.get('timer'))||60));
   editTask=null;document.activeElement&&document.activeElement.blur();
-  act(()=>T().doc(id).update({title:String(fd.get('title')).trim().slice(0,60)||'Untitled',desc:String(fd.get('desc')).slice(0,4000),timer,notimer:!!fd.get('notimer'),...(()=>{const rows=String(fd.get('list')||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,30).map(r=>r.split('|').map(x=>x.trim()));return{list:rows.map(r=>r[0]),clips:rows.map(r=>({yt:ytId(r[1]||''),start:secs(r[2]||'')}))}})(),...(['elim','last'].includes((tasks.find(x=>x.id===id)||{}).mode)?{}:{mode:fd.get('random')?'random':'',round:0,endsAt:0})}));render()});
+  act(()=>T().doc(id).update({title:String(fd.get('title')).trim().slice(0,60)||'Untitled',desc:String(fd.get('desc')).slice(0,4000),timer,notimer:!!fd.get('notimer'),img:/^https:\/\//.test(String(fd.get('img')||'').trim())?String(fd.get('img')).trim():'',...(()=>{const rows=String(fd.get('list')||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,30).map(r=>r.split('|').map(x=>x.trim()));return{list:rows.map(r=>r[0]),clips:rows.map(r=>({yt:ytId(r[1]||''),start:secs(r[2]||'')}))}})(),...(['elim','last'].includes((tasks.find(x=>x.id===id)||{}).mode)?{}:{mode:fd.get('random')?'random':'',round:0,endsAt:0})}));render()});
 $('tasks').addEventListener('toggle',e=>{const d=e.target;if(!d.dataset||!d.dataset.id)return;d.open?openTasks.add(d.dataset.id):openTasks.delete(d.dataset.id)},true);
 function addTask(kind){const list=sortedTasks(kind),n=list.length+1,order=(list.length?Math.max(...list.map(x=>x.order||0)):0)+1;
   const ref=T().doc();openTasks.add(ref.id);editTask=ref.id;
@@ -454,8 +468,23 @@ function applyState(msg){
   points=Object.entries(state.points||{}).map(([id,d])=>({id,...d}));
   tasks=Object.entries(state.tasks||{}).map(([id,d])=>({id,...d}));
   ready.c=ready.p=ready.t=true;
+  if(admin)migrate();
   status(admin?'Connected ✓':'Live ✓');view();render();
 }
+let migrating=false;
+function migrate(){
+  const sc=state.screen||{},T0=state.tasks||{};if(migrating||(sc.mig&&sc.mig.v>=1)||!Object.keys(T0).length)return;migrating=true;
+  const ops=[];
+  if(T0.lt2)ops.push({op:'update',col:'tasks',id:'lt2',data:{order:1,img:'https://cdn11.bigcommerce.com/s-vm6doh2w4n/images/stencil/1280x1280/products/8292/20555/lzfzrfrufgq2xgob9zi7__35613.1728510282.jpg?c=1',
+    desc:'PART 1 – BUILD (10 minutes)\nTwo players from each team, both blindfolded. One may only touch the glue, the other may only touch the gingerbread pieces.\n\nREPAIR\nFor −2 points, a team may repair its house for 60 seconds, eyes open.\n\nPART 2 – DECORATE (10 minutes)\nDecorate with the icing tubes. Kata and Ola describe the picture – only in Slovak and Polish. Two Icelanders, blindfolded, decorate. Breaking the rules = minus points.\n\nJUDGING\nHouses are judged as they stand when time runs out.'}});
+  if(T0.lt1)ops.push({op:'update',col:'tasks',id:'lt1',data:{order:2}});
+  if(T0.lt3)ops.push({op:'update',col:'tasks',id:'lt3',data:{order:3,desc:'Each team: pick 3 objects from anywhere – except the snacks.\n\nWith the 3 objects you picked, make the best snowman.\n\nYour team also has 1 minute to fetch ONE extra item.'}});
+  const t6=T0.t6;if(t6&&!(t6.list||[]).some(x=>/City of Joy/i.test(x))){const L=(t6.list||[]).slice(),C=(t6.clips||[]).slice(),at=Math.min(5,L.length);
+    L.splice(at,0,'City of Joy – FM95BLÖ');C.splice(at,0,{yt:'haZbdIRNzxw',start:30});ops.push({op:'update',col:'tasks',id:'t6',data:{list:L,clips:C}})}
+  ops.push({op:'set',col:'screen',id:'mig',data:{v:1}});
+  db.batch(ops).catch(()=>{}).finally(()=>{migrating=false});
+}
+
 function applyLocal(ops){
   const st=JSON.parse(JSON.stringify(state));
   for(const o of ops){const c=st[o.col]||(st[o.col]={});
@@ -490,6 +519,7 @@ $('lockf').addEventListener('submit',async e=>{e.preventDefault();const v=$('pin
   try{const r=await fetch('/api/tm/pin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin:v})});const m=await r.json();
     if(m.ok){pin=v;store.set('tmPin',v);$('pin').value='';connect();poll()}else $('lockerr').textContent=m.error==='locked'?'Too many tries – wait 5 minutes.':'Wrong PIN.'}
   catch(err){$('lockerr').textContent='No connection.'}});
+$('pic').addEventListener('click',()=>$('pic').classList.add('hide'));
 $('logout').addEventListener('click',()=>{pin='';store.set('tmPin',null);admin=false;connect();view()});
 
 /* ---------- projector: snow + lights + keep screen awake ---------- */
