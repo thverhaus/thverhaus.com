@@ -139,6 +139,7 @@ export default {
     const { pathname } = new URL(request.url);
 
     if (pathname.startsWith("/api/mtv/")) return handleMtv(request, env);
+    if (pathname === "/api/tm/version") return json({ v: 7 });
     if (pathname.startsWith("/api/tm/")) return handleTaskmaster(request, env);
 
     if (pathname === "/api/pair") {
