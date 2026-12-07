@@ -1,0 +1,3 @@
+package: name='is.thverhaus.naeturljos' versionCode='2' versionName='0.2' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'
+sdkVersion:'23'
+targetSdkVersion:'34'
