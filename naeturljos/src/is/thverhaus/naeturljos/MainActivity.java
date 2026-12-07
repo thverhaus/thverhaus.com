@@ -59,7 +59,7 @@ public final class MainActivity extends Activity {
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(Color.BLACK);
 
-        renderer = new FireRenderer();
+        renderer = new FireRenderer(this);
         renderer.setMode(mode);
         renderer.setBrightness(LEVELS[level] / 100f);
         gl = new GLSurfaceView(this);

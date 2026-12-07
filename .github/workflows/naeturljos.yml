@@ -20,6 +20,17 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      - name: Shader-próf (OpenGL ES 2.0)
+        id: shaders
+        run: |
+          mkdir -p out
+          sudo apt-get -qq update >/dev/null && sudo apt-get -qq install -y glslang-tools >/dev/null
+          set -o pipefail
+          for f in naeturljos/assets/shaders/*; do
+            case "$f" in *.vert) st=vert;; *.frag) st=frag;; esac
+            { echo "#version 100"; cat "$f"; } > /tmp/s.$st
+            echo "== $f"; glslangValidator -S $st /tmp/s.$st
+          done 2>&1 | tee out/shaders.log
       - name: Byggja
         id: build
         run: |
@@ -52,13 +63,20 @@ jobs:
           SHA=$(cut -d' ' -f1 out/SHA256SUMS)
           printf '{\n  "versionCode": %s,\n  "versionName": "%s",\n  "minSdk": 23,\n  "apkUrl": "https://thverhaus.com/naeturljos/releases/Naeturljos-%s.apk",\n  "sizeBytes": %s,\n  "sha256": "%s",\n  "notes": ""\n}\n' \
             "$CODE" "$NAME" "$NAME" "$SIZE" "$SHA" > out/latest.json
+      - name: Mynd af útlitinu
+        id: preview
+        continue-on-error: true
+        run: |
+          sudo apt-get -qq install -y libegl1 libegl-mesa0 libgl1-mesa-dri >/dev/null
+          pip install -q moderngl pillow numpy
+          python3 naeturljos/qa/render.py out/preview.png 2>&1 | tee out/preview.log
       - name: Vista niðurstöðu á naeturljos-builds
         if: always()
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           mkdir -p out
-          echo "build=${{ steps.build.outcome }} sign=${{ steps.sign.outcome }} sha=${GITHUB_SHA} at=$(date -u +%FT%TZ)" > out/STATUS
+          echo "shaders=${{ steps.shaders.outcome }} build=${{ steps.build.outcome }} sign=${{ steps.sign.outcome }} preview=${{ steps.preview.outcome }} sha=${GITHUB_SHA} at=$(date -u +%FT%TZ)" > out/STATUS
           cd out
           git init -q
           git checkout -q -b naeturljos-builds

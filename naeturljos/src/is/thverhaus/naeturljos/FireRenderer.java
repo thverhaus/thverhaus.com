@@ -27,86 +27,17 @@ public final class FireRenderer implements GLSurfaceView.Renderer {
         {1.00f, 0.19f, 0.06f},   // Rautt
     };
 
-    private static final String VERT =
-        "attribute vec2 aPos;\n" +
-        "void main(){gl_Position=vec4(aPos,0.0,1.0);}\n";
+    private final android.content.res.AssetManager assets;
+    public FireRenderer(android.content.Context context) { assets = context.getAssets(); }
 
-    private static final String LIGHT_FRAG =
-        "precision mediump float;\n" +
-        "uniform vec2 uRes; uniform vec3 uCol; uniform float uBright;\n" +
-        "void main(){vec2 v=gl_FragCoord.xy/uRes-0.5;\n" +
-        " float soft=1.0-0.45*dot(v,v);\n" +
-        " gl_FragColor=vec4(uCol*uBright*soft,1.0);}\n";
-
-    private static final String FIRE_FRAG =
-        "precision mediump float;\n" +
-        "uniform sampler2D uN; uniform vec2 uRes;\n" +
-        "uniform vec4 uOff; uniform vec4 uW; uniform vec4 uFl; uniform vec3 uPh; uniform float uBright;\n" +
-        "float T(vec2 p){return texture2D(uN,p).r;}\n" +
-        "vec3 logL(vec3 col,float h,vec2 p,vec2 A,vec2 B,float r,float li,float ph){\n" +
-        " vec2 pa=p-A; vec2 ba=B-A;\n" +
-        " float hh=clamp(dot(pa,ba)/dot(ba,ba),0.0,1.0);\n" +
-        " vec2 dd=pa-ba*hh; float d=length(dd)-r;\n" +
-        " float m=1.0-smoothstep(-0.004,0.006,d);\n" +
-        " if(m<=0.0) return col;\n" +
-        " vec2 nrm=normalize(vec2(-ba.y,ba.x)); if(nrm.y<0.0) nrm=-nrm;\n" +
-        " float side=clamp(dot(dd,nrm)/r,-1.0,1.0);\n" +
-        " float top=clamp(side*0.5+0.5,0.0,1.0);\n" +
-        " float rnd=sqrt(clamp(1.0-side*side,0.0,1.0));\n" +
-        " vec3 bark=vec3(0.085,0.05,0.032)*(0.15+0.5*rnd+1.3*top*top*top)*(0.7+0.6*T(vec2(p.x*0.25+li*0.3,p.y*0.9)));\n" +
-        " float cr=T(vec2(p.x*0.06+li*0.17,p.y*0.10+li*0.41));\n" +
-        " float crack=0.8*(1.0-smoothstep(0.0,0.035,abs(cr-0.5)))*(0.15+0.85*top)*smoothstep(0.35,0.7,T(vec2(p.x*0.02+li*0.1,0.3+li*0.2)));\n" +
-        " float cf=0.75+0.25*sin(ph+cr*12.0);\n" +
-        " vec3 lc=bark+vec3(1.0,0.28,0.04)*crack*cf*1.3;\n" +
-        " lc+=vec3(0.5,0.18,0.03)*smoothstep(-0.012,0.0,d)*top;\n" +
-        " float over=clamp((h-0.55)*1.4,0.0,0.8)*smoothstep(0.2,0.9,side);\n" +
-        " return col*(1.0-m)+(lc*(1.0-over)+col*over)*m;\n" +
-        "}\n" +
-        "void main(){\n" +
-        " vec2 uv=gl_FragCoord.xy/uRes; float a=uRes.x/uRes.y;\n" +
-        " float px=(uv.x-0.5)*a; float py=uv.y; float y=py-0.13;\n" +
-        " float yc=clamp(y,0.0,1.0);\n" +
-        " float w=T(vec2(px*0.012+uW.x,y*0.010-uW.y))-0.5;\n" +
-        " float x=px+w*0.35*yc;\n" +
-        " float n=T(vec2(x*0.0384,y*0.0136-uOff.x))*0.5\n" +
-        "   +T(vec2(x*0.0792+0.31,y*0.02805-uOff.y))*0.275\n" +
-        "   +T(vec2(x*0.168+0.62,y*0.0595-uOff.z))*0.15125\n" +
-        "   +T(vec2(x*0.36+0.93,y*0.1275-uOff.w))*0.0831875;\n" +
-        " n/=1.0094375;\n" +
-        " float px2=(x+(n-0.5)*0.30*yc)/(0.62*(1.0-0.55*yc)+0.02);\n" +
-        " float prof=sqrt(clamp(1.0-px2*px2,0.0,1.0));\n" +
-        " float heat=prof*(1.25-y*2.1)+(n-0.5)*2.6*(0.2+yc)*sqrt(prof+0.02)-0.12;\n" +
-        " float tg=T(vec2(x*0.040+0.71,y*0.0045-uW.z));\n" +
-        " heat-=(1.0-smoothstep(0.30,0.62,tg))*1.1*clamp(yc*2.2,0.0,1.0);\n" +
-        " heat*=smoothstep(-0.06,0.03,y);\n" +
-        " float h=clamp(heat,0.0,1.3);\n" +
-        " vec3 col=vec3(1.0,0.30,0.04)*smoothstep(0.0,0.38,h)+vec3(0.0,0.40,0.07)*smoothstep(0.28,0.68,h)+vec3(0.0,0.22,0.40)*smoothstep(0.65,1.1,h);\n" +
-        " col*=smoothstep(0.0,0.12,h)*0.75+0.25*smoothstep(0.0,0.05,h);\n" +
-        " float qy=(py-0.22)*1.15;\n" +
-        " col+=vec3(0.20,0.065,0.015)*exp(-(px*px+qy*qy)*3.2)*uFl.x+vec3(0.018,0.010,0.007);\n" +
-        " float bed=(1.0-smoothstep(0.0,0.085,py))*(1.0-smoothstep(0.35,0.75,abs(px)));\n" +
-        " float k=T(vec2(px*0.05+0.5,py*0.05+uW.w)); float k2=T(vec2(px*0.11+0.2,py*0.11));\n" +
-        " float ember=clamp(k*0.7+k2*0.5-0.35,0.0,1.0)*(0.8+0.2*sin(uFl.y+px*9.0));\n" +
-        " col=col*(1.0-bed*0.7)+(vec3(0.9,0.22,0.03)*ember*1.2+vec3(0.06,0.02,0.01))*bed;\n" +
-        " vec2 p=vec2(px,py);\n" +
-        " col=logL(col,h,p,vec2(-0.30,0.150),vec2(0.36,0.158),0.040,0.0,uPh.x);\n" +
-        " col=logL(col,h,p,vec2(0.66,0.045),vec2(-0.30,0.120),0.050,1.0,uPh.y);\n" +
-        " col=logL(col,h,p,vec2(-0.62,0.050),vec2(0.42,0.115),0.052,2.0,uPh.z);\n" +
-        " vec2 v=uv-0.5; col*=1.0-0.7*dot(v,v);\n" +
-        " gl_FragColor=vec4(col*uBright,1.0);\n" +
-        "}\n";
-
-    private static final String SPARK_VERT =
-        "attribute vec4 aP;\n" +           // x, y (clip), size (px), life 0..1
-        "varying float vL;\n" +
-        "void main(){gl_Position=vec4(aP.xy,0.0,1.0);gl_PointSize=aP.z;vL=aP.w;}\n";
-    private static final String SPARK_FRAG =
-        "precision mediump float;\n" +
-        "varying float vL; uniform float uBright;\n" +
-        "void main(){float d=length(gl_PointCoord-0.5);\n" +
-        " float al=(1.0-smoothstep(0.0,0.5,d))*vL;\n" +
-        " vec3 c=mix(vec3(0.9,0.15,0.02),vec3(1.0,0.75,0.35),vL);\n" +
-        " gl_FragColor=vec4(c*al*uBright,1.0);}\n";
+    private String src(String name) {
+        try (java.io.InputStream in = assets.open("shaders/" + name)) {
+            java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+            byte[] b = new byte[4096]; int n;
+            while ((n = in.read(b)) != -1) out.write(b, 0, n);
+            return out.toString("UTF-8");
+        } catch (java.io.IOException e) { throw new RuntimeException("Missing shader " + name, e); }
+    }
 
     private static final int MAX_SPARKS = 48;
     private final float[] sx = new float[MAX_SPARKS], sy = new float[MAX_SPARKS], svx = new float[MAX_SPARKS],
@@ -130,9 +61,10 @@ public final class FireRenderer implements GLSurfaceView.Renderer {
     @Override public void onSurfaceCreated(GL10 unused, EGLConfig config) {
         quad = floats(new float[]{-1, -1, 1, -1, -1, 1, 1, 1});
         sparkBuf = ByteBuffer.allocateDirect(MAX_SPARKS * 4 * 4).order(ByteOrder.nativeOrder()).asFloatBuffer();
-        lightProg = program(VERT, LIGHT_FRAG);
-        fireProg = program(VERT, FIRE_FRAG);
-        sparkProg = program(SPARK_VERT, SPARK_FRAG);
+        String quadVert = src("quad.vert");
+        lightProg = program(quadVert, src("light.frag"));
+        fireProg = program(quadVert, src("fire.frag"));
+        sparkProg = program(src("spark.vert"), src("spark.frag"));
         noiseTex = noiseTexture();
         startMs = lastMs = SystemClock.uptimeMillis();
         GLES20.glDisable(GLES20.GL_DEPTH_TEST);
