@@ -63,6 +63,12 @@ jobs:
           SHA=$(cut -d' ' -f1 out/SHA256SUMS)
           printf '{\n  "versionCode": %s,\n  "versionName": "%s",\n  "minSdk": 23,\n  "apkUrl": "https://thverhaus.com/naeturljos/releases/Naeturljos-%s.apk",\n  "sizeBytes": %s,\n  "sha256": "%s",\n  "notes": ""\n}\n' \
             "$CODE" "$NAME" "$NAME" "$SIZE" "$SHA" > out/latest.json
+      - name: Hljóðpróf
+        id: sound
+        run: |
+          set -o pipefail
+          mkdir -p /tmp/snd && javac -d /tmp/snd naeturljos/src/is/thverhaus/naeturljos/FireSound.java naeturljos/qa/SoundTest.java
+          java -cp /tmp/snd SoundTest out/snark-synishorn.wav 2>&1 | tee out/sound.log
       - name: Mynd af útlitinu
         id: preview
         continue-on-error: true
@@ -76,7 +82,7 @@ jobs:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           mkdir -p out
-          echo "shaders=${{ steps.shaders.outcome }} build=${{ steps.build.outcome }} sign=${{ steps.sign.outcome }} preview=${{ steps.preview.outcome }} sha=${GITHUB_SHA} at=$(date -u +%FT%TZ)" > out/STATUS
+          echo "shaders=${{ steps.shaders.outcome }} sound=${{ steps.sound.outcome }} build=${{ steps.build.outcome }} sign=${{ steps.sign.outcome }} preview=${{ steps.preview.outcome }} sha=${GITHUB_SHA} at=$(date -u +%FT%TZ)" > out/STATUS
           cd out
           git init -q
           git checkout -q -b naeturljos-builds

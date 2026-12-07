@@ -17,15 +17,11 @@ import javax.microedition.khronos.opengles.GL10;
  */
 public final class FireRenderer implements GLSurfaceView.Renderer {
     // Read from the GL thread; written from the UI thread.
-    private volatile int mode = 3;                 // 0..2 light colours, 3 fireplace
+    private volatile boolean fire = true;
+    private volatile float[] light = {1f, 0.58f, 0.18f};
     private volatile float brightness = 0.5f;      // 0..1, already perceptual
     private volatile float fade = 1f;              // sleep timer fade 0..1
 
-    static final float[][] LIGHTS = {
-        {1.00f, 0.81f, 0.63f},   // Hlýtt hvítt
-        {1.00f, 0.58f, 0.18f},   // Kertaljós
-        {1.00f, 0.19f, 0.06f},   // Rautt
-    };
 
     private final android.content.res.AssetManager assets;
     public FireRenderer(android.content.Context context) { assets = context.getAssets(); }
@@ -45,7 +41,7 @@ public final class FireRenderer implements GLSurfaceView.Renderer {
         ssize = new float[MAX_SPARKS], sph = new float[MAX_SPARKS];
     private final float[] sparkData = new float[MAX_SPARKS * 4];
     private final Random random = new Random();
-    private float spawnDebt;
+    private float spawnDebt, driftX, driftY;
 
     private FloatBuffer quad, sparkBuf;
     private int lightProg, fireProg, sparkProg, noiseTex;
@@ -53,10 +49,11 @@ public final class FireRenderer implements GLSurfaceView.Renderer {
     private long startMs, lastMs;
     private static final long FRAME_MS = 33;   // ~30 fps is plenty and keeps the box cool
 
-    public void setMode(int m) { mode = m; }
+    public void setFire(boolean on) { fire = on; }
+    public void setLight(float[] rgb) { light = rgb; }
     public void setBrightness(float b) { brightness = b; }
     public void setFade(float f) { fade = f; }
-    public boolean isFire() { return mode == 3; }
+    public boolean isFire() { return fire; }
 
     @Override public void onSurfaceCreated(GL10 unused, EGLConfig config) {
         quad = floats(new float[]{-1, -1, 1, -1, -1, 1, 1, 1});
@@ -81,7 +78,7 @@ public final class FireRenderer implements GLSurfaceView.Renderer {
         lastMs = now;
         double t = (now - startMs) / 1000.0;
         float bright = brightness * fade;
-        if (mode == 3) drawFire(t, dt, bright); else drawLight(LIGHTS[Math.max(0, Math.min(2, mode))], bright);
+        if (fire) drawFire(t, dt, bright); else drawLight(light, bright);
         // Frame cap. Continuous mode calls us again straight away.
         long spent = SystemClock.uptimeMillis() - now;
         if (spent < FRAME_MS) SystemClock.sleep(FRAME_MS - spent);
@@ -116,6 +113,10 @@ public final class FireRenderer implements GLSurfaceView.Renderer {
         GLES20.glUniform3f(GLES20.glGetUniformLocation(fireProg, "uPh"),
             phase(t * 1.7), phase(t * 1.7 + 2.0), phase(t * 1.7 + 4.0));
         GLES20.glUniform1f(GLES20.glGetUniformLocation(fireProg, "uBright"), bright);
+        // Burn-in protection: the whole scene wanders a little, very slowly (periods of 10-15 min).
+        driftX = (float) (0.045 * Math.sin(2 * Math.PI * (t % 617.0) / 617.0));
+        driftY = (float) (0.018 * Math.sin(2 * Math.PI * (t % 877.0) / 877.0));
+        GLES20.glUniform2f(GLES20.glGetUniformLocation(fireProg, "uDrift"), driftX, driftY);
         drawQuad(fireProg);
         drawSparks(dt, bright);
     }
@@ -143,8 +144,8 @@ public final class FireRenderer implements GLSurfaceView.Renderer {
             sy[i] += svy[i] * dt;
             float life = 1f - sage[i] / slife[i];
             int o = count * 4;
-            sparkData[o] = sx[i] / (aspect * 0.5f);
-            sparkData[o + 1] = sy[i] * 2f - 1f;
+            sparkData[o] = (sx[i] + driftX) / (aspect * 0.5f);
+            sparkData[o + 1] = (sy[i] + driftY) * 2f - 1f;
             sparkData[o + 2] = ssize[i];
             sparkData[o + 3] = life * Math.min(1f, sage[i] * 4f);
             count++;

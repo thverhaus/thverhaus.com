@@ -29,14 +29,15 @@ for t in (4.0, 4.4, 37.0, 1800.0):
     setu(p, "uFl", 0.9, ph(t*2.0), 0.0, 0.0)
     setu(p, "uPh", ph(t*1.7), ph(t*1.7+2), ph(t*1.7+4))
     setu(p, "uBright", 1.0)
+    setu(p, "uDrift", 0.045*math.sin(2*math.pi*(t%617)/617), 0.018*math.sin(2*math.pi*(t%877)/877))
     ctx.vertex_array(p, [(vbo, "2f", "aPos")]).render(moderngl.TRIANGLE_STRIP)
     shots.append(Image.frombytes("RGB", (W, H), fbo.read(components=3)).transpose(Image.FLIP_TOP_BOTTOM))
-for col in ((1.0, 0.81, 0.63), (1.0, 0.58, 0.18), (1.0, 0.19, 0.06)):
+for col in ((1.0,0.81,0.63),(1.0,0.58,0.18),(1.0,0.19,0.06),(1.0,0.36,0.52),(0.62,0.30,1.0),(0.22,0.42,1.0),(0.10,0.85,0.72),(0.35,0.95,0.35)):
     p = light; setu(p, "uRes", float(W), float(H)); setu(p, "uCol", *col); setu(p, "uBright", 0.35)
     ctx.vertex_array(p, [(vbo, "2f", "aPos")]).render(moderngl.TRIANGLE_STRIP)
     shots.append(Image.frombytes("RGB", (W, H), fbo.read(components=3)).transpose(Image.FLIP_TOP_BOTTOM))
 sheet = Image.new("RGB", (W, H * 2))
 for i, im in enumerate(shots[:4]): sheet.paste(im.resize((W//2, H//2)), ((i % 2) * W//2, (i // 2) * H//2))
-for i, im in enumerate(shots[4:]): sheet.paste(im.resize((W//3, H//3)), (i * W//3, H + H//6))
+for i, im in enumerate(shots[4:]): sheet.paste(im.resize((W//4, H//4)), ((i % 4) * W//4, H + (i // 4) * H//4))
 sheet.save(sys.argv[1])
 print("ok", len(shots))

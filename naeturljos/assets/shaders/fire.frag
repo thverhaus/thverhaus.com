@@ -1,6 +1,6 @@
 precision mediump float;
 uniform sampler2D uN; uniform vec2 uRes;
-uniform vec4 uOff; uniform vec4 uW; uniform vec4 uFl; uniform vec3 uPh; uniform float uBright;
+uniform vec4 uOff; uniform vec4 uW; uniform vec4 uFl; uniform vec3 uPh; uniform float uBright; uniform vec2 uDrift;
 float T(vec2 p){return texture2D(uN,p).r;}
 vec3 logL(vec3 col,float h,vec2 p,vec2 A,vec2 B,float r,float li,float ph){
  vec2 pa=p-A; vec2 ba=B-A;
@@ -23,7 +23,7 @@ vec3 logL(vec3 col,float h,vec2 p,vec2 A,vec2 B,float r,float li,float ph){
 }
 void main(){
  vec2 uv=gl_FragCoord.xy/uRes; float a=uRes.x/uRes.y;
- float px=(uv.x-0.5)*a; float py=uv.y; float y=py-0.13;
+ float px=(uv.x-0.5)*a-uDrift.x; float py=uv.y-uDrift.y; float y=py-0.13;
  float yc=clamp(y,0.0,1.0);
  float w=T(vec2(px*0.012+uW.x,y*0.010-uW.y))-0.5;
  float x=px+w*0.35*yc;

@@ -23,8 +23,12 @@ import android.widget.TextView;
  * Remote: Up/Down = brightness, Left/Right = light colour / fireplace, OK = menu, Back = close.
  */
 public final class MainActivity extends Activity {
-    static final String[] MODES = {"Hlýtt hvítt", "Kertaljós", "Rautt", "Arineldur"};
-    static final int[] LEVELS = {3, 5, 8, 12, 18, 25, 35, 50, 70, 100};
+    static final String[] MODES = {"Hlýtt hvítt", "Kertaljós", "Rautt", "Bleikt", "Fjólublátt", "Blátt", "Grænblátt", "Grænt", "Arineldur"};
+    static final float[][] COLORS = {
+        {1.00f, 0.81f, 0.63f}, {1.00f, 0.58f, 0.18f}, {1.00f, 0.19f, 0.06f}, {1.00f, 0.36f, 0.52f},
+        {0.62f, 0.30f, 1.00f}, {0.22f, 0.42f, 1.00f}, {0.10f, 0.85f, 0.72f}, {0.35f, 0.95f, 0.35f},
+    };
+    static final int FIRE = MODES.length - 1;
     static final int[] TIMERS = {0, 15, 30, 45, 60, 90, 120};
     static final long FADE_MS = 3 * 60 * 1000L;   // dims slowly over the last 3 minutes
 
@@ -37,12 +41,14 @@ public final class MainActivity extends Activity {
     private AppUpdater updater;
     private TextView info;
     private LinearLayout menu;
-    private final TextView[] rows = new TextView[4];
+    private final TextView[] rows = new TextView[5];
+    private final FireAudio audio = new FireAudio();
     private final Handler handler = new Handler(Looper.getMainLooper());
 
-    private int mode, level, timer, selected;
+    private int mode, bright, timer, selected, repeat;
     private long timerEnd;            // uptime millis, 0 = no timer running
-    private boolean sleeping, menuOpen;
+    private boolean sleeping, menuOpen, sound, resumed;
+    private float fade = 1f;
 
     private final Runnable hideInfo = new Runnable() { public void run() { info.animate().alpha(0f).setDuration(600); } };
     private final Runnable tick = new Runnable() { public void run() { onTick(); } };
@@ -50,8 +56,16 @@ public final class MainActivity extends Activity {
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         prefs = getSharedPreferences("naeturljos", MODE_PRIVATE);
-        mode = clamp(prefs.getInt("mode", 3), 0, MODES.length - 1);
-        level = clamp(prefs.getInt("level", 6), 0, LEVELS.length - 1);
+        if (!prefs.contains("v2")) {   // settings from 0.1: fireplace was mode 3, brightness was a level 0..9
+            int[] old = {3, 5, 8, 12, 18, 25, 35, 50, 70, 100};
+            SharedPreferences.Editor e = prefs.edit().putBoolean("v2", true);
+            if (prefs.getInt("mode", 3) == 3) e.putInt("mode", FIRE);
+            e.putInt("bright", old[clamp(prefs.getInt("level", 6), 0, old.length - 1)]).apply();
+        }
+        mode = clamp(prefs.getInt("mode", FIRE), 0, MODES.length - 1);
+        bright = clamp(prefs.getInt("bright", 35), 1, 100);
+        sound = prefs.getBoolean("sound", true);
+        setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC);
         timer = clamp(prefs.getInt("timer", 0), 0, TIMERS.length - 1);
         updater = new AppUpdater(this);
 
@@ -60,8 +74,8 @@ public final class MainActivity extends Activity {
         root.setBackgroundColor(Color.BLACK);
 
         renderer = new FireRenderer(this);
-        renderer.setMode(mode);
-        renderer.setBrightness(LEVELS[level] / 100f);
+        applyMode();
+        renderer.setBrightness(bright / 100f);
         gl = new GLSurfaceView(this);
         gl.setEGLContextClientVersion(2);
         gl.setPreserveEGLContextOnPause(true);
@@ -114,6 +128,7 @@ public final class MainActivity extends Activity {
         int key = event.getKeyCode();
         if (key == KeyEvent.KEYCODE_VOLUME_UP || key == KeyEvent.KEYCODE_VOLUME_DOWN || key == KeyEvent.KEYCODE_VOLUME_MUTE
                 || key == KeyEvent.KEYCODE_HOME || key == KeyEvent.KEYCODE_POWER) return super.dispatchKeyEvent(event);
+        repeat = event.getRepeatCount();
         if (event.getAction() != KeyEvent.ACTION_DOWN) {
             return key == KeyEvent.KEYCODE_BACK ? super.dispatchKeyEvent(event) : true;
         }
@@ -128,13 +143,13 @@ public final class MainActivity extends Activity {
                 case KeyEvent.KEYCODE_DPAD_RIGHT: change(1); return true;
                 case KeyEvent.KEYCODE_BACK: case KeyEvent.KEYCODE_MENU: setMenu(false); return true;
                 default:
-                    if (ok) { if (selected == 3) { setMenu(false); updater.check(); } else change(1); }
+                    if (ok) { if (selected == 4) { setMenu(false); updater.check(); } else change(1); }
                     return true;
             }
         }
         switch (key) {
-            case KeyEvent.KEYCODE_DPAD_UP: setLevel(level + 1); return true;
-            case KeyEvent.KEYCODE_DPAD_DOWN: setLevel(level - 1); return true;
+            case KeyEvent.KEYCODE_DPAD_UP: setBright(bright + step()); return true;
+            case KeyEvent.KEYCODE_DPAD_DOWN: setBright(bright - step()); return true;
             case KeyEvent.KEYCODE_DPAD_LEFT: setMode(mode - 1); return true;
             case KeyEvent.KEYCODE_DPAD_RIGHT: setMode(mode + 1); return true;
             case KeyEvent.KEYCODE_MENU: setMenu(true); return true;
@@ -147,25 +162,53 @@ public final class MainActivity extends Activity {
 
     private void change(int dir) {
         if (selected == 0) setMode(mode + dir);
-        else if (selected == 1) setLevel(level + dir);
-        else if (selected == 2) setTimer(timer + dir);
+        else if (selected == 1) setBright(bright + dir * step());
+        else if (selected == 2) setSound(!sound);
+        else if (selected == 3) setTimer(timer + dir);
         refreshMenu();
     }
 
     private void setMode(int m) {
         mode = (m + MODES.length) % MODES.length;
         prefs.edit().putInt("mode", mode).apply();
-        renderer.setMode(mode);
+        applyMode();
         applyRenderMode();
+        updateAudio();
         if (!menuOpen) show(MODES[mode], 1800);
     }
 
-    private void setLevel(int l) {
-        level = clamp(l, 0, LEVELS.length - 1);
-        prefs.edit().putInt("level", level).apply();
-        renderer.setBrightness(LEVELS[level] / 100f);
+    private void applyMode() {
+        renderer.setFire(mode == FIRE);
+        if (mode != FIRE) renderer.setLight(COLORS[mode]);
+    }
+
+    /** 1% per press; holding the key speeds up. */
+    private int step() { return repeat >= 12 ? 5 : repeat >= 4 ? 2 : 1; }
+
+    private void setBright(int b) {
+        bright = clamp(b, 1, 100);
+        prefs.edit().putInt("bright", bright).apply();
+        renderer.setBrightness(bright / 100f);
         gl.requestRender();
-        if (!menuOpen) show("Birta  " + LEVELS[level] + "%", 1500);
+        if (!menuOpen) show("Birta  " + bright + "%", 1500);
+    }
+
+    private void setSound(boolean on) {
+        sound = on;
+        prefs.edit().putBoolean("sound", on).apply();
+        updateAudio();
+    }
+
+    private void setFade(float f) {
+        fade = f;
+        renderer.setFade(f);
+        audio.setTarget(f);
+        gl.requestRender();
+    }
+
+    private void updateAudio() {
+        if (sound && mode == FIRE && !sleeping && resumed) { audio.setTarget(fade); audio.start(); }
+        else audio.stop();
     }
 
     private void setTimer(int t) {
@@ -179,8 +222,7 @@ public final class MainActivity extends Activity {
     private void startTimer() {
         handler.removeCallbacks(tick);
         timerEnd = TIMERS[timer] > 0 ? SystemClock.uptimeMillis() + TIMERS[timer] * 60_000L : 0;
-        renderer.setFade(1f);
-        gl.requestRender();
+        setFade(1f);
         if (timerEnd != 0) handler.postDelayed(tick, 1000);
     }
 
@@ -189,8 +231,7 @@ public final class MainActivity extends Activity {
         long left = timerEnd - SystemClock.uptimeMillis();
         if (left <= 0) { goToSleep(); return; }
         float f = left >= FADE_MS ? 1f : (float) left / FADE_MS;
-        renderer.setFade(f * f);
-        gl.requestRender();
+        setFade(f * f);
         if (menuOpen) refreshMenu();
         handler.postDelayed(tick, 1000);
     }
@@ -200,7 +241,8 @@ public final class MainActivity extends Activity {
         timerEnd = 0;
         setMenu(false);
         info.setAlpha(0f);
-        renderer.setFade(0f);
+        setFade(0f);
+        updateAudio();
         gl.setRenderMode(GLSurfaceView.RENDERMODE_WHEN_DIRTY);
         gl.requestRender();
         // Let the box fall asleep on its own schedule.
@@ -212,6 +254,7 @@ public final class MainActivity extends Activity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         startTimer();
         applyRenderMode();
+        updateAudio();
         show(TIMERS[timer] > 0 ? "Sleep timer: " + TIMERS[timer] + " mín" : MODES[mode], 2500);
     }
 
@@ -237,7 +280,8 @@ public final class MainActivity extends Activity {
         }
         String[] text = {
             "◀  Ljós: " + MODES[mode] + "  ▶",
-            "◀  Birta: " + LEVELS[level] + "%  ▶",
+            "◀  Birta: " + bright + "%  ▶",
+            "◀  Hljóð: " + (sound ? "Á" : "Af") + "  ▶",
             "◀  Sleep timer: " + t + "  ▶",
             "Leita að uppfærslu",
         };
@@ -287,9 +331,13 @@ public final class MainActivity extends Activity {
         if (sleeping) { sleeping = false; getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); }
         startTimer();
         applyRenderMode();
+        resumed = true;
+        updateAudio();
     }
 
     @Override protected void onPause() {
+        resumed = false;
+        audio.stop();
         handler.removeCallbacks(tick);
         gl.onPause();
         super.onPause();
