@@ -2,6 +2,7 @@ import { DurableObject } from "cloudflare:workers";
 import { handleMtv, scheduledMtv } from "./mtv.js";
 export { MtvStore } from "./mtv.js";
 import { handleTaskmaster } from "./taskmaster.js";
+import { handleAdvent } from "./advent.js";
 export { TaskmasterStore } from "./taskmaster.js";
 
 // Parakóði: stafróf án stafa sem er auðvelt að rugla saman (0/O, 1/I/L).
@@ -141,6 +142,7 @@ export default {
     if (pathname.startsWith("/api/mtv/")) return handleMtv(request, env);
     if (pathname === "/api/tm/version") return json({ v: 7 });
     if (pathname.startsWith("/api/tm/")) return handleTaskmaster(request, env);
+    if (pathname.startsWith("/api/advent/")) return handleAdvent(request);
 
     if (pathname === "/api/pair") {
       return request.method === "POST" ? createPair(env) : json({ error: "method" }, 405);
