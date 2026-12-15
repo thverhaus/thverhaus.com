@@ -4,6 +4,8 @@ export { MtvStore } from "./mtv.js";
 import { handleTaskmaster } from "./taskmaster.js";
 import { handleAdvent } from "./advent.js";
 export { TaskmasterStore } from "./taskmaster.js";
+import { handleHafid } from "./hafid.js";
+export { HafidPhotos } from "./hafid.js";
 
 // Parakóði: stafróf án stafa sem er auðvelt að rugla saman (0/O, 1/I/L).
 const ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
@@ -142,6 +144,7 @@ export default {
     if (pathname.startsWith("/api/mtv/")) return handleMtv(request, env);
     if (pathname === "/api/tm/version") return json({ v: 7 });
     if (pathname.startsWith("/api/tm/")) return handleTaskmaster(request, env);
+    if (pathname.startsWith("/api/hafid/")) return handleHafid(request, env);
     if (pathname.startsWith("/api/advent/")) return handleAdvent(request, ctx);
 
     if (pathname === "/api/pair") {
