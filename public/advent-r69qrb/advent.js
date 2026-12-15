@@ -54,10 +54,11 @@
   let testRequested = false;
   (function readHash() {
     let h = location.hash.slice(1).trim();
-    if (h.endsWith("!test")) {
+    const q = new URLSearchParams(location.search);
+    if (h.endsWith("!test") || q.has("test")) {
       testRequested = true;
-      h = h.slice(0, -5);
-      try { history.replaceState(null, "", location.pathname + location.search + "#" + h); } catch { /* */ }
+      h = h.replace(/!test$/, "");
+      try { history.replaceState(null, "", location.pathname + (h ? "#" + h : "")); } catch { /* */ }
     }
     if (h) store.set("advent-key", h);
   })();
@@ -110,6 +111,25 @@
     );
     cache[day] = new TextDecoder().decode(plain);
     return cache[day];
+  }
+
+  // Prufa fyrir Júlla: sýnir hvað gerðist, svo hægt sé að sjá hvar vandinn er.
+  async function runTest() {
+    const k = keyString();
+    if (!k) { toast("Prufa: vantar lykilinn í linkinn", 8000); return; }
+    toast("Prufa: sendi…", 8000);
+    try {
+      const res = await fetch(API + "/ping", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ k, kind: "test" }),
+      });
+      if (res.status === 204) { toast("Prufa: server hafnaði lyklinum", 8000); return; }
+      const j = await res.json();
+      toast(j.sent ? "Prufa send ✅" : `Prufa mistókst: ntfy ${j.status} ${j.detail || ""}`, 10000);
+    } catch (e) {
+      toast("Prufa: náði ekki í server", 8000);
+    }
   }
 
   // ---------- útlit ----------
@@ -239,11 +259,11 @@
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeNote(); });
 
   let toastTimer = 0;
-  function toast(msg) {
+  function toast(msg, ms = 2400) {
     toastEl.textContent = msg;
     toastEl.classList.add("show");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2400);
+    toastTimer = setTimeout(() => toastEl.classList.remove("show"), ms);
   }
 
   function sparkle(cell) {
@@ -323,7 +343,7 @@
       days = data.days || {};
       if (!loaded) {
         ping("visit");
-        if (testRequested) { ping("test"); toast("Prufa send 📲"); }
+        if (testRequested) runTest();
       }
       loaded = true;
       if (keyString()) statusEl.hidden = true;

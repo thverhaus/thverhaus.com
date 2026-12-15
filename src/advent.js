@@ -85,9 +85,22 @@ async function handlePing(request, ctx) {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ topic, title, message, priority: 4 }),
-  }).catch(() => {});
-  if (ctx && ctx.waitUntil) ctx.waitUntil(send);
-  else await send;
+  });
+
+  // Prufa: bíða eftir ntfy og segja síðunni hvernig fór, svo hægt sé að sjá villur.
+  if (isTest) {
+    try {
+      const res = await send;
+      const detail = res.ok ? "" : (await res.text()).slice(0, 200);
+      return new Response(JSON.stringify({ sent: res.ok, status: res.status, detail }), { headers: HEADERS });
+    } catch (e) {
+      return new Response(JSON.stringify({ sent: false, status: 0, detail: String(e).slice(0, 200) }), { headers: HEADERS });
+    }
+  }
+
+  const quiet = send.catch(() => {});
+  if (ctx && ctx.waitUntil) ctx.waitUntil(quiet);
+  else await quiet;
   return noContent();
 }
 
