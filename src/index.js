@@ -136,13 +136,13 @@ async function takePair(request, env, code) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const { pathname } = new URL(request.url);
 
     if (pathname.startsWith("/api/mtv/")) return handleMtv(request, env);
     if (pathname === "/api/tm/version") return json({ v: 7 });
     if (pathname.startsWith("/api/tm/")) return handleTaskmaster(request, env);
-    if (pathname.startsWith("/api/advent/")) return handleAdvent(request);
+    if (pathname.startsWith("/api/advent/")) return handleAdvent(request, ctx);
 
     if (pathname === "/api/pair") {
       return request.method === "POST" ? createPair(env) : json({ error: "method" }, 405);

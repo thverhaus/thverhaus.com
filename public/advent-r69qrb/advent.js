@@ -50,10 +50,34 @@
   const opened = new Set(JSON.parse(store.get("advent-opened") || "[]"));
   const saveOpened = () => store.set("advent-opened", JSON.stringify([...opened]));
 
+  // Linkurinn er #lykill. "#lykill!test" sendir prufutilkynningu til Júlla.
+  let testRequested = false;
+  (function readHash() {
+    let h = location.hash.slice(1).trim();
+    if (h.endsWith("!test")) {
+      testRequested = true;
+      h = h.slice(0, -5);
+      try { history.replaceState(null, "", location.pathname + location.search + "#" + h); } catch { /* */ }
+    }
+    if (h) store.set("advent-key", h);
+  })();
+
   function keyString() {
-    const fromLink = location.hash.slice(1).trim();
-    if (fromLink) { store.set("advent-key", fromLink); return fromLink; }
-    return store.get("advent-key") || "";
+    const fromLink = location.hash.slice(1).trim().replace(/!test$/, "");
+    return fromLink || store.get("advent-key") || "";
+  }
+
+  function ping(kind, day) {
+    const k = keyString();
+    if (!k) return;
+    try {
+      fetch(API + "/ping", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ k, kind, day }),
+        keepalive: true,
+      }).catch(() => {});
+    } catch { /* */ }
   }
 
   // ---------- dulkóðun ----------
@@ -166,6 +190,7 @@
     if (cell.classList.contains("ready")) {
       opened.add(day);
       saveOpened();
+      ping("open", day);
       cell.classList.remove("ready");
       cell.classList.add("open");
       label();
@@ -296,6 +321,10 @@
       const t1 = Date.now();
       offset = data.now - (t0 + t1) / 2;
       days = data.days || {};
+      if (!loaded) {
+        ping("visit");
+        if (testRequested) { ping("test"); toast("Prufa send 📲"); }
+      }
       loaded = true;
       if (keyString()) statusEl.hidden = true;
       else { statusEl.textContent = NO_KEY; statusEl.hidden = false; }
