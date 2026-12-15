@@ -46,7 +46,9 @@
   X-Content-Type-Options: nosniff
   X-Robots-Tag: noindex, nofollow
   Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'
-/hafid/*
+/hafid/photos
+  X-Robots-Tag: noindex, nofollow
+/hafid/photos/*
   Cache-Control: no-cache
   Referrer-Policy: no-referrer
   X-Frame-Options: DENY

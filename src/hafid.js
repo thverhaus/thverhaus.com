@@ -1,4 +1,4 @@
-// Hafið Staff Photos (thverhaus.com/hafid) – eitt Durable Object geymir myndir, innskráningar og kóða.
+// Hafið Staff Photos (thverhaus.com/hafid/photos) – eitt Durable Object geymir myndir, innskráningar og kóða.
 // Ekkert sést nema með innskráningu. Uppsetningarlykillinn sjálfur er aldrei í kóða, bara hashið.
 import { DurableObject } from "cloudflare:workers";
 

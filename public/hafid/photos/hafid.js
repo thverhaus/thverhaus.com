@@ -132,17 +132,20 @@ function loop() {
     const [w, h] = sizeOf(s);
     if (!w) return;
     const box = $("stage").getBoundingClientRect();
-    const k = Math.min(box.width / w, box.height / h);
-    const cw = Math.round(w * k), ch = Math.round(h * k), key = [cw, ch, opt.frame, logo.complete].join();
+    const [rw, rh] = fit(w, h, 1080), l = layout(rw, rh, opt.frame);
+    const k = Math.min(box.width / l.W, box.height / l.H);
+    const cw = Math.round(l.W * k), ch = Math.round(l.H * k), key = [cw, ch, opt.frame, opt.effect, logo.complete].join();
     if (key !== loop.key) {
       loop.key = key;
       $("shot").style.width = cw + "px"; $("shot").style.height = ch + "px";
+      const g = $("gl").style;
+      g.left = (l.x / l.W) * 100 + "%"; g.top = (l.y / l.H) * 100 + "%"; g.width = (l.w / l.W) * 100 + "%"; g.height = (l.h / l.H) * 100 + "%";
       const o = $("overlay"), d = Math.min(2, devicePixelRatio || 1);
       o.width = cw * d; o.height = ch * d;
-      drawFrame(o.getContext("2d"), o.width, o.height, opt.frame, logo);
+      drawFrame(o.getContext("2d"), o.width, o.height, opt.frame, logo, opt.effect);
     }
     $("shot").classList.toggle("mirror", !still && facing === "user");
-    renderer.draw(s, ...fit(w, h, 1080), opt);
+    renderer.draw(s, l.w, l.h, opt);
   };
   step();
 }
@@ -153,14 +156,14 @@ async function capture() {
   if (!s) return;
   busy = true;
   try {
-    const [w, h] = fit(...sizeOf(s), MAX_SIDE);
-    renderer.draw(s, w, h, opt);
+    const l = layout(...fit(...sizeOf(s), MAX_SIDE), opt.frame), w = l.W, h = l.H;
+    renderer.draw(s, l.w, l.h, opt);
     const out = document.createElement("canvas");
     out.width = w; out.height = h;
     const ctx = out.getContext("2d");
-    ctx.drawImage(renderer.canvas, 0, 0);
+    ctx.drawImage(renderer.canvas, l.x, l.y);
     busy = false;
-    drawFrame(ctx, w, h, opt.frame, logo);
+    drawFrame(ctx, w, h, opt.frame, logo, opt.effect);
     const small = document.createElement("canvas");
     [small.width, small.height] = fit(w, h, THUMB_SIDE);
     small.getContext("2d").drawImage(out, 0, 0, small.width, small.height);
@@ -238,6 +241,9 @@ for (const [id, label] of EFFECTS) {
   const b = document.createElement("button");
   b.textContent = label; b.dataset.fx = id; b.setAttribute("aria-pressed", id === "none");
   b.onclick = () => {
+    // Polaroid kemur með hvíta rammanum; hann fer aftur þegar annar effect er valinn.
+    if (id === "polaroid" && opt.frame === "none") { setFrame(FRAMES.findIndex((f) => f[0] === "polaroid")); autoFrame = true; }
+    else if (id !== "polaroid" && autoFrame) setFrame(0);
     opt.effect = id;
     for (const x of $("effects").children) x.setAttribute("aria-pressed", x === b);
     b.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
@@ -249,10 +255,9 @@ $("flash").onclick = () => { flash = !flash; $("flash").setAttribute("aria-press
 $("timer").onclick = () => { seconds = { 0: 3, 3: 10, 10: 0 }[seconds]; label("timer", seconds ? `${seconds} sec` : "Timer off", !!seconds); };
 $("light").onclick = () => { const open = $("lightRow").hidden; $("lightRow").hidden = !open; $("light").setAttribute("aria-expanded", open); };
 $("lightRange").oninput = (e) => { opt.light = +e.target.value; if (Math.abs(opt.light) < 0.03) opt.light = 0; label("light", "Light", !!opt.light); };
-$("frame").onclick = () => {
-  const i = (FRAMES.findIndex((f) => f[0] === opt.frame) + 1) % FRAMES.length;
-  opt.frame = FRAMES[i][0]; label("frame", FRAMES[i][1], i > 0);
-};
+let autoFrame = false;
+function setFrame(i) { autoFrame = false; opt.frame = FRAMES[i][0]; label("frame", FRAMES[i][1], i > 0); }
+$("frame").onclick = () => setFrame((FRAMES.findIndex((f) => f[0] === opt.frame) + 1) % FRAMES.length);
 function setZoom(z) { opt.zoom = Math.min(5, Math.max(1, z)); $("zoomRange").value = opt.zoom; $("zoomOut").textContent = opt.zoom.toFixed(1) + "×"; }
 $("zoomRange").oninput = (e) => setZoom(+e.target.value);
 const fingers = new Map(); let pinch = null;
