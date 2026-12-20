@@ -104,9 +104,10 @@ h2 {
   text-decoration: none;
 }
 .episodes a:hover .ep-title { color: var(--accent); }
-.ep-num { display: block; color: var(--muted); font-size: 0.875rem; letter-spacing: 0.06em; text-transform: uppercase; }
+.ep-num { flex: none; width: 3.5rem; color: var(--muted); font-size: 0.875rem; letter-spacing: 0.06em; text-transform: uppercase; }
 .ep-title { display: block; font-size: 1.5rem; line-height: 1.25; }
 .ep-meta { display: block; color: var(--muted); font-size: 0.9375rem; }
+.episodes .soon { padding: 1.25rem 0 1.25rem 4.5rem; color: var(--muted); font-style: italic; }
 
 .albums { margin: 0; padding: 0; list-style: none; counter-reset: side; }
 .albums li {
@@ -138,17 +139,3 @@ footer { margin-top: 4rem; color: var(--muted); font-size: 0.9375rem; }
 .albums .takes li { counter-increment: none; display: list-item; padding: 0.2rem 0; border: 0; }
 .albums .takes li::before { content: none; }
 .albums .takes li::marker { color: var(--accent); }
-
-.cover { flex: none; width: clamp(7rem, 26vw, 10rem); aspect-ratio: 1; object-fit: cover; border-radius: 6px; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
-.ep-hero { display: flex; align-items: center; gap: clamp(1.25rem, 5vw, 2.5rem); }
-.ep-h1 { font-size: clamp(2.2rem, 8vw, 3.5rem); }
-.artist-big { margin: 0.25rem 0 0; color: var(--muted); }
-.ep-img { flex: none; width: 4rem; height: 4rem; object-fit: cover; border-radius: 4px; align-self: center; }
-.episodes a { align-items: center; }
-.listen { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 2rem 0 0; }
-.pill { padding: 0.35rem 0.9rem; border: 1px solid var(--rule); border-radius: 999px; color: var(--ink); font-size: 0.9375rem; text-decoration: none; }
-.pill:hover { border-color: var(--accent); color: var(--accent); }
-.pill.primary { background: var(--accent); border-color: var(--accent); color: var(--groove); }
-.badge { margin-left: 0.6rem; padding: 0.1rem 0.55rem; border-radius: 999px; background: var(--accent); color: var(--groove); font-size: 0.8125rem; text-decoration: none; vertical-align: middle; }
-.albums.single .takes { margin-top: 1rem; }
-.player iframe.show { height: 232px; }
