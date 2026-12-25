@@ -22,7 +22,9 @@ const HOME_COUNTRY = "IS";
 
 // Kl. 9:00 í Nashville (America/Chicago). Í desember er CST = UTC−6
 // (enginn sumartími), svo 9:00 þar er 15:00 UTC.
-export const unlockAt = (day) => Date.UTC(YEAR, 11, day, 15, 0, 0);
+// Júlli bað um að gluggi 25 opnaðist strax að morgni jóladags (kl. 11:00 UTC).
+const EARLY = { 25: Date.UTC(YEAR, 11, 25, 11, 0, 0) };
+export const unlockAt = (day) => EARLY[day] ?? Date.UTC(YEAR, 11, day, 15, 0, 0);
 
 const HEADERS = {
   "Content-Type": "application/json; charset=utf-8",
