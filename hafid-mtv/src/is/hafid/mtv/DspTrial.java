@@ -47,7 +47,7 @@ public final class DspTrial {
     }
     private void start(){
         session.start();active=false;failed=false;
-        log("{\"type\":\"dsp-session\",\"appVersion\":\"0.27\",\"engine\":\"builtin-compressor\",\"ratio\":1.3,\"thresholdDbfs\":-30.04119982655925,\"limiter\":false}");
+        log("{\"type\":\"dsp-session\",\"appVersion\":\"0.28\",\"engine\":\"builtin-compressor\",\"ratio\":1.3,\"thresholdDbfs\":-30.04119982655925,\"limiter\":false}");
         status="Bíð eftir spilun…";refresh();command(true);
     }
     public void track(JSONObject info){

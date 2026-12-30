@@ -31,7 +31,7 @@ jobs:
           mkdir -p out
           set -o pipefail
           ln -s hafid-mtv WantMyMTV-TV
-          { for t in qa/v027/test-lists.cjs qa/v026/test-owned-shuffle.cjs qa/v024/test-frame.cjs qa/v023/test-builtin.cjs; do echo "== $t"; node "$t"; done; } 2>&1 | tee out/qa.log
+          { for t in qa/v028/test-player-log.cjs qa/v027/test-lists.cjs qa/v026/test-owned-shuffle.cjs qa/v024/test-frame.cjs qa/v023/test-builtin.cjs; do echo "== $t"; node "$t"; done; } 2>&1 | tee out/qa.log
       - name: Byggja
         id: build
         run: |

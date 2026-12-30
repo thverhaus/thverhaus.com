@@ -45,10 +45,12 @@ public final class DiagnosticUi {
         catch(Exception e){message("Hljóðgreining","Ekki tókst að ræsa mælingu. "+e.getClass().getSimpleName());}
     }
     private void closeServer(){ServerSocket s=server;server=null;if(s!=null)try{s.close();}catch(IOException ignored){}}
-    public void shareDsp(){share(true);}
-    private void share(final boolean dsp){
+    public void shareDsp(){share(1);}
+    public void sharePlayer(){share(2);}
+    private void share(final boolean dsp){share(dsp?1:0);}
+    private void share(final int kind){
         new Thread(new Runnable(){public void run(){try{
-            final byte[] bytes=dsp?DspTrial.reportBytes(activity):AudioDiagnosticService.reportBytes(activity);closeServer();
+            final byte[] bytes=kind==2?PlayerLog.reportBytes(activity):kind==1?DspTrial.reportBytes(activity):AudioDiagnosticService.reportBytes(activity);closeServer();
             String host=null;
             Enumeration<NetworkInterface> interfaces=NetworkInterface.getNetworkInterfaces();
             while(interfaces.hasMoreElements()&&host==null){NetworkInterface ni=interfaces.nextElement();if(!ni.isUp()||ni.isLoopback())continue;
@@ -56,7 +58,7 @@ public final class DiagnosticUi {
             if(host==null)throw new IOException("Ekkert staðarnetsfang fannst");
             final ServerSocket listener=new ServerSocket(0,2,InetAddress.getByName(host));server=listener;listener.setSoTimeout(1000);
             byte[] random=new byte[16];new SecureRandom().nextBytes(random);StringBuilder token=new StringBuilder();for(byte b:random)token.append(String.format(Locale.US,"%02x",b&255));
-            final String path="/"+token+"/hafid-hljod.jsonl";
+            final String path="/"+token+(kind==2?"/hafid-spilari.jsonl":"/hafid-hljod.jsonl");
             final String address="http://"+host+":"+listener.getLocalPort()+path;
             final android.graphics.Bitmap qr=ReportQr.bitmap(address);
             activity.runOnUiThread(new Runnable(){public void run(){
