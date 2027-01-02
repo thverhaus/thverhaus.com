@@ -1,0 +1,17 @@
+127.0.0.1 - - [02/Jan/2027 03:15:51] "GET /map.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 03:15:51] "GET /node_modules/leaflet/dist/leaflet.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 03:15:51] "GET /node_modules/leaflet/dist/leaflet.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 03:15:51] code 404, message File not found
+127.0.0.1 - - [02/Jan/2027 03:15:51] "GET /log?start%20z%3D6%20lat%3D64.90%20lon%3D-18.60%20clicks%3D0 HTTP/1.1" 404 -
+127.0.0.1 - - [02/Jan/2027 03:15:51] code 404, message File not found
+127.0.0.1 - - [02/Jan/2027 03:15:51] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [02/Jan/2027 03:15:59] code 404, message File not found
+127.0.0.1 - - [02/Jan/2027 03:15:59] "GET /log?move%20z%3D6%20lat%3D64.90%20lon%3D-13.97%20clicks%3D0 HTTP/1.1" 404 -
+127.0.0.1 - - [02/Jan/2027 03:16:00] code 404, message File not found
+127.0.0.1 - - [02/Jan/2027 03:16:00] "GET /log?move%20z%3D6%20lat%3D66.27%20lon%3D-13.97%20clicks%3D0 HTTP/1.1" 404 -
+127.0.0.1 - - [02/Jan/2027 03:16:03] code 404, message File not found
+127.0.0.1 - - [02/Jan/2027 03:16:03] "GET /log?move%20z%3D7%20lat%3D66.27%20lon%3D-13.97%20clicks%3D0 HTTP/1.1" 404 -
+127.0.0.1 - - [02/Jan/2027 03:16:07] code 404, message File not found
+127.0.0.1 - - [02/Jan/2027 03:16:07] "GET /log?move%20z%3D6%20lat%3D66.27%20lon%3D-13.97%20clicks%3D0 HTTP/1.1" 404 -
+127.0.0.1 - - [02/Jan/2027 03:16:13] code 404, message File not found
+127.0.0.1 - - [02/Jan/2027 03:16:13] "GET /log?click%20z%3D6%20lat%3D66.27%20lon%3D-13.97%20clicks%3D1 HTTP/1.1" 404 -

@@ -1,0 +1,200 @@
+01-02 03:14:24.373  2378  2378 I chromium: [INFO:CONSOLE(1684)] "Uncaught ReferenceError: $ is not defined", source: https://www.mbl.is/200milur/frettir/2027/01/01/mega_nota_gildandi_gjaldskrar/ (1684)
+01-02 03:14:24.374  2378  2378 I chromium: [INFO:CONSOLE(1780)] "Uncaught ReferenceError: $ is not defined", source: https://www.mbl.is/200milur/frettir/2027/01/01/mega_nota_gildandi_gjaldskrar/ (1780)
+01-02 03:14:24.374  2378  2378 I chromium: [INFO:CONSOLE(1803)] "Uncaught ReferenceError: $ is not defined", source: https://www.mbl.is/200milur/frettir/2027/01/01/mega_nota_gildandi_gjaldskrar/ (1803)
+01-02 03:14:24.376  2378  2378 I chromium: [INFO:CONSOLE(2038)] "Uncaught ReferenceError: AppleID is not defined", source: https://www.mbl.is/200milur/frettir/2027/01/01/mega_nota_gildandi_gjaldskrar/ (2038)
+01-02 03:14:24.378  2378  2378 I chromium: [INFO:CONSOLE(1772)] "Uncaught ReferenceError: BeyondWords is not defined", source: https://www.mbl.is/200milur/frettir/2027/01/01/mega_nota_gildandi_gjaldskrar/ (1772)
+01-02 03:14:24.379  2378  2378 I chromium: [INFO:CONSOLE(2353)] "Uncaught ReferenceError: Ads is not defined", source: https://www.mbl.is/200milur/frettir/2027/01/01/mega_nota_gildandi_gjaldskrar/ (2353)
+01-02 03:14:24.379  2378  2378 I chromium: [INFO:CONSOLE(2363)] "Uncaught ReferenceError: Ads is not defined", source: https://www.mbl.is/200milur/frettir/2027/01/01/mega_nota_gildandi_gjaldskrar/ (2363)
+01-02 03:14:24.386  2378  2378 I chromium: [INFO:CONSOLE(2638)] "Uncaught ReferenceError: Ads is not defined", source: https://www.mbl.is/200milur/frettir/2027/01/01/mega_nota_gildandi_gjaldskrar/ (2638)
+01-02 03:14:24.387  2378  2378 I chromium: [INFO:CONSOLE(2758)] "Uncaught ReferenceError: Ads is not defined", source: https://www.mbl.is/200milur/frettir/2027/01/01/mega_nota_gildandi_gjaldskrar/ (2758)
+01-02 03:14:24.387  2378  2378 I chromium: [INFO:CONSOLE(2848)] "Uncaught ReferenceError: Ads is not defined", source: https://www.mbl.is/200milur/frettir/2027/01/01/mega_nota_gildandi_gjaldskrar/ (2848)
+01-02 03:14:24.388  2378  2378 I chromium: [INFO:CONSOLE(3044)] "Uncaught ReferenceError: $ is not defined", source: https://www.mbl.is/200milur/frettir/2027/01/01/mega_nota_gildandi_gjaldskrar/ (3044)
+01-02 03:14:24.388  2378  2378 I chromium: [INFO:CONSOLE(3072)] "Uncaught ReferenceError: Ads is not defined", source: https://www.mbl.is/200milur/frettir/2027/01/01/mega_nota_gildandi_gjaldskrar/ (3072)
+01-02 03:14:24.388  2378  2378 I chromium: [INFO:CONSOLE(3083)] "Uncaught ReferenceError: Ads is not defined", source: https://www.mbl.is/200milur/frettir/2027/01/01/mega_nota_gildandi_gjaldskrar/ (3083)
+01-02 03:14:24.389  2378  2378 I chromium: [INFO:CONSOLE(3350)] "Uncaught ReferenceError: Ads is not defined", source: https://www.mbl.is/200milur/frettir/2027/01/01/mega_nota_gildandi_gjaldskrar/ (3350)
+01-02 03:14:24.389  2378  2378 I chromium: [INFO:CONSOLE(3441)] "Uncaught ReferenceError: Ads is not defined", source: https://www.mbl.is/200milur/frettir/2027/01/01/mega_nota_gildandi_gjaldskrar/ (3441)
+01-02 03:14:24.390  2378  2378 I chromium: [INFO:CONSOLE(3531)] "Uncaught ReferenceError: Ads is not defined", source: https://www.mbl.is/200milur/frettir/2027/01/01/mega_nota_gildandi_gjaldskrar/ (3531)
+01-02 03:14:24.392  2378  2378 I chromium: [INFO:CONSOLE(4067)] "Uncaught ReferenceError: $ is not defined", source: https://www.mbl.is/200milur/frettir/2027/01/01/mega_nota_gildandi_gjaldskrar/ (4067)
+01-02 03:14:31.127  4048  4114 I Finsky  : [57] AIM: AppInfoManager-Perf > ItemModel > CacheSize=1, cacheHitCount=1, cacheMissCount=106, total appsWithNoServerDataCount=1. Missed  in cache (limit 10) : [com.android.tv.overlay.framework, com.android.se, com.google.android.safetycenter.resources, com.android.soundpicker, com.android.internal.emulation.pixel_4, com.google.android.nearby.halfsheet, com.android.htmlviewer, is.thverhaus.glugginn, com.google.android.play.games, com.android.localtransport]
+01-02 03:14:31.128  4048  4114 I Finsky  : [57] ItemStore: Not cached: is.thverhaus.glugginn
+01-02 03:14:31.658  4048  4114 E Finsky  : [57] ItemStore: getItems RPC failed for item is.thverhaus.glugginn
+01-02 03:14:44.625  2572  2667 I chromium: [2572:2667:INFO:metrics_recorder.cc(188)] Record action: Setup.eureka_info.Local
+01-02 03:14:44.638  2572  2667 I chromium: [2572:2667:INFO:metrics_recorder.cc(188)] Record action: Setup.eureka_info.Local.200
+01-02 03:14:45.649  2572  2667 I chromium: [2572:2667:INFO:metrics_recorder.cc(188)] Record action: Setup.eureka_info.Local
+01-02 03:14:45.657  2572  2667 I chromium: [2572:2667:INFO:metrics_recorder.cc(188)] Record action: Setup.eureka_info.Local.200
+01-02 03:14:47.659  2572  2667 I chromium: [2572:2667:INFO:metrics_recorder.cc(188)] Record action: Setup.eureka_info.Local
+01-02 03:14:47.659  2572  2667 I chromium: [2572:2667:INFO:metrics_recorder.cc(188)] Record action: Setup.eureka_info.Local.200
+01-02 03:14:48.824  2572  2572 I chromium: [2572:2572:INFO:service_base.h(78)] Size of the map for type AuthTokenResponse is 0
+01-02 03:14:48.840  2572  2572 I chromium: [2572:2572:INFO:service_base.h(246)] Container sizes for type CloudSetting are (session_info_map: 0), (topic_info_map: 21), (pending_events: 0).
+01-02 03:14:48.876  2572  2572 I chromium: [2572:2572:INFO:service_base.h(78)] Size of the map for type LocalDeviceInfo is 0
+01-02 03:14:48.876  2572  2572 I chromium: [2572:2572:INFO:service_base.h(78)] Size of the map for type NetworkInfo is 0
+01-02 03:14:49.038  2572  2572 I chromium: [2572:2572:INFO:metrics_stat_logger.cc(55)] Metrics stat for the past 60 secs : total=30
+01-02 03:14:49.038  2572  2572 I chromium: [metrics_stat_logger] AppReady=1
+01-02 03:14:49.038  2572  2572 I chromium: [metrics_stat_logger] AppStarted=1
+01-02 03:14:49.038  2572  2572 I chromium: [metrics_stat_logger] Cast.Auth.Error.CertMissing=1
+01-02 03:14:49.038  2572  2572 I chromium: [metrics_stat_logger] Cast.CRL.DownloadSuccess=1
+01-02 03:14:49.038  2572  2572 I chromium: [metrics_stat_logger] Cast.DCS.DownloadSuccess=1
+01-02 03:14:49.038  2572  2572 I chromium: [metrics_stat_logger] Cast.Discovery.Mdns.ResponderStarted=2
+01-02 03:14:49.038  2572  2572 I chromium: [metrics_stat_logger] Cast.Discovery.Mdns.ResponderStopped=1
+01-02 03:14:49.038  2572  2572 I chromium: [metrics_stat_logger] Cast.Discovery.Mdns.SocketCreated=2
+01-02 03:14:49.038  2572  2572 I chromium: [metrics_stat_logger] Cast.Discovery.Mdns.SocketDestroyed=1
+01-02 03:14:49.038  2572  2572 I chromium: [metrics_stat_logger] Cast.Network.LocalIpFragment=1
+01-02 03:14:49.038  2572  2572 I chromium: [metrics_stat_logger] Cast.Network.Up=1
+01-02 03:14:49.038  2572  2572 I chromium: [metrics_stat_logger] Cast.Platform.OutputResolution=1
+01-02 03:14:49.038  2572  2572 I chromium: [metrics_stat_logger] Cast.System.Timezone.ChangeSuccessful=1
+01-02 03:14:49.038  2572  2572 I chromium: [metrics_stat_logger] Cast.Usonia.CommonTime.BecomeSource=1
+01-02 03:14:49.038  2572  2572 I chromium: [metrics_stat_logger] CastV2.Connection.Connect.In=2
+01-02 03:14:49.038  2572  2572 I chromium: [metrics_stat_logger] CastV2.Ipc.System.In.Internal=5
+01-02 03:14:49.038  2572  2572 I chromium: [metrics_stat_logger] CastV2.Ipc.System.Out.Internal=1
+01-02 03:14:49.038  2572  2572 I chromium: [metrics_stat_logger] CastV2.Receiver.DeviceStatus.Out=2
+01-02 03:14:49.038  2572  2572 I chromium: [metrics_stat_logger] CastV2.Receiver.DeviceStatus.Out.Broadcast=1
+01-02 03:14:49.038  2572  2572 I chromium: [metrics_stat_logger] CastV2.Transport.Accept=2
+01-02 03:14:49.038  2572  2572 I chromium: [metrics_stat_logger] Cloud.Transport.Https.Register.Out=1
+01-02 03:14:49.038  2572  2572 I chromium: [metrics_stat_logger] Cloud.Transport.Https.Register.Out.Error=1
+01-02 03:14:49.038  2572  2572 I chromium: [metrics_stat_logger] Dial.SsdpDeviceDesc.Linux=1
+01-02 03:14:49.038  2572  2572 I chromium: [metrics_stat_logger] Dial.SsdpDeviceDesc.Linux.200=1
+01-02 03:14:49.038  2572  2572 I chromium: [metrics_stat_logger] Gcm.Register.Out=2
+01-02 03:14:49.038  2572  2572 I chromium: [metrics_stat_logger] Gcm.Register.Success=2
+01-02 03:14:49.038  2572  2572 I chromium: [metrics_stat_logger] Setup.eureka_info.Local=4
+01-02 03:14:49.038  2572  2572 I chromium: [metrics_stat_logger] Setup.eureka_info.Local.200=4
+01-02 03:14:49.038  2572  2572 I chromium: [metrics_stat_logger] Usonia.DirectoryService.BecomeRoot=3
+01-02 03:14:49.038  2572  2572 I chromium: [metrics_stat_logger] Usonia.DirectoryService.SendHeartbeat=8
+01-02 03:14:49.215  2572  2572 W chromium: [2572:2572:WARNING:ccs_manager_impl.cc(1752)] Device does not have a weave device id
+01-02 03:14:49.215  2572  2572 I chromium: [2572:2572:INFO:ccs_transport_https.cc(1427)] No cloud settings for register request
+01-02 03:14:49.215  2572  2572 W chromium: [2572:2572:WARNING:client_auth_signer.cc(166)] No private key, hence empty signature.
+01-02 03:14:49.215  2572  2572 I chromium: [2572:2572:INFO:ccs_manager_impl.cc(1686)] Registering device with CCS: message_id = e093cc08-be27-464d-8d3d-a9d89ed47799
+01-02 03:14:49.215  2572  2572 I chromium: [2572:2572:INFO:application_identification_settings.cc(1079)] CreateJwt completed; running all done signing callbacks.
+01-02 03:14:49.215  2572  2572 I chromium: [2572:2572:INFO:application_identification_settings.cc(1084)] Missing signature, return empty JWT
+01-02 03:14:49.215  2572  2572 E chromium: [2572:2572:ERROR:ccs_transport_https.cc(1383)] CreateAndSignJwtAsync() returned invalid JWT. Not attaching to headers.
+01-02 03:14:49.215  2572  2572 E chromium: [2572:2572:ERROR:cast_auth_headers.cc(168)] Unable to update signature header
+01-02 03:14:49.215  2572  2572 I chromium: [2572:2572:INFO:metrics_recorder.cc(188)] cast event: Cloud.Transport.Https.Register.Out
+01-02 03:14:49.240  2572  2572 E chromium: [2572:2572:ERROR:ccs_transport_https.cc(2106)] Received response code 403 for message_id = e093cc08-be27-464d-8d3d-a9d89ed47799 - 
+01-02 03:14:49.240  2572  2572 I chromium: [2572:2572:INFO:metrics_recorder.cc(188)] cast event: Cloud.Transport.Https.Register.Out.Error
+01-02 03:14:49.240  2572  2572 I chromium: [2572:2572:INFO:ccs_manager_impl.cc(2862)] Scheduling next register for device in time: 113.176 s
+01-02 03:14:51.661  2572  2667 I chromium: [2572:2667:INFO:metrics_recorder.cc(188)] Record action: Setup.eureka_info.Local
+01-02 03:14:51.669  2572  2667 I chromium: [2572:2667:INFO:metrics_recorder.cc(188)] Record action: Setup.eureka_info.Local.200
+01-02 03:14:54.096  2572  2655 I chromium: [2572:2655:INFO:grpc_auth_manager_with_grpc_ipc.cc(64)] Connecting IPC for Auth.AuthReadyStreaming.
+01-02 03:14:54.096  2572  2655 I chromium: [2572:2655:INFO:distributed_service_discovery_with_grpc_ipc.cc(153)] Connecting IPC for DistributedServiceDiscovery.AddService.
+01-02 03:14:54.096  2572  2655 I chromium: [2572:2655:INFO:distributed_service_discovery_with_grpc_ipc.cc(67)] Connecting IPC for DistributedServiceDiscovery.UpdateObservers.
+01-02 03:14:54.096  2572  2655 I chromium: [2572:2655:INFO:metrics_recorder_with_grpc_ipc.cc(157)] Connecting IPC for MetricsRecorder.RecordMetrics: num_attempts=9
+01-02 03:14:54.096  2572  2655 I chromium: [2572:2655:INFO:synchronous_sound_player_with_grpc_ipc.cc(178)] Connecting IPC for SynchronousSoundPlayer.UpdateSound.
+01-02 03:14:54.096  2572  2655 I chromium: [2572:2655:INFO:directory_service_with_grpc_ipc.cc(67)] Connecting IPC for DirectoryService.LocalDeviceInfo.
+01-02 03:14:54.096  2572  2655 I chromium: [2572:2655:INFO:directory_service_with_grpc_ipc.cc(126)] Connecting IPC for DirectoryService.ObserveCommonTime.
+01-02 03:14:54.096  2572  2655 I chromium: [2572:2655:INFO:directory_service_with_grpc_ipc.cc(267)] Connecting IPC for DirectoryService.UpdateStateObservers.
+01-02 03:14:54.096  2572  2655 I chromium: [2572:2655:INFO:directory_service_with_grpc_ipc.cc(369)] Connecting IPC for DirectoryService.UpdateMessageObservers.
+01-02 03:14:54.096  2572  2655 I chromium: [2572:2655:INFO:state_manager_with_grpc_ipc.cc(80)] Connecting IPC for StateManager.ReceiveStateUpdates.
+01-02 03:14:54.097  2572  2655 E chromium: [2572:2655:ERROR:grpc_ipc_socket_client.cc(76)] Error for usonia-ipc-socket
+01-02 03:14:54.097  2572  2655 E chromium: [2572:2655:ERROR:android_grpc_builder.cc(150)] Could not get a socket for binder:com.google.android.apps.mediashell:usonia-ipc-socket
+01-02 03:14:54.097  2572  2655 E chromium: [2572:2655:ERROR:grpc_manager_impl.cc(624)] GRPC[uri=]: Grpc cannot connect to host {UNDEFINED}
+01-02 03:14:54.097  2572  2655 E chromium: [2572:2655:ERROR:grpc_manager_impl.cc(773)] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+01-02 03:14:54.097  2572  2655 W chromium: [2572:2655:WARNING:grpc_auth_manager_with_grpc_ipc.cc(60)] IPC for Auth.AuthReadyStreaming closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+01-02 03:14:54.097  2572  2655 E chromium: [2572:2655:ERROR:grpc_manager_impl.cc(773)] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+01-02 03:14:54.097  2572  2655 W chromium: [2572:2655:WARNING:distributed_service_discovery_with_grpc_ipc.cc(148)] IPC for DistributedServiceDiscovery.AddService closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+01-02 03:14:54.097  2572  2655 E chromium: [2572:2655:ERROR:grpc_manager_impl.cc(773)] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+01-02 03:14:54.097  2572  2655 W chromium: [2572:2655:WARNING:distributed_service_discovery_with_grpc_ipc.cc(61)] IPC for DistributedServiceDiscovery.UpdateObservers closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+01-02 03:14:54.097  2572  2655 E chromium: [2572:2655:ERROR:grpc_manager_impl.cc(773)] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+01-02 03:14:54.097  2572  2655 W chromium: [2572:2655:WARNING:metrics_recorder_with_grpc_ipc.cc(143)] IPC for MetricsRecorder.RecordMetrics closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+01-02 03:14:54.097  2572  2655 E chromium: [2572:2655:ERROR:grpc_manager_impl.cc(773)] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+01-02 03:14:54.097  2572  2655 W chromium: [2572:2655:WARNING:synchronous_sound_player_with_grpc_ipc.cc(173)] IPC for SynchronousSoundPlayer.UpdateSound closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+01-02 03:14:54.097  2572  2655 E chromium: [2572:2655:ERROR:grpc_manager_impl.cc(773)] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+01-02 03:14:54.097  2572  2655 E chromium: [2572:2655:ERROR:ipc_common.h(494)] Error in fetching local device info: [error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+01-02 03:14:54.097  2572  2655 E chromium: [2572:2655:ERROR:grpc_manager_impl.cc(773)] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+01-02 03:14:54.097  2572  2655 W chromium: [2572:2655:WARNING:directory_service_with_grpc_ipc.cc(121)] IPC for DirectoryService.ObserveCommonTime closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+01-02 03:14:54.097  2572  2655 E chromium: [2572:2655:ERROR:grpc_manager_impl.cc(773)] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+01-02 03:14:54.097  2572  2655 E chromium: [2572:2655:ERROR:directory_service_with_grpc_ipc.cc(262)] IPC for DirectoryService.UpdateStateObservers closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+01-02 03:14:54.097  2572  2655 E chromium: [2572:2655:ERROR:grpc_manager_impl.cc(773)] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+01-02 03:14:54.097  2572  2655 E chromium: [2572:2655:ERROR:directory_service_with_grpc_ipc.cc(364)] IPC for DirectoryService.UpdateMessageObservers closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+01-02 03:14:54.097  2572  2655 E chromium: [2572:2655:ERROR:grpc_manager_impl.cc(773)] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+01-02 03:14:54.097  2572  2655 W chromium: [2572:2655:WARNING:state_manager_with_grpc_ipc.cc(75)] IPC for StateManager.ReceiveStateUpdates closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+01-02 03:14:54.646  1202  4504 W chromium: [FTL:1202:4504:WARNING:publisher.cc(34)] No subscribers for event
+01-02 03:14:54.646  1202  4504 W chromium: "assistant.api.events.RecognitionEvent" from publisher "InitializeInternal"
+01-02 03:14:54.701  1202  4504 W chromium: [FTL:1202:4504:WARNING:publisher.cc(34)] No subscribers for event
+01-02 03:14:54.701  1202  4504 W chromium: "assistant.api.events.DeviceStateEvent" from publisher "InitializeInternal"
+01-02 03:14:54.701  1202  4509 W chromium: [FTL:1202:4509:WARNING:publisher.cc(34)] No subscribers for event
+01-02 03:14:54.701  1202  4509 W chromium: "assistant.api.events.MetricEvent" from publisher "RecordCastEventImpl"
+01-02 03:14:54.701  1202  4509 W chromium: [FTL:1202:4509:WARNING:publisher.cc(34)] No subscribers for event
+01-02 03:14:54.701  1202  4509 W chromium: "assistant.api.events.ConversationEvent" from publisher "ActivityManagerImpl"
+01-02 03:14:54.751  1202  4509 I katniss_interactor_UiActionExecutor: Foreground app = is.thverhaus.glugginn
+01-02 03:14:54.758  1202  4509 W chromium: [FTL:1202:4509:WARNING:publisher.cc(34)] No subscribers for event
+01-02 03:14:54.758  1202  4509 W chromium: "assistant.api.events.ConversationEvent" from publisher "S3Session"
+01-02 03:14:54.946  1202  4509 E chromium: [FTL:1202:4509:ERROR:action_processor.cc(537)] Module "feedback" tried to
+01-02 03:14:54.946  1202  4509 E chromium: shadow action_path "feedback.UPLOAD_CRASH_REPORT", but it is already registered
+01-02 03:14:54.946  1202  4509 E chromium: by "android_feedback"
+01-02 03:14:54.946  1202  4509 W chromium: [FTL:1202:4509:WARNING:action_processor.cc(197)] Failed to find
+01-02 03:14:54.946  1202  4509 W chromium: |conversation_id| for |interaction_id|: 0
+01-02 03:14:54.946  1202  4515 W chromium: [FTL:1202:4515:WARNING:publisher.cc(34)] No subscribers for event
+01-02 03:14:54.946  1202  4515 W chromium: "assistant.api.events.MetricEvent" from publisher "RecordCastEventImpl"
+01-02 03:14:54.946  1202  4509 W chromium: [FTL:1202:4509:WARNING:action_processor.cc(197)] Failed to find
+01-02 03:14:54.946  1202  4509 W chromium: |conversation_id| for |interaction_id|: 66
+01-02 03:14:54.946  1202  4515 W chromium: [FTL:1202:4515:WARNING:publisher.cc(34)] No subscribers for event
+01-02 03:14:54.946  1202  4515 W chromium: "assistant.api.events.MetricEvent" from publisher "RecordCastEventImpl"
+01-02 03:14:54.946  1202  4509 W chromium: [FTL:1202:4509:WARNING:publisher.cc(34)] No subscribers for event
+01-02 03:14:54.946  1202  4509 W chromium: "assistant.api.events.DeviceStateEvent" from publisher "ProcessSettingsAction"
+01-02 03:14:54.946  1202  4509 W chromium: [FTL:1202:4509:WARNING:publisher.cc(34)] No subscribers for event
+01-02 03:14:54.946  1202  4509 W chromium: "assistant.api.events.DeviceStateEvent" from publisher "ProcessSettingsAction"
+01-02 03:14:54.947  1202  4509 W chromium: [FTL:1202:4509:WARNING:publisher.cc(34)] No subscribers for event
+01-02 03:14:54.947  1202  4509 W chromium: "assistant.api.events.ConversationEvent" from publisher "S3Session"
+01-02 03:14:54.954  1202  4504 W chromium: [FTL:1202:4504:WARNING:publisher.cc(34)] No subscribers for event
+01-02 03:14:54.955  1202  4504 W chromium: "assistant.api.events.DeviceStateEvent" from publisher "InitializeInternal"
+01-02 03:14:54.957  1202  4504 W chromium: [FTL:1202:4504:WARNING:publisher.cc(34)] No subscribers for event
+01-02 03:14:54.957  1202  4504 W chromium: "assistant.api.events.MetricEvent" from publisher "UmaMetricsForwarder"
+01-02 03:14:54.979  1202  4509 I katniss_interactor_UiActionExecutor: Foreground app = is.thverhaus.glugginn
+01-02 03:14:54.982  1202  4509 W chromium: [FTL:1202:4509:WARNING:publisher.cc(34)] No subscribers for event
+01-02 03:14:54.982  1202  4509 W chromium: "assistant.api.events.ConversationEvent" from publisher "S3Session"
+01-02 03:14:54.985  1202  4504 W chromium: [FTL:1202:4504:WARNING:publisher.cc(34)] No subscribers for event
+01-02 03:14:54.985  1202  4504 W chromium: "assistant.api.events.DeviceStateEvent" from publisher "InitializeInternal"
+01-02 03:14:55.096  1202  4504 W chromium: [FTL:1202:4504:WARNING:publisher.cc(34)] No subscribers for event
+01-02 03:14:55.096  1202  4504 W chromium: "assistant.api.events.DeviceStateEvent" from publisher "InitializeInternal"
+01-02 03:14:55.278  1202  4509 E chromium: [FTL:1202:4509:ERROR:action_processor.cc(537)] Module "feedback" tried to
+01-02 03:14:55.278  1202  4509 E chromium: shadow action_path "feedback.UPLOAD_CRASH_REPORT", but it is already registered
+01-02 03:14:55.278  1202  4509 E chromium: by "android_feedback"
+01-02 03:14:55.278  1202  4509 W chromium: [FTL:1202:4509:WARNING:publisher.cc(34)] No subscribers for event
+01-02 03:14:55.278  1202  4509 W chromium: "assistant.api.events.ConversationEvent" from publisher "S3Session"
+01-02 03:15:09.446   521   535 D CoreBackPreview: Window{6085679 u0 is.thverhaus.glugginn/is.thverhaus.glugginn.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@bde581f, mPriority=0}
+01-02 03:15:09.852  1101  1101 I AndroidIME: AbstractIme.onActivate():86 LatinTVIme.onActivate() : EditorInfo = inputType=Text imeActionName=SEARCH dump=[inputType=0x80001 imeOptions=0x10000003 privateImeOptions=null actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=null label=null packageName=is.thverhaus.glugginn autofillId=1073741824 fieldId=-1 fieldName=null extras=null hintLocales=null contentMimeTypes=null ], IncognitoMode = false, DeviceLocked = false
+01-02 03:15:14.878   521   535 D CoreBackPreview: Window{6085679 u0 is.thverhaus.glugginn/is.thverhaus.glugginn.MainActivity}: Setting back callback null
+01-02 03:15:14.881   521  1217 W InputManager-JNI: Input channel object '6085679 is.thverhaus.glugginn/is.thverhaus.glugginn.MainActivity (client)' was disposed without first being removed with the input manager!
+01-02 03:15:48.824  2572  2572 I chromium: [2572:2572:INFO:service_base.h(78)] Size of the map for type AuthTokenResponse is 0
+01-02 03:15:48.841  2572  2572 I chromium: [2572:2572:INFO:service_base.h(246)] Container sizes for type CloudSetting are (session_info_map: 0), (topic_info_map: 21), (pending_events: 0).
+01-02 03:15:48.876  2572  2572 I chromium: [2572:2572:INFO:service_base.h(78)] Size of the map for type LocalDeviceInfo is 0
+01-02 03:15:48.876  2572  2572 I chromium: [2572:2572:INFO:service_base.h(78)] Size of the map for type NetworkInfo is 0
+01-02 03:15:49.038  2572  2572 I chromium: [2572:2572:INFO:metrics_stat_logger.cc(55)] Metrics stat for the past 60 secs : total=5
+01-02 03:15:49.038  2572  2572 I chromium: [metrics_stat_logger] Cloud.Transport.Https.Register.Out=1
+01-02 03:15:49.038  2572  2572 I chromium: [metrics_stat_logger] Cloud.Transport.Https.Register.Out.Error=1
+01-02 03:15:49.038  2572  2572 I chromium: [metrics_stat_logger] Setup.eureka_info.Local=1
+01-02 03:15:49.038  2572  2572 I chromium: [metrics_stat_logger] Setup.eureka_info.Local.200=1
+01-02 03:15:49.038  2572  2572 I chromium: [metrics_stat_logger] Usonia.DirectoryService.SendHeartbeat=2
+01-02 03:15:54.117   521  3170 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=is.thverhaus.glugginn/.MainActivity (has extras)} from uid 2000
+01-02 03:15:58.098  2572  2655 I chromium: [2572:2655:INFO:grpc_auth_manager_with_grpc_ipc.cc(64)] Connecting IPC for Auth.AuthReadyStreaming.
+01-02 03:15:58.098  2572  2655 I chromium: [2572:2655:INFO:distributed_service_discovery_with_grpc_ipc.cc(153)] Connecting IPC for DistributedServiceDiscovery.AddService.
+01-02 03:15:58.098  2572  2655 I chromium: [2572:2655:INFO:distributed_service_discovery_with_grpc_ipc.cc(67)] Connecting IPC for DistributedServiceDiscovery.UpdateObservers.
+01-02 03:15:58.098  2572  2655 I chromium: [2572:2655:INFO:metrics_recorder_with_grpc_ipc.cc(157)] Connecting IPC for MetricsRecorder.RecordMetrics: num_attempts=10
+01-02 03:15:58.098  2572  2655 I chromium: [2572:2655:INFO:synchronous_sound_player_with_grpc_ipc.cc(178)] Connecting IPC for SynchronousSoundPlayer.UpdateSound.
+01-02 03:15:58.098  2572  2655 I chromium: [2572:2655:INFO:directory_service_with_grpc_ipc.cc(67)] Connecting IPC for DirectoryService.LocalDeviceInfo.
+01-02 03:15:58.098  2572  2655 I chromium: [2572:2655:INFO:directory_service_with_grpc_ipc.cc(126)] Connecting IPC for DirectoryService.ObserveCommonTime.
+01-02 03:15:58.098  2572  2655 I chromium: [2572:2655:INFO:directory_service_with_grpc_ipc.cc(267)] Connecting IPC for DirectoryService.UpdateStateObservers.
+01-02 03:15:58.098  2572  2655 I chromium: [2572:2655:INFO:directory_service_with_grpc_ipc.cc(369)] Connecting IPC for DirectoryService.UpdateMessageObservers.
+01-02 03:15:58.098  2572  2655 I chromium: [2572:2655:INFO:state_manager_with_grpc_ipc.cc(80)] Connecting IPC for StateManager.ReceiveStateUpdates.
+01-02 03:15:58.099  2572  2655 E chromium: [2572:2655:ERROR:grpc_ipc_socket_client.cc(76)] Error for usonia-ipc-socket
+01-02 03:15:58.099  2572  2655 E chromium: [2572:2655:ERROR:android_grpc_builder.cc(150)] Could not get a socket for binder:com.google.android.apps.mediashell:usonia-ipc-socket
+01-02 03:15:58.099  2572  2655 E chromium: [2572:2655:ERROR:grpc_manager_impl.cc(624)] GRPC[uri=]: Grpc cannot connect to host {UNDEFINED}
+01-02 03:15:58.099  2572  2655 E chromium: [2572:2655:ERROR:grpc_manager_impl.cc(773)] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+01-02 03:15:58.099  2572  2655 W chromium: [2572:2655:WARNING:grpc_auth_manager_with_grpc_ipc.cc(60)] IPC for Auth.AuthReadyStreaming closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+01-02 03:15:58.099  2572  2655 E chromium: [2572:2655:ERROR:grpc_manager_impl.cc(773)] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+01-02 03:15:58.099  2572  2655 W chromium: [2572:2655:WARNING:distributed_service_discovery_with_grpc_ipc.cc(148)] IPC for DistributedServiceDiscovery.AddService closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+01-02 03:15:58.099  2572  2655 E chromium: [2572:2655:ERROR:grpc_manager_impl.cc(773)] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+01-02 03:15:58.099  2572  2655 W chromium: [2572:2655:WARNING:distributed_service_discovery_with_grpc_ipc.cc(61)] IPC for DistributedServiceDiscovery.UpdateObservers closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+01-02 03:15:58.099  2572  2655 E chromium: [2572:2655:ERROR:grpc_manager_impl.cc(773)] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+01-02 03:15:58.099  2572  2655 W chromium: [2572:2655:WARNING:metrics_recorder_with_grpc_ipc.cc(143)] IPC for MetricsRecorder.RecordMetrics closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+01-02 03:15:58.099  2572  2655 E chromium: [2572:2655:ERROR:grpc_manager_impl.cc(773)] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+01-02 03:15:58.099  2572  2655 W chromium: [2572:2655:WARNING:synchronous_sound_player_with_grpc_ipc.cc(173)] IPC for SynchronousSoundPlayer.UpdateSound closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+01-02 03:15:58.099  2572  2655 E chromium: [2572:2655:ERROR:grpc_manager_impl.cc(773)] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+01-02 03:15:58.099  2572  2655 E chromium: [2572:2655:ERROR:ipc_common.h(494)] Error in fetching local device info: [error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+01-02 03:15:58.099  2572  2655 E chromium: [2572:2655:ERROR:grpc_manager_impl.cc(773)] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+01-02 03:15:58.099  2572  2655 W chromium: [2572:2655:WARNING:directory_service_with_grpc_ipc.cc(121)] IPC for DirectoryService.ObserveCommonTime closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+01-02 03:15:58.099  2572  2655 E chromium: [2572:2655:ERROR:grpc_manager_impl.cc(773)] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+01-02 03:15:58.099  2572  2655 E chromium: [2572:2655:ERROR:directory_service_with_grpc_ipc.cc(262)] IPC for DirectoryService.UpdateStateObservers closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+01-02 03:15:58.099  2572  2655 E chromium: [2572:2655:ERROR:grpc_manager_impl.cc(773)] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+01-02 03:15:58.099  2572  2655 E chromium: [2572:2655:ERROR:directory_service_with_grpc_ipc.cc(364)] IPC for DirectoryService.UpdateMessageObservers closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+01-02 03:15:58.099  2572  2655 E chromium: [2572:2655:ERROR:grpc_manager_impl.cc(773)] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+01-02 03:15:58.099  2572  2655 W chromium: [2572:2655:WARNING:state_manager_with_grpc_ipc.cc(75)] IPC for StateManager.ReceiveStateUpdates closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]

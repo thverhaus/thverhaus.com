@@ -1,0 +1,9 @@
+fyrir     versionName=0.0
+PING thverhaus.com (172.67.170.145) 56(84) bytes of data.
+64 bytes from 172.67.170.145: icmp_seq=1 ttl=254 time=10.0 ms
+
+--- thverhaus.com ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 10.033/10.033/10.033/0.000 ms
+install|update -> 1825 1016
+eftir     versionName=0.2

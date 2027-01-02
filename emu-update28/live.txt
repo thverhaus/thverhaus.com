@@ -1,0 +1,3 @@
+200 application/vnd.android.package-archive glugginn.apk 68b9dcb1b80cc26693d128b4f373a771b27f4ca0b333782f5d52e139be873f1e  -
+200 application/json; charset=utf-8 glugginn/latest.json e5d201ca399afb8142a2f9c6531da2f5861488e5e96034773fb1d53ee3cd147b  -
+200 application/vnd.android.package-archive glugginn/releases/Glugginn-0.2.apk 68b9dcb1b80cc26693d128b4f373a771b27f4ca0b333782f5d52e139be873f1e  -

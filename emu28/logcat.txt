@@ -1,0 +1,200 @@
+01-02 03:13:55.229  3775  3808 E AndroidRuntime: 	at android.database.sqlite.SQLiteDatabase.rawQueryWithFactory(SQLiteDatabase.java:1408)
+01-02 03:13:55.229  3775  3808 E AndroidRuntime: 	at android.database.sqlite.SQLiteQueryBuilder.query(SQLiteQueryBuilder.java:399)
+01-02 03:13:55.229  3775  3808 E AndroidRuntime: 	at android.database.sqlite.SQLiteQueryBuilder.query(SQLiteQueryBuilder.java:294)
+01-02 03:13:55.229  3775  3808 E AndroidRuntime: 	at com.android.tv.dvr.provider.DvrDatabaseHelper.query(DvrDatabaseHelper.java:276)
+01-02 03:13:55.229  3775  3808 E AndroidRuntime: 	at com.android.tv.dvr.provider.AsyncDvrDbTask$AsyncDvrQueryScheduleTask.doInDvrBackground(AsyncDvrDbTask.java:128)
+01-02 03:13:55.229  3775  3808 E AndroidRuntime: 	at com.android.tv.dvr.provider.AsyncDvrDbTask$AsyncDvrQueryScheduleTask.doInDvrBackground(AsyncDvrDbTask.java:115)
+01-02 03:13:55.229  3775  3808 E AndroidRuntime: 	at com.android.tv.dvr.provider.AsyncDvrDbTask.doInBackground(AsyncDvrDbTask.java:65)
+01-02 03:13:55.229  3775  3808 E AndroidRuntime: 	at android.os.AsyncTask$2.call(AsyncTask.java:333)
+01-02 03:13:55.229  3775  3808 E AndroidRuntime: 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+01-02 03:13:55.229  3775  3808 E AndroidRuntime: 	... 3 more
+01-02 03:13:56.746  3837  3837 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 03:13:56.776  3837  3837 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 03:13:56.781  3837  3837 D AndroidRuntime: Shutting down VM
+01-02 03:13:57.816  2700  2700 I chatty  : uid=10051(is.thverhaus.glugginn) identical 2 lines
+01-02 03:14:06.052  3891  3891 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 03:14:06.087  3891  3891 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 03:14:06.095  3891  3891 D AndroidRuntime: Shutting down VM
+01-02 03:14:06.586  2700  2700 I chatty  : uid=10051(is.thverhaus.glugginn) identical 2 lines
+01-02 03:14:07.167  3902  3902 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 03:14:07.204  3902  3902 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 03:14:07.210  3902  3902 D AndroidRuntime: Shutting down VM
+01-02 03:14:07.883  2700  2700 I chatty  : uid=10051(is.thverhaus.glugginn) identical 5 lines
+01-02 03:14:08.273  3912  3912 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 03:14:08.304  3912  3912 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 03:14:08.309  3912  3912 D AndroidRuntime: Shutting down VM
+01-02 03:14:08.976  2700  2700 I chatty  : uid=10051(is.thverhaus.glugginn) identical 5 lines
+01-02 03:14:09.382  3923  3923 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 03:14:09.417  3923  3923 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 03:14:09.423  3923  3923 D AndroidRuntime: Shutting down VM
+01-02 03:14:09.801  2700  2700 I chatty  : uid=10051(is.thverhaus.glugginn) identical 1 line
+01-02 03:14:10.348  2700  2700 I chatty  : uid=10051(is.thverhaus.glugginn) identical 1 line
+01-02 03:14:17.661  3937  3937 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 03:14:17.696  3937  3937 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 03:14:17.704  3937  3937 D AndroidRuntime: Shutting down VM
+01-02 03:14:18.777  3947  3947 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 03:14:18.821  3947  3947 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 03:14:18.837  3947  3947 D AndroidRuntime: Shutting down VM
+01-02 03:14:19.697  2700  2700 I chromium: [INFO:CONSOLE(1684)] "Uncaught ReferenceError: $ is not defined", source: https://www.mbl.is/200milur/frettir/2027/01/01/mega_nota_gildandi_gjaldskrar/ (1684)
+01-02 03:14:19.701  2700  2700 I chromium: [INFO:CONSOLE(1772)] "Uncaught ReferenceError: BeyondWords is not defined", source: https://www.mbl.is/200milur/frettir/2027/01/01/mega_nota_gildandi_gjaldskrar/ (1772)
+01-02 03:14:19.704  2700  2700 I chromium: [INFO:CONSOLE(1780)] "Uncaught ReferenceError: $ is not defined", source: https://www.mbl.is/200milur/frettir/2027/01/01/mega_nota_gildandi_gjaldskrar/ (1780)
+01-02 03:14:19.704  2700  2700 I chromium: [INFO:CONSOLE(1803)] "Uncaught ReferenceError: $ is not defined", source: https://www.mbl.is/200milur/frettir/2027/01/01/mega_nota_gildandi_gjaldskrar/ (1803)
+01-02 03:14:19.708  2700  2700 I chromium: [INFO:CONSOLE(2038)] "Uncaught ReferenceError: AppleID is not defined", source: https://www.mbl.is/200milur/frettir/2027/01/01/mega_nota_gildandi_gjaldskrar/ (2038)
+01-02 03:14:19.729  2700  2700 I chromium: [INFO:CONSOLE(2353)] "Uncaught ReferenceError: Ads is not defined", source: https://www.mbl.is/200milur/frettir/2027/01/01/mega_nota_gildandi_gjaldskrar/ (2353)
+01-02 03:14:19.730  2700  2700 I chromium: [INFO:CONSOLE(2363)] "Uncaught ReferenceError: Ads is not defined", source: https://www.mbl.is/200milur/frettir/2027/01/01/mega_nota_gildandi_gjaldskrar/ (2363)
+01-02 03:14:19.731  2700  2700 I chromium: [INFO:CONSOLE(2638)] "Uncaught ReferenceError: Ads is not defined", source: https://www.mbl.is/200milur/frettir/2027/01/01/mega_nota_gildandi_gjaldskrar/ (2638)
+01-02 03:14:19.733  2700  2700 I chromium: [INFO:CONSOLE(2758)] "Uncaught ReferenceError: Ads is not defined", source: https://www.mbl.is/200milur/frettir/2027/01/01/mega_nota_gildandi_gjaldskrar/ (2758)
+01-02 03:14:19.734  2700  2700 I chromium: [INFO:CONSOLE(2848)] "Uncaught ReferenceError: Ads is not defined", source: https://www.mbl.is/200milur/frettir/2027/01/01/mega_nota_gildandi_gjaldskrar/ (2848)
+01-02 03:14:19.735  2700  2700 I chromium: [INFO:CONSOLE(3044)] "Uncaught ReferenceError: $ is not defined", source: https://www.mbl.is/200milur/frettir/2027/01/01/mega_nota_gildandi_gjaldskrar/ (3044)
+01-02 03:14:19.735  2700  2700 I chromium: [INFO:CONSOLE(3072)] "Uncaught ReferenceError: Ads is not defined", source: https://www.mbl.is/200milur/frettir/2027/01/01/mega_nota_gildandi_gjaldskrar/ (3072)
+01-02 03:14:19.736  2700  2700 I chromium: [INFO:CONSOLE(3083)] "Uncaught ReferenceError: Ads is not defined", source: https://www.mbl.is/200milur/frettir/2027/01/01/mega_nota_gildandi_gjaldskrar/ (3083)
+01-02 03:14:19.737  2700  2700 I chromium: [INFO:CONSOLE(3350)] "Uncaught ReferenceError: Ads is not defined", source: https://www.mbl.is/200milur/frettir/2027/01/01/mega_nota_gildandi_gjaldskrar/ (3350)
+01-02 03:14:19.738  2700  2700 I chromium: [INFO:CONSOLE(3441)] "Uncaught ReferenceError: Ads is not defined", source: https://www.mbl.is/200milur/frettir/2027/01/01/mega_nota_gildandi_gjaldskrar/ (3441)
+01-02 03:14:19.740  2700  2700 I chromium: [INFO:CONSOLE(3531)] "Uncaught ReferenceError: Ads is not defined", source: https://www.mbl.is/200milur/frettir/2027/01/01/mega_nota_gildandi_gjaldskrar/ (3531)
+01-02 03:14:19.741  2700  2700 I chromium: [INFO:CONSOLE(4067)] "Uncaught ReferenceError: $ is not defined", source: https://www.mbl.is/200milur/frettir/2027/01/01/mega_nota_gildandi_gjaldskrar/ (4067)
+01-02 03:14:35.162  3963  3963 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 03:14:35.195  3963  3963 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 03:14:35.199  3963  3963 D AndroidRuntime: Shutting down VM
+01-02 03:14:35.971  2700  2700 I chatty  : uid=10051(is.thverhaus.glugginn) identical 21 lines
+01-02 03:14:36.271  3973  3973 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 03:14:36.303  3973  3973 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 03:14:36.308  3973  3973 D AndroidRuntime: Shutting down VM
+01-02 03:14:36.578  2700  2700 I chatty  : uid=10051(is.thverhaus.glugginn) identical 8 lines
+01-02 03:14:37.116  2700  2700 I chatty  : uid=10051(is.thverhaus.glugginn) identical 14 lines
+01-02 03:14:37.382  3983  3983 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 03:14:37.420  3983  3983 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 03:14:37.425  3983  3983 D AndroidRuntime: Shutting down VM
+01-02 03:14:37.578  2700  2700 I chatty  : uid=10051(is.thverhaus.glugginn) identical 3 lines
+01-02 03:14:37.693  2700  2700 I chatty  : uid=10051(is.thverhaus.glugginn) identical 2 lines
+01-02 03:14:38.125  2700  2700 I chatty  : uid=10051(is.thverhaus.glugginn) identical 10 lines
+01-02 03:14:38.296  1852  3993 I PackageManager.DexOptimizer: Running dexopt (dexoptNeeded=1) on: /data/app/is.thverhaus.glugginn-Jx_lAYNwB2Vis4xVzBmIPA==/base.apk pkg=is.thverhaus.glugginn isa=x86 dexoptFlags=boot_complete,debuggable,public,enable_hidden_api_checks targetFilter=verify oatDir=/data/app/is.thverhaus.glugginn-Jx_lAYNwB2Vis4xVzBmIPA==/oat classLoaderContext=PCL[]
+01-02 03:14:38.296  1722  1911 V installed: DexInv: --- BEGIN '/data/app/is.thverhaus.glugginn-Jx_lAYNwB2Vis4xVzBmIPA==/base.apk' ---
+01-02 03:14:38.302  3996  3996 W dex2oat : /system/bin/dex2oat --zip-fd=8 --zip-location=base.apk --input-vdex-fd=-1 --output-vdex-fd=10 --oat-fd=9 --oat-location=/data/app/is.thverhaus.glugginn-Jx_lAYNwB2Vis4xVzBmIPA==/oat/x86/base.odex --instruction-set=x86 --instruction-set-variant=x86 --instruction-set-features=default --runtime-arg -Xms64m --runtime-arg -Xmx512m --compiler-filter=verify --swap-fd=11 --debuggable --classpath-dir=/data/app/is.thverhaus.glugginn-Jx_lAYNwB2Vis4xVzBmIPA== --class-loader-context=PCL[] --generate-mini-debug-info --compact-dex-level=none --runtime-arg -Xtarget-sdk-version:34 --runtime-arg -Xhidden-api-checks --compilation-reason=boot
+01-02 03:14:38.302  3996  3996 I dex2oat : /system/bin/dex2oat --input-vdex-fd=-1 --output-vdex-fd=10 --compiler-filter=verify --debuggable --classpath-dir=/data/app/is.thverhaus.glugginn-Jx_lAYNwB2Vis4xVzBmIPA== --class-loader-context=PCL[] --generate-mini-debug-info --compact-dex-level=none --compilation-reason=boot
+01-02 03:14:38.344  1722  1911 V installed: DexInv: --- END '/data/app/is.thverhaus.glugginn-Jx_lAYNwB2Vis4xVzBmIPA==/base.apk' (success) ---
+01-02 03:14:38.371  1852  3993 I BackgroundDexOptService: Pinning optimized code {is.thverhaus.glugginn}
+01-02 03:14:38.664  4012  4012 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 03:14:38.696  4012  4012 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 03:14:38.699  4012  4012 D AndroidRuntime: Shutting down VM
+01-02 03:14:39.780  4023  4023 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 03:14:39.814  4023  4023 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 03:14:39.817  4023  4023 D AndroidRuntime: Shutting down VM
+01-02 03:14:40.926  4035  4035 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 03:14:40.977  4035  4035 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 03:14:40.982  4035  4035 D AndroidRuntime: Shutting down VM
+01-02 03:14:42.048  4048  4048 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 03:14:42.079  4048  4048 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 03:14:42.083  4048  4048 D AndroidRuntime: Shutting down VM
+01-02 03:14:43.145  4058  4058 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 03:14:43.176  4058  4058 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 03:14:43.180  4058  4058 D AndroidRuntime: Shutting down VM
+01-02 03:14:52.380  4074  4074 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 03:14:52.412  4074  4074 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 03:14:52.417  4074  4074 D AndroidRuntime: Shutting down VM
+01-02 03:14:52.463  2700  2700 I chatty  : uid=10051(is.thverhaus.glugginn) identical 1 line
+01-02 03:14:53.120  2700  2700 I chatty  : uid=10051(is.thverhaus.glugginn) identical 19 lines
+01-02 03:14:53.482  4084  4084 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 03:14:53.516  4084  4084 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 03:14:53.520  4084  4084 D AndroidRuntime: Shutting down VM
+01-02 03:14:54.164  2700  2700 I chatty  : uid=10051(is.thverhaus.glugginn) identical 21 lines
+01-02 03:14:54.338  2700  2700 I chatty  : uid=10051(is.thverhaus.glugginn) identical 2 lines
+01-02 03:14:55.722  4098  4098 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 03:14:55.755  4098  4098 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 03:14:55.759  4098  4098 D AndroidRuntime: Shutting down VM
+01-02 03:15:02.959  4112  4112 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 03:15:02.990  4112  4112 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 03:15:02.993  4112  4112 D AndroidRuntime: Shutting down VM
+01-02 03:15:04.060  4122  4122 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 03:15:04.090  4122  4122 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 03:15:04.094  4122  4122 D AndroidRuntime: Shutting down VM
+01-02 03:15:05.268  4136  4136 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 03:15:05.299  4136  4136 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 03:15:05.304  4136  4136 D AndroidRuntime: Shutting down VM
+01-02 03:15:05.351  1717  1717 D SurfaceFlinger: duplicate layer name: changing is.thverhaus.glugginn/is.thverhaus.glugginn.MainActivity to is.thverhaus.glugginn/is.thverhaus.glugginn.MainActivity#1
+01-02 03:15:09.518  4163  4163 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 03:15:09.550  4163  4163 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 03:15:09.582  4163  4163 D AndroidRuntime: Shutting down VM
+01-02 03:15:10.690  4174  4174 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 03:15:10.722  4174  4174 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 03:15:10.728  4174  4174 D AndroidRuntime: Shutting down VM
+01-02 03:15:10.771  1717  1928 W SurfaceFlinger: Attempting to set client state on removed layer: is.thverhaus.glugginn/is.thverhaus.glugginn.MainActivity#1
+01-02 03:15:10.771  1717  1928 W SurfaceFlinger: Attempting to destroy on removed layer: is.thverhaus.glugginn/is.thverhaus.glugginn.MainActivity#1
+01-02 03:15:23.967  4197  4197 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 03:15:23.996  4197  4197 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 03:15:24.001  4197  4197 D AndroidRuntime: Shutting down VM
+01-02 03:15:27.175  4211  4211 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 03:15:27.206  4211  4211 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 03:15:27.209  4211  4211 D AndroidRuntime: Shutting down VM
+01-02 03:15:28.285  4221  4221 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 03:15:28.316  4221  4221 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 03:15:28.320  4221  4221 D AndroidRuntime: Shutting down VM
+01-02 03:15:29.391  4231  4231 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 03:15:29.423  4231  4231 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 03:15:29.428  4231  4231 D AndroidRuntime: Shutting down VM
+01-02 03:15:30.494  4241  4241 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 03:15:30.525  4241  4241 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 03:15:30.530  4241  4241 D AndroidRuntime: Shutting down VM
+01-02 03:15:31.594  4252  4252 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 03:15:31.624  4252  4252 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 03:15:31.629  4252  4252 D AndroidRuntime: Shutting down VM
+01-02 03:15:39.829  4266  4266 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 03:15:39.860  4266  4266 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 03:15:39.869  4266  4266 D AndroidRuntime: Shutting down VM
+01-02 03:15:40.929  4276  4276 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 03:15:40.958  4276  4276 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 03:15:40.963  4276  4276 D AndroidRuntime: Shutting down VM
+01-02 03:15:42.025  4286  4286 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 03:15:42.054  4286  4286 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 03:15:42.058  4286  4286 D AndroidRuntime: Shutting down VM
+01-02 03:15:45.250  4300  4300 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 03:15:45.283  4300  4300 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 03:15:45.286  4300  4300 D AndroidRuntime: Shutting down VM
+01-02 03:15:46.355  4310  4310 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 03:15:46.384  4310  4310 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 03:15:46.387  4310  4310 D AndroidRuntime: Shutting down VM
+01-02 03:15:47.450  4320  4320 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 03:15:47.479  4320  4320 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 03:15:47.484  4320  4320 D AndroidRuntime: Shutting down VM
+01-02 03:15:49.653  4351  4351 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 03:15:49.682  4351  4351 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 03:15:49.686  4351  4351 D AndroidRuntime: Shutting down VM
+01-02 03:15:50.714  1852  4346 I ActivityManager: START u0 {flg=0x10000000 cmp=is.thverhaus.glugginn/.MainActivity (has extras)} from uid 2000
+01-02 03:15:50.866  2700  2700 I chatty  : uid=10051(is.thverhaus.glugginn) identical 4 lines
+01-02 03:15:51.182  2700  2700 I chatty  : uid=10051(is.thverhaus.glugginn) identical 7 lines
+01-02 03:15:52.604  2700  2700 I chatty  : uid=10051(is.thverhaus.glugginn) identical 9 lines
+01-02 03:15:58.779  4369  4369 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 03:15:58.809  4369  4369 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 03:15:58.816  4369  4369 D AndroidRuntime: Shutting down VM
+01-02 03:15:59.181  2700  2700 I chatty  : uid=10051(is.thverhaus.glugginn) identical 11 lines
+01-02 03:15:59.902  4379  4379 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 03:15:59.932  4379  4379 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 03:15:59.938  4379  4379 D AndroidRuntime: Shutting down VM
+01-02 03:16:00.120  2700  2700 I chatty  : uid=10051(is.thverhaus.glugginn) identical 6 lines
+01-02 03:16:00.999  4389  4389 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 03:16:01.028  4389  4389 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 03:16:01.032  4389  4389 D AndroidRuntime: Shutting down VM
+01-02 03:16:02.091  4399  4399 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 03:16:02.121  4399  4399 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 03:16:02.128  4399  4399 D AndroidRuntime: Shutting down VM
+01-02 03:16:02.193  2700  2700 I chatty  : uid=10051(is.thverhaus.glugginn) identical 2 lines
+01-02 03:16:02.679  2700  2700 I chatty  : uid=10051(is.thverhaus.glugginn) identical 14 lines
+01-02 03:16:05.216  4409  4409 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 03:16:05.245  4409  4409 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 03:16:05.250  4409  4409 D AndroidRuntime: Shutting down VM
+01-02 03:16:06.326  4419  4419 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 03:16:06.356  4419  4419 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 03:16:06.363  4419  4419 D AndroidRuntime: Shutting down VM
+01-02 03:16:07.128  2700  2700 I chatty  : uid=10051(is.thverhaus.glugginn) identical 25 lines
+01-02 03:16:09.429  4429  4429 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 03:16:09.457  4429  4429 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 03:16:09.460  4429  4429 D AndroidRuntime: Shutting down VM
+01-02 03:16:10.524  4439  4439 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 03:16:10.555  4439  4439 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 03:16:10.559  4439  4439 D AndroidRuntime: Shutting down VM
+01-02 03:16:11.629  4450  4450 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 03:16:11.659  4450  4450 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 03:16:11.663  4450  4450 D AndroidRuntime: Shutting down VM
+01-02 03:16:12.729  4460  4460 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 03:16:12.760  4460  4460 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 03:16:12.766  4460  4460 D AndroidRuntime: Shutting down VM
+01-02 03:16:12.808  2700  2700 I chatty  : uid=10051(is.thverhaus.glugginn) identical 1 line
