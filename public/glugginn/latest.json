@@ -1,0 +1,9 @@
+{
+  "versionCode": 1,
+  "versionName": "0.1",
+  "minSdk": 23,
+  "apkUrl": "https://thverhaus.com/glugginn/releases/Glugginn-0.1.apk",
+  "sizeBytes": 82805,
+  "sha256": "07ea0c420bf6a36b7922a195d518946f613047126203ae68a78a50962dcfb374",
+  "notes": "Fyrsta útgáfa: mbl, Vísir, veður og skip."
+}
