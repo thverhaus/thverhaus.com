@@ -49,8 +49,13 @@ public final class AppUpdater {
         busy = false;
         if (progress != null) { progress.dismiss(); progress = null; }
     }
+    /** The main button is ready for OK on the remote. */
+    private static void focus(AlertDialog dialog) {
+        android.widget.Button b = dialog.getButton(DialogInterface.BUTTON_POSITIVE);
+        b.setFocusableInTouchMode(true); b.requestFocus();
+    }
     private void message(String title, String body) {
-        new AlertDialog.Builder(activity).setTitle(title).setMessage(body).setPositiveButton("Loka", null).show();
+        focus(new AlertDialog.Builder(activity).setTitle(title).setMessage(body).setPositiveButton("Loka", null).show());
     }
     private void error(final String text, Exception exception) {
         android.util.Log.w("GlugginnUpdate", text, exception);
@@ -126,12 +131,12 @@ public final class AppUpdater {
                     } else if (release.minSdk > Build.VERSION.SDK_INT) {
                         message("Uppfærsla", "Nýja útgáfan styður ekki Android-útgáfuna á þessu boxi. Núverandi app virkar áfram.");
                     } else {
-                        new AlertDialog.Builder(activity).setTitle("Glugginn " + release.name)
+                        focus(new AlertDialog.Builder(activity).setTitle("Glugginn " + release.name)
                             .setMessage("Ný útgáfa er tilbúin.\n\n" + release.notes + "\n\nSækja og uppfæra?")
                             .setNegativeButton("Seinna", null)
                             .setPositiveButton("Uppfæra", new DialogInterface.OnClickListener() {
                                 public void onClick(DialogInterface dialog, int which) { download(release); }
-                            }).show();
+                            }).show());
                     }
                 }});
             } catch (Exception exception) {
@@ -199,11 +204,12 @@ public final class AppUpdater {
         PackageManager manager = activity.getPackageManager();
         int flags = Build.VERSION.SDK_INT >= 28 ? PackageManager.GET_SIGNING_CERTIFICATES : PackageManager.GET_SIGNATURES;
         PackageInfo installed = manager.getPackageInfo(activity.getPackageName(), flags);
-        PackageInfo archive = manager.getPackageArchiveInfo(file.getAbsolutePath(), flags);
+        // Android 9 and later can leave signingInfo empty for an APK file unless GET_SIGNATURES is also asked for.
+        PackageInfo archive = manager.getPackageArchiveInfo(file.getAbsolutePath(), flags | PackageManager.GET_SIGNATURES);
         if (archive == null || !activity.getPackageName().equals(archive.packageName)
                 || version(archive) != release.code || version(archive) <= version(installed)) throw new IOException("Unexpected update package");
         Signature[] a = Build.VERSION.SDK_INT >= 28 ? installed.signingInfo.getApkContentsSigners() : installed.signatures;
-        Signature[] b = Build.VERSION.SDK_INT >= 28 ? archive.signingInfo.getApkContentsSigners() : archive.signatures;
+        Signature[] b = Build.VERSION.SDK_INT >= 28 && archive.signingInfo != null ? archive.signingInfo.getApkContentsSigners() : archive.signatures;
         if (a == null || b == null || a.length != 1 || b.length != 1
                 || !MessageDigest.isEqual(a[0].toByteArray(), b[0].toByteArray())) throw new IOException("Update signer mismatch");
         if (Build.VERSION.SDK_INT >= 24 && archive.applicationInfo.minSdkVersion > Build.VERSION.SDK_INT) throw new IOException("Unsupported Android version");
@@ -211,7 +217,7 @@ public final class AppUpdater {
     private void install() {
         if (closed || ready == null || !UpdateApkProvider.file(activity).isFile()) return;
         if (Build.VERSION.SDK_INT >= 26 && !activity.getPackageManager().canRequestPackageInstalls()) {
-            new AlertDialog.Builder(activity).setTitle("Leyfa uppfærslu")
+            focus(new AlertDialog.Builder(activity).setTitle("Leyfa uppfærslu")
                 .setMessage("Í næsta glugga skaltu leyfa Glugginn að setja inn uppfærslur. Farðu svo til baka til að halda áfram.")
                 .setNegativeButton("Seinna", null)
                 .setPositiveButton("Stillingar", new DialogInterface.OnClickListener() {
@@ -225,7 +231,7 @@ public final class AppUpdater {
                             message("Uppfærsla", "Opnaðu Android-stillingar og leyfðu uppsetningu frá Glugginn. Veldu svo aftur Leita að uppfærslu.");
                         }
                     }
-                }).show();
+                }).show());
             return;
         }
         try {
