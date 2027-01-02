@@ -56,12 +56,13 @@ final class ShipFinder {
         handler.postDelayed(new Runnable() { public void run() {
             if (id != job) return;
             final Runnable again = this;
-            if (SystemClock.uptimeMillis() > end) { cancel(); callback.done("{\"error\":\"timeout\"}"); return; }
+            if (SystemClock.uptimeMillis() > end) { android.util.Log.w("Glugginn", "ships: timeout " + current.getTitle() + " " + current.getUrl()); cancel(); callback.done("{\"error\":\"timeout\"}"); return; }
             current.evaluateJavascript(script, new ValueCallback<String>() { public void onReceiveValue(String value) {
                 if (id != job) return;
                 String result = "";
                 try { result = value == null || "null".equals(value) ? "" : new org.json.JSONArray("[" + value + "]").getString(0); } catch (Exception e) { result = ""; }
                 if (result.isEmpty()) { handler.postDelayed(again, 700); return; }
+                if (result.startsWith("{\"error")) android.util.Log.w("Glugginn", "ships: " + result + " " + current.getTitle() + " " + current.getUrl());
                 cancel(); callback.done(result);
             } });
         } }, 2500);
