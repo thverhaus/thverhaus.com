@@ -5,17 +5,30 @@ const abs = u => { try { const x = new URL(u, document.baseURI); return /^https?
 const meta = n => { const m = document.querySelector(`meta[property="${n}"],meta[name="${n}"]`); return m ? clean(m.getAttribute('content')) : ''; };
 const picture = el => {
   const i = el.querySelector('img');
-  if (!i) return '';
-  const set = (i.getAttribute('srcset') || i.getAttribute('data-srcset') || '').split(',')[0].trim().split(' ')[0];
-  const src = [i.getAttribute('data-src'), i.getAttribute('src'), set].find(u => u && !/^data:/.test(u));
-  return src ? abs(src) : '';
+  if (i) {
+    const set = (i.getAttribute('srcset') || i.getAttribute('data-srcset') || '').split(',')[0].trim().split(' ')[0];
+    const src = [i.getAttribute('data-src'), i.getAttribute('src'), set].find(u => u && !/^data:/.test(u));
+    if (src) return abs(src);
+  }
+  // Mynd sem bakgrunnur eða í data-eigind
+  const all = [el, ...el.querySelectorAll('*')];
+  for (const e of all) {
+    const bg = /url\(\s*["']?([^"')]+)/.exec(e.getAttribute('style') || '');
+    if (bg && !/^data:/.test(bg[1])) return abs(bg[1]);
+    for (const a of [...e.attributes]) if (/^data-/.test(a.name) && /^(https?:)?\/[^\s]*\.(jpe?g|png|webp)/i.test(a.value)) return abs(a.value);
+  }
+  return '';
 };
+const stamp = s => { const m = /(\d{1,2})\.(\d{1,2})\.(\d{4})\s+(\d{1,2}):(\d{2})/.exec(s || ''); return m ? new Date(Date.UTC(+m[3], m[2] - 1, +m[1], +m[4], +m[5])).toISOString() : ''; };
 
 function visirList() {
   const seen = {}, out = [];
-  document.querySelectorAll('article').forEach(a => {
+  let arts = [...document.querySelectorAll('article')].map(a => ({ a, time: a.querySelector('time') }));
+  // Flokkasíður: fréttirnar í tímaröð eru með tíma, „Mest lesið“ til hliðar ekki
+  if (arts.filter(x => x.time).length > 4) arts = arts.filter(x => x.time);
+  arts.forEach(({ a, time }) => {
     const links = [...a.querySelectorAll('a[href*="/g/"]')];
-    const link = links.find(l => clean(l.textContent).length > 3);
+    const link = links.find(l => l.closest('h1,h2,h3,h4') && clean(l.textContent)) || links.find(l => clean(l.textContent).length > 3 && !/^Fréttamynd/.test(clean(l.textContent)));
     if (!link) return;
     const url = abs(link.getAttribute('href'));
     const id = (/\/g\/(\d+)/.exec(url) || [])[1];
@@ -23,10 +36,12 @@ function visirList() {
     if (!id || seen[id] || !/^https:\/\/(www\.)?visir\.is\//.test(url)) return;
     seen[id] = 1;
     let tag = '';
-    a.querySelectorAll('*').forEach(e => { if (!e.children.length && !link.contains(e)) { const t = clean(e.textContent); if (t && t.length < 28 && t !== title && !/:$/.test(t)) tag = t; } });
-    out.push({ title, url, img: picture(a), tag });
+    const cat = [...a.querySelectorAll('a[href*="/f/"],a[href*="/p/"]')].pop();
+    if (cat) tag = clean(cat.textContent);
+    else a.querySelectorAll('*').forEach(e => { if (!e.children.length && !link.contains(e) && !(time && time.contains(e))) { const t = clean(e.textContent); if (t && t.length < 28 && t !== title && !/:$|^Fréttamynd|^\d+$/.test(t)) tag = t; } });
+    out.push({ title, url, img: picture(a), tag, date: time ? stamp(time.textContent) || time.getAttribute('datetime') || '' : '' });
   });
-  return out.length > 4 ? out.slice(0, 40) : null;
+  return out.length > 4 ? out.slice(0, 60) : null;
 }
 function mblList() {
   const seen = {}, out = [];

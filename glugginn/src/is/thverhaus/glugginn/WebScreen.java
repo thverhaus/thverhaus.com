@@ -18,22 +18,33 @@ final class WebScreen extends FrameLayout {
     static final double[] HORN = {64.20, -15.10}, ICELAND = {64.9, -18.6};
     private static final int STEPS = 8, STEP_MS = 16;
     private final Activity activity;
+    interface Saver { void save(String mmsi, String name); }
     private final Runnable onClose;
+    private final Saver saver;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final WebView web;
     private final View pointer;
     private final TextView hint;
     private final LinearLayout bar;
-    private final String[] labels = {"Stækka", "Minnka", "Velja skip", "Hornafjörður", "Allt landið"};
+    private final String[] labels = {"Stækka", "Minnka", "Velja skip", "★ Vista skip", "Hornafjörður", "Allt landið"};
     private TextView notice;
+    private String ship;
+    /** The popup opens by itself when MarineTraffic has the ship in range. */
+    private final Runnable missing = new Runnable() { public void run() {
+        selectedShip(new ValueCallback<String[]>() { public void onReceiveValue(String[] found) {
+            if (found == null && ship != null) flash(ship + " sést ekki á kortinu núna. Skipið gæti verið utan drægis.");
+        } });
+    } };
+    private final Runnable fadeHint = new Runnable() { public void run() { hint.animate().alpha(0f).setDuration(500); } };
     private boolean old, map, pointing, forced, busy, closed;
     private int selected, repeat;
     private float px, py;
 
-    WebScreen(Activity activity, Runnable onClose) {
+    WebScreen(Activity activity, Runnable onClose, Saver saver) {
         super(activity);
         this.activity = activity;
         this.onClose = onClose;
+        this.saver = saver;
         setBackgroundColor(Color.rgb(16, 24, 38));
         web = new WebView(activity);
         WebSettings s = web.getSettings();
@@ -54,7 +65,7 @@ final class WebScreen extends FrameLayout {
                 return !"https".equals(r.getUrl().getScheme());
             }
             @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
-                if (r.isForMainFrame()) { hint.setText("Næ ekki sambandi við síðuna. Ýttu á til-baka takkann."); hint.setVisibility(VISIBLE); }
+                if (r.isForMainFrame()) { flash("Næ ekki sambandi við síðuna. Ýttu á til-baka takkann."); }
             }
             @Override public void onPageFinished(WebView v, String url) { pageReady(v.getTitle()); }
         });
@@ -83,7 +94,7 @@ final class WebScreen extends FrameLayout {
         foot.setGravity(Gravity.CENTER_HORIZONTAL);
         bar = new LinearLayout(activity);
         for (String label : labels) {
-            TextView t = text(label, 21);
+            TextView t = text(label, 18);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
             lp.setMargins(dp(5), 0, dp(5), dp(6));
             bar.addView(t, lp);
@@ -91,8 +102,8 @@ final class WebScreen extends FrameLayout {
         bar.setVisibility(GONE);
         foot.addView(bar);
         hint = text("", 18);
-        foot.addView(hint);
-        LayoutParams fp = new LayoutParams(-1, -2, Gravity.BOTTOM);
+        foot.addView(hint, new LinearLayout.LayoutParams(-2, -2));
+        LayoutParams fp = new LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
         fp.bottomMargin = dp(16);
         addView(foot, fp);
         notice = text("", 26);
@@ -103,7 +114,7 @@ final class WebScreen extends FrameLayout {
     }
 
     /** MarineTraffic is written for Chrome 80 and later; an older WebView shows an empty page. */
-    private int chrome() {
+    static int chrome(WebView web) {
         java.util.regex.Matcher m = java.util.regex.Pattern.compile("Chrome/(\\d+)").matcher(String.valueOf(web.getSettings().getUserAgentString()));
         return m.find() ? Integer.parseInt(m.group(1)) : 0;
     }
@@ -113,18 +124,25 @@ final class WebScreen extends FrameLayout {
                 android.net.Uri.parse("market://details?id=com.google.android.webview")));
         } catch (Exception e) { notice.setText("Play Store opnaðist ekki.\nUppfærðu „Android System WebView“ í boxinu."); }
     }
-    void openMap(double[] at, int zoom) {
-        if (chrome() < 80) {
+    static String embed(double[] at, int zoom, String mmsi) {
+        return "https://www.marinetraffic.com/en/ais/embed/zoom:" + zoom + "/centery:" + at[0] + "/centerx:" + at[1]
+            + "/maptype:4/shownames:false/mmsi:" + mmsi + "/shipid:0/fleet:/fleet_id:/vtypes:/showmenu:/remember:false";
+    }
+    void openShip(String mmsi, String name) { ship = name; load(ICELAND, 10, mmsi); }
+    void openMap(double[] at, int zoom) { ship = null; load(at, zoom, "0"); }
+    private void load(double[] at, int zoom, String mmsi) {
+        if (chrome(web) < 80) {
             old = true;
-            notice.setText("Skipakortið þarf nýrra „Android System WebView“.\nÞetta box er með útgáfu " + chrome() + ".\n\nOK opnar Play Store til að uppfæra.");
+            notice.setText("Skipakortið þarf nýrra „Android System WebView“.\nÞetta box er með útgáfu " + chrome(web) + ".\n\nOK opnar Play Store til að uppfæra.");
             notice.setVisibility(VISIBLE);
             hint.setText("OK: opna Play Store  ·  Til baka: forsíða");
             return;
         }
         map = true; forced = false; setPointing(false);
         hint.setText("Sæki kortið…");
-        web.loadUrl("https://www.marinetraffic.com/en/ais/embed/zoom:" + zoom + "/centery:" + at[0] + "/centerx:" + at[1]
-            + "/maptype:4/shownames:false/mmsi:0/shipid:0/fleet:/fleet_id:/vtypes:/showmenu:/remember:false");
+        web.loadUrl(embed(at, zoom, mmsi));
+        handler.removeCallbacks(missing);
+        if (ship != null) handler.postDelayed(missing, 25000);
     }
     void openPage(String url) { map = url.startsWith("http://10.0.2.2"); setPointing(!map); web.loadUrl(url); showHint(); }
 
@@ -136,13 +154,29 @@ final class WebScreen extends FrameLayout {
         else if (!check && forced) { forced = false; setPointing(false); }
         showHint();
     }
+    private void selectedShip(final ValueCallback<String[]> callback) {
+        web.evaluateJavascript("(function(){var a=document.querySelector('a[href*=\"/mmsi:\"][href*=\"/vessel:\"]');var m=a&&/mmsi:(\\d+).*vessel:([^/#?]+)/.exec(a.getAttribute('href'));return m?[m[1],decodeURIComponent(m[2])]:null})()", new ValueCallback<String>() {
+            public void onReceiveValue(String v) {
+                String[] out = null;
+                try { if (v != null && !"null".equals(v)) { org.json.JSONArray a = new org.json.JSONArray(v); out = new String[]{a.getString(0), a.getString(1)}; } } catch (Exception e) { out = null; }
+                if (!closed) callback.onReceiveValue(out);
+            }
+        });
+    }
+    private void flash(String message) { hint.setText(message); wake(); }
+    /** The hint covers the bottom of the map, so it fades away after a while. */
+    private void wake() {
+        hint.setVisibility(VISIBLE); hint.animate().cancel(); hint.setAlpha(1f);
+        handler.removeCallbacks(fadeHint);
+        if (!forced && !old && bar.getVisibility() != VISIBLE) handler.postDelayed(fadeHint, 7000);
+    }
     private void showHint() {
-        hint.setVisibility(VISIBLE);
+        wake();
         if (forced) hint.setText("Færðu örina með örvatökkunum á reitinn og ýttu á OK");
         else if (pointing && map) hint.setText("Færðu örina á skip og ýttu á OK  ·  Til baka: aftur í kortið");
         else if (pointing) hint.setText("Örvar færa örina  ·  OK smellir  ·  Til baka: loka");
         else if (bar.getVisibility() == VISIBLE) hint.setText("◀ ▶ velja  ·  OK staðfestir");
-        else hint.setText("Örvar færa kortið  ·  OK: stækka, minnka og velja skip");
+        else hint.setText("Örvar færa kortið  ·  OK: stækka, minnka, velja og vista skip");
     }
     private void setPointing(boolean on) {
         if (on && !pointing) { px = getWidth() / 2f; py = getHeight() / 2f; place(); }
@@ -190,7 +224,15 @@ final class WebScreen extends FrameLayout {
             case 0: zoom(1); break;
             case 1: zoom(-1); break;
             case 2: setPointing(true); break;
-            case 3: bar.setVisibility(GONE); openMap(HORN, 9); break;
+            case 3:
+                selectedShip(new ValueCallback<String[]>() { public void onReceiveValue(String[] found) {
+                    bar.setVisibility(GONE);
+                    if (found == null) { flash("Veldu fyrst skip: OK, svo Velja skip"); return; }
+                    saver.save(found[0], found[1]);
+                    flash("★ " + found[1].replace('_', ' ') + " er komið í uppáhald");
+                } });
+                break;
+            case 4: bar.setVisibility(GONE); openMap(HORN, 9); break;
             default: bar.setVisibility(GONE); openMap(ICELAND, 6);
         }
     }

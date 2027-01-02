@@ -1,6 +1,14 @@
 package is.thverhaus.glugginn;
 
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.DialogInterface;
+import android.text.InputType;
+import android.view.WindowManager;
+import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputMethodManager;
+import android.widget.EditText;
+import android.widget.TextView;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.ApplicationInfo;
@@ -27,6 +35,7 @@ public final class MainActivity extends Activity {
     private WebView ui;
     private WebScreen screen;
     private PageReader reader;
+    private ShipFinder finder;
     private AppUpdater updater;
     private SharedPreferences prefs;
     private boolean destroyed;
@@ -34,6 +43,7 @@ public final class MainActivity extends Activity {
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
+        if (debuggable()) WebView.setWebContentsDebuggingEnabled(true);   // test builds only
         prefs = getSharedPreferences("glugginn", MODE_PRIVATE);
         updater = new AppUpdater(this);
         reader = new PageReader(this, asset("extract.js"));
@@ -50,6 +60,7 @@ public final class MainActivity extends Activity {
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return true; }
         });
         root.addView(ui, new FrameLayout.LayoutParams(-1, -1));
+        finder = new ShipFinder(root);
         setContentView(root);
         ui.loadUrl("file:///android_asset/index.html");
         test(getIntent());
@@ -57,9 +68,12 @@ public final class MainActivity extends Activity {
     /** Only in test builds: open a given page straight in the map screen. */
     private void test(Intent intent) {
         String url = intent == null ? null : intent.getStringExtra("testMap");
-        if (url != null && (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) showScreen().openPage(url);
+        if (url != null && debuggable()) showScreen().openPage(url);
     }
     @Override protected void onNewIntent(Intent intent) { super.onNewIntent(intent); test(intent); }
+
+    private String versionName() { try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception e) { return ""; } }
+    private boolean debuggable() { return (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0; }
 
     private String asset(String name) {
         try (InputStream in = getAssets().open(name)) { return new String(readAll(in), "UTF-8"); }
@@ -75,6 +89,9 @@ public final class MainActivity extends Activity {
         if (screen != null) screen.close();
         screen = new WebScreen(this, new Runnable() { public void run() {
             root.removeView(screen); screen = null; ui.setVisibility(View.VISIBLE); ui.onResume();
+            ui.evaluateJavascript("window.App&&App.shown()", null);
+        } }, new WebScreen.Saver() { public void save(String mmsi, String name) {
+            ui.evaluateJavascript("App.saveShip({mmsi:" + JSONObject.quote(mmsi) + ",name:" + JSONObject.quote(name) + "})", null);
         } });
         root.addView(screen, new FrameLayout.LayoutParams(-1, -1));
         ui.setVisibility(View.INVISIBLE);
@@ -86,6 +103,33 @@ public final class MainActivity extends Activity {
         } });
     }
 
+    private ShipFinder.Callback reply(final int id) {
+        return new ShipFinder.Callback() { public void done(String json) { answer(id, JSONObject.quote(json).replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")); } };
+    }
+    /** One line of text, typed with the TV keyboard. */
+    private void input_(final int id, String title) {
+        final EditText field = new EditText(this);
+        field.setSingleLine(true); field.setTextSize(26);
+        field.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        field.setImeOptions(EditorInfo.IME_ACTION_SEARCH | EditorInfo.IME_FLAG_NO_EXTRACT_UI);
+        final boolean[] sent = {false};
+        final AlertDialog dialog = new AlertDialog.Builder(this).setTitle(title).setView(field).setPositiveButton("Leita", null).create();
+        final Runnable send = new Runnable() { public void run() {
+            if (sent[0]) return;
+            sent[0] = true; answer(id, JSONObject.quote(field.getText().toString())); dialog.dismiss();
+        } };
+        field.setOnEditorActionListener(new TextView.OnEditorActionListener() { public boolean onEditorAction(TextView v, int action, KeyEvent e) {
+            if (e == null || e.getAction() == KeyEvent.ACTION_DOWN) send.run();
+            return true;
+        } });
+        dialog.setOnDismissListener(new DialogInterface.OnDismissListener() { public void onDismiss(DialogInterface d) { if (!sent[0]) { sent[0] = true; answer(id, "null"); } } });
+        dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
+        dialog.show();
+        dialog.getButton(DialogInterface.BUTTON_POSITIVE).setOnClickListener(new View.OnClickListener() { public void onClick(View v) { send.run(); } });
+        field.requestFocus();
+        field.postDelayed(new Runnable() { public void run() { ((InputMethodManager) getSystemService(INPUT_METHOD_SERVICE)).showSoftInput(field, 0); } }, 250);
+    }
+
     private final class Box {
         @JavascriptInterface public void fetch(final int id, final String url) {
             if (!DATA_HOSTS.contains(Uri.parse(url).getHost()) || !url.startsWith("https://")) { answer(id, "null"); return; }
@@ -95,7 +139,7 @@ public final class MainActivity extends Activity {
                 try {
                     c = (HttpURLConnection) new URL(url).openConnection();
                     c.setConnectTimeout(12000); c.setReadTimeout(15000);
-                    c.setRequestProperty("User-Agent", "Glugginn/0.1 (Android TV; thverhaus.com)");
+                    c.setRequestProperty("User-Agent", "Glugginn/" + versionName() + " (Android TV; thverhaus.com)");
                     if (c.getResponseCode() == 200) try (InputStream in = c.getInputStream()) { result = new String(readAll(in), "UTF-8"); }
                 } catch (Exception e) { android.util.Log.w("Glugginn", "fetch " + url, e); }
                 finally { if (c != null) c.disconnect(); }
@@ -109,9 +153,22 @@ public final class MainActivity extends Activity {
                 if (!destroyed) reader.read(url, kind, new PageReader.Callback() { public void done(String literal) { answer(id, literal); } });
             } });
         }
-        @JavascriptInterface public void map() {
-            runOnUiThread(new Runnable() { public void run() { if (!destroyed) showScreen().openMap(WebScreen.ICELAND, 6); } });
+        @JavascriptInterface public void map(final String which) {
+            runOnUiThread(new Runnable() { public void run() { if (!destroyed) { boolean horn = "horn".equals(which); showScreen().openMap(horn ? WebScreen.HORN : WebScreen.ICELAND, horn ? 9 : 6); } } });
         }
+        @JavascriptInterface public void ship(final String mmsi, final String name) {
+            if (mmsi.matches("\\d{9}")) runOnUiThread(new Runnable() { public void run() { if (!destroyed) showScreen().openShip(mmsi, name); } });
+        }
+        @JavascriptInterface public void ships(final int id, final String text) {
+            runOnUiThread(new Runnable() { public void run() { if (!destroyed) finder.search(text, reply(id)); } });
+        }
+        @JavascriptInterface public void mmsi(final int id, final String shipId) {
+            if (!shipId.matches("\\d+")) { answer(id, "null"); return; }
+            runOnUiThread(new Runnable() { public void run() { if (!destroyed) finder.mmsi(shipId, reply(id)); } });
+        }
+        @JavascriptInterface public void cancel() { runOnUiThread(new Runnable() { public void run() { finder.cancel(); } }); }
+        @JavascriptInterface public void input(final int id, final String title) { runOnUiThread(new Runnable() { public void run() { if (!destroyed) input_(id, title); } }); }
+        @JavascriptInterface public String version() { return versionName(); }
         @JavascriptInterface public void page(final String url) {
             if (url.startsWith("https://")) runOnUiThread(new Runnable() { public void run() { if (!destroyed) showScreen().openPage(url); } });
         }
@@ -132,7 +189,7 @@ public final class MainActivity extends Activity {
         }
         if (e.getAction() != KeyEvent.ACTION_DOWN) return true;
         if (screen != null) return screen.key(e.getKeyCode(), e.getRepeatCount());
-        if (!("ok".equals(name) && e.getRepeatCount() > 0)) ui.evaluateJavascript("window.App&&App.key('" + name + "')", null);
+        if (!("ok".equals(name) && e.getRepeatCount() > 0)) ui.evaluateJavascript("window.App&&App.key('" + name + "'," + (e.getRepeatCount() > 0) + ")", null);
         return true;
     }
     @Override public void onBackPressed() {
@@ -152,7 +209,7 @@ public final class MainActivity extends Activity {
     }
     @Override protected void onDestroy() {
         destroyed = true;
-        updater.close(); reader.cancel(); pool.shutdownNow();
+        updater.close(); reader.cancel(); finder.cancel(); pool.shutdownNow();
         if (screen != null) screen.close();
         root.removeView(ui); ui.destroy();
         super.onDestroy();

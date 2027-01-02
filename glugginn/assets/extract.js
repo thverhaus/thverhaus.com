@@ -1515,26 +1515,37 @@
     return m ? clean(m.getAttribute("content")) : "";
   }, picture = (el) => {
     let i = el.querySelector("img");
-    if (!i) return "";
-    let set = (i.getAttribute("srcset") || i.getAttribute("data-srcset") || "").split(",")[0].trim().split(" ")[0], src = [i.getAttribute("data-src"), i.getAttribute("src"), set].find((u) => u && !/^data:/.test(u));
-    return src ? abs(src) : "";
+    if (i) {
+      let set = (i.getAttribute("srcset") || i.getAttribute("data-srcset") || "").split(",")[0].trim().split(" ")[0], src = [i.getAttribute("data-src"), i.getAttribute("src"), set].find((u) => u && !/^data:/.test(u));
+      if (src) return abs(src);
+    }
+    let all = [el, ...el.querySelectorAll("*")];
+    for (let e of all) {
+      let bg = /url\(\s*["']?([^"')]+)/.exec(e.getAttribute("style") || "");
+      if (bg && !/^data:/.test(bg[1])) return abs(bg[1]);
+      for (let a of [...e.attributes]) if (/^data-/.test(a.name) && /^(https?:)?\/[^\s]*\.(jpe?g|png|webp)/i.test(a.value)) return abs(a.value);
+    }
+    return "";
+  }, stamp = (s) => {
+    let m = /(\d{1,2})\.(\d{1,2})\.(\d{4})\s+(\d{1,2}):(\d{2})/.exec(s || "");
+    return m ? new Date(Date.UTC(+m[3], m[2] - 1, +m[1], +m[4], +m[5])).toISOString() : "";
   };
   function visirList() {
-    let seen = {}, out = [];
-    return document.querySelectorAll("article").forEach((a) => {
-      let link = [...a.querySelectorAll('a[href*="/g/"]')].find((l) => clean(l.textContent).length > 3);
+    let seen = {}, out = [], arts = [...document.querySelectorAll("article")].map((a) => ({ a, time: a.querySelector("time") }));
+    return arts.filter((x) => x.time).length > 4 && (arts = arts.filter((x) => x.time)), arts.forEach(({ a, time }) => {
+      let links = [...a.querySelectorAll('a[href*="/g/"]')], link = links.find((l) => l.closest("h1,h2,h3,h4") && clean(l.textContent)) || links.find((l) => clean(l.textContent).length > 3 && !/^Fréttamynd/.test(clean(l.textContent)));
       if (!link) return;
       let url = abs(link.getAttribute("href")), id = (/\/g\/(\d+)/.exec(url) || [])[1], title = clean(link.textContent);
       if (!id || seen[id] || !/^https:\/\/(www\.)?visir\.is\//.test(url)) return;
       seen[id] = 1;
-      let tag = "";
-      a.querySelectorAll("*").forEach((e) => {
-        if (!e.children.length && !link.contains(e)) {
+      let tag = "", cat = [...a.querySelectorAll('a[href*="/f/"],a[href*="/p/"]')].pop();
+      cat ? tag = clean(cat.textContent) : a.querySelectorAll("*").forEach((e) => {
+        if (!e.children.length && !link.contains(e) && !(time && time.contains(e))) {
           let t = clean(e.textContent);
-          t && t.length < 28 && t !== title && !/:$/.test(t) && (tag = t);
+          t && t.length < 28 && t !== title && !/:$|^Fréttamynd|^\d+$/.test(t) && (tag = t);
         }
-      }), out.push({ title, url, img: picture(a), tag });
-    }), out.length > 4 ? out.slice(0, 40) : null;
+      }), out.push({ title, url, img: picture(a), tag, date: time && (stamp(time.textContent) || time.getAttribute("datetime")) || "" });
+    }), out.length > 4 ? out.slice(0, 60) : null;
   }
   function mblList() {
     let seen = {}, out = [];
