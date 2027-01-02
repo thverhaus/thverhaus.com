@@ -56,3 +56,6 @@
   X-Robots-Tag: noindex, nofollow
   Permissions-Policy: camera=(self), microphone=(), geolocation=()
   Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; connect-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'
+/tv.apk
+  Content-Type: application/vnd.android.package-archive
+  Content-Disposition: attachment; filename="Islenskt-sjonvarp.apk"
