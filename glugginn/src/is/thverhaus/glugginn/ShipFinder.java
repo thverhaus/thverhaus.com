@@ -26,7 +26,7 @@ final class ShipFinder {
     ShipFinder(ViewGroup root) { this.root = root; }
 
     void search(String text, Callback callback) {
-        run(WebScreen.embed(WebScreen.ICELAND, 6, "0"), SEARCH + "(" + JSONObject.quote(text) + ")", 45000, callback);
+        run(WebScreen.embed(WebScreen.HORN, 9, "0"), SEARCH + "(" + JSONObject.quote(text) + ")", 45000, callback);
     }
     void mmsi(String shipId, Callback callback) {
         run("https://www.marinetraffic.com/en/ais/details/ships/shipid:" + shipId, DETAILS, 35000, callback);
