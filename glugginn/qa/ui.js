@@ -1,0 +1,38 @@
+// Keyrir skjáina í Chromium með tilbúnum gögnum og tekur myndir. node qa/ui.js <út-mappa>
+const { chromium } = require(process.env.PW || 'playwright-core'); const fs = require('fs'), path = require('path');
+const out = process.argv[2], A = path.join(__dirname, '../assets'), F = path.join(__dirname, 'fixtures');
+const assert = (c, m) => { if (!c) { console.error('FAIL', m); process.exitCode = 1; } else console.log('ok  ', m); };
+(async () => {
+  const b = await chromium.launch({ executablePath: process.env.CHROME, args: ['--no-sandbox'] });
+  const ctx = await b.newContext({ viewport: { width: 960, height: 540 }, deviceScaleFactor: 2 });
+  const jpg = (c1, c2) => `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400"><linearGradient id="g"><stop stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient><rect width="640" height="400" fill="url(#g)"/></svg>`;
+  await ctx.route('**/*', r => { const u = r.request().url(); if (u.startsWith('file:')) return r.continue();
+    if (u === 'https://www.visir.is/') return r.fulfill({ contentType: 'text/html;charset=utf-8', body: fs.readFileSync(F + '/visir.html') });
+    if (/visir.is\/g\/|mbl.is\/frettir/.test(u)) return r.fulfill({ contentType: 'text/html;charset=utf-8', body: fs.readFileSync(F + '/article.html') });
+    if (/\.jpg/.test(u)) return r.fulfill({ contentType: 'image/svg+xml', body: jpg('#4a7', '#247') }); return r.abort(); });
+  const extract = async (url, kind) => { const p = await ctx.newPage(); await p.goto(url); await p.addScriptTag({ path: A + '/extract.js' }); const v = await p.evaluate(k => GluggiExtract(k), kind); await p.close(); return v; };
+  const H = 3600e3, t0 = Math.floor(Date.now() / H) * H, iso = t => new Date(t).toISOString().slice(0, 19), W = ['Heiðskírt', 'Léttskýjað', 'Skýjað', 'Alskýjað', 'Lítils háttar snjókoma', 'Skúrir', 'Slydda', 'Rigning'];
+  let fail = false;
+  const data = u => { if (fail) return null;
+    if (u.includes('feeds/fp')) return '<?xml version="1.0"?><rss><channel>' + [1, 2, 3, 4, 5, 6, 7, 8].map(i => `<item><title>Prófunarfrétt númer ${i} af mbl með nokkuð langri fyrirsögn &amp; fleiru</title><link>https://www.mbl.is/frettir/innlent/2027/01/0${i}/x/</link><description><![CDATA[<img src="https://c.arvakur.is/a${i}.jpg"/> Texti]]></description><pubDate>${new Date(Date.now() - i * 21 * 60e3).toUTCString()}</pubDate><category>Innlent</category></item>`).join('') + '</channel></rss>';
+    if (u.includes('type=forec')) return '<?xml version="1.0"?><forecasts><station id="1" valid="1">' + Array.from({ length: 200 }, (_, i) => `<forecast><ftime>${iso(t0 + i * H).replace('T', ' ')}</ftime><F>${5 + i % 9}</F><D>${['NNV', 'N', 'A', 'SV'][i % 4]}</D><T>${-7 + i % 11}</T><W>${W[(i / 3 | 0) % 8]}</W></forecast>`).join('') + '</station></forecasts>';
+    if (u.includes('type=txt')) return `<?xml version="1.0"?><texts><text id="2"><title>Veðurhorfur á landinu</title><content>Norðlæg átt, 5-13 m/s.&lt;br/&gt;Spá gerð í prófun.<br/>Önnur lína.</content></text></texts>`;
+    if (u.includes('/cap/')) return JSON.stringify([{ category: ['Met'], onset: iso(t0) + '-00:00', expires: iso(t0 + 9 * H) + '-00:00', headline_is: 'Norðan hríð', description_is: 'Norðan 13-18 m/s og snjókoma.', parameter: { Color: ['Yellow'] }, geocode_is: { 'Spásvæði': ['Suðausturland'] }, polygon: ['64,-16 64,-14 65,-14 65,-16 64,-16'] }]); };
+  const p = await ctx.newPage(); const calls = [], errors = []; p.on('pageerror', e => errors.push(e.message));
+  await p.exposeFunction('_n', async (fn, ...a) => { calls.push([fn, ...a]); let v = null; if (fn === 'fetch') v = data(a[1]); if (fn === 'read') v = fail ? null : await extract(a[1], a[2]); if (fn === 'fetch' || fn === 'read') await p.evaluate(([i, x]) => App.answer(i, x), [a[0], v || null]); });
+  await p.addInitScript(() => { const s = {}; window.Box = { get: k => s[k] || '', set: (k, v) => { s[k] = v; } }; ['fetch', 'read', 'map', 'page', 'update'].forEach(f => Box[f] = (...a) => { _n(f, ...a); }); });
+  await p.goto('file://' + A + '/index.html');
+  const key = async (...k) => { for (const x of k) { await p.evaluate(x => App.key(x), x); await p.waitForTimeout(60); } await p.waitForTimeout(500); };
+  const back = () => p.evaluate(() => App.back()); const shot = n => p.screenshot({ path: `${out}/${n}.png` }); const text = () => p.evaluate(() => document.getElementById('view').innerText);
+  await p.waitForTimeout(500); await shot('1-heim'); assert(/−?\d+°/.test(await text()), 'hiti á forsíðu');
+  await key('ok'); await shot('2-mbl'); assert(/númer 1 af mbl/.test(await text()), 'mbl listi'); await key('down', 'down', 'down'); await shot('2b-mbl');
+  await key('ok'); await shot('3-frett'); let t = await text(); assert(/tilbúinn texti/.test(t), 'frétt opnast'); assert(!/Auglýsing/.test(t), 'engin auglýsing í frétt'); assert(/Millifyrirsögn/.test(t) && !/Mest lesið/.test(t), 'bara fréttin sjálf');
+  await key('down', 'down'); await shot('3b-frett'); await back(); await p.waitForTimeout(300); assert(await p.evaluate(() => document.querySelector('.item.on').dataset.i) === '3', 'til baka á sömu frétt');
+  await back(); await key('right', 'ok'); await p.waitForTimeout(500); await shot('4-visir'); t = await text(); assert(await p.evaluate(() => document.querySelectorAll('.item').length) === 6, 'Vísir: 6 fréttir, engar tvítekningar eða auglýsingar'); assert(/Prófunarfrétt númer eitt/.test(t) && /Innlent/.test(t), 'Vísir fyrirsögn og flokkur');
+  await key('ok'); await p.waitForTimeout(400); assert(/tilbúinn texti/.test(await text()), 'Vísir frétt'); await back(); await back();
+  await key('left', 'down', 'ok'); await shot('5-vedur'); t = await text(); assert(/Gul viðvörun: Norðan hríð/.test(t) && /\(hér\)/.test(t), 'viðvörun'); await key('down'); await shot('5b-vedur'); await key('down', 'down', 'down', 'down'); await shot('5c-vedur'); assert(!/<br|&lt;/.test(t), 'textaspá hrein');
+  await key('ok', 'down', 'ok'); assert(/^Reykjavík/.test(await text()), 'skipt um stað'); await back(); assert(/mbl\.is/.test(await text()), 'aftur heim');
+  await key('right', 'ok'); assert(calls.some(c => c[0] === 'map'), 'skip opnast'); await key('down', 'ok'); assert(calls.some(c => c[0] === 'update'), 'uppfærsla'); await key('left', 'ok'); await key('up', 'up'); await shot('1b-heim'); assert(await back() === false, 'til baka á forsíðu lokar');
+  fail = true; await p.reload(); await p.waitForTimeout(300); await key('ok'); await shot('6-villa'); assert(/Náði ekki í fréttirnar/.test(await text()), 'netleysi: mbl'); fail = false; await key('ok'); assert(/númer 1/.test(await text()), 'reyna aftur virkar');
+  assert(!errors.length, 'engar JS villur ' + errors.join()); await b.close();
+})();
