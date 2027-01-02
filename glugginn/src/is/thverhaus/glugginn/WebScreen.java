@@ -25,7 +25,8 @@ final class WebScreen extends FrameLayout {
     private final TextView hint;
     private final LinearLayout bar;
     private final String[] labels = {"Stækka", "Minnka", "Velja skip", "Hornafjörður", "Allt landið"};
-    private boolean map, pointing, forced, busy, closed;
+    private TextView notice;
+    private boolean old, map, pointing, forced, busy, closed;
     private int selected, repeat;
     private float px, py;
 
@@ -94,10 +95,32 @@ final class WebScreen extends FrameLayout {
         LayoutParams fp = new LayoutParams(-1, -2, Gravity.BOTTOM);
         fp.bottomMargin = dp(16);
         addView(foot, fp);
+        notice = text("", 26);
+        notice.setGravity(Gravity.CENTER);
+        notice.setVisibility(GONE);
+        addView(notice, new LayoutParams(-2, -2, Gravity.CENTER));
         restyle();
     }
 
+    /** MarineTraffic is written for Chrome 80 and later; an older WebView shows an empty page. */
+    private int chrome() {
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("Chrome/(\\d+)").matcher(String.valueOf(web.getSettings().getUserAgentString()));
+        return m.find() ? Integer.parseInt(m.group(1)) : 0;
+    }
+    private void openStore() {
+        try {
+            activity.startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,
+                android.net.Uri.parse("market://details?id=com.google.android.webview")));
+        } catch (Exception e) { notice.setText("Play Store opnaðist ekki.\nUppfærðu „Android System WebView“ í boxinu."); }
+    }
     void openMap(double[] at, int zoom) {
+        if (chrome() < 80) {
+            old = true;
+            notice.setText("Skipakortið þarf nýrra „Android System WebView“.\nÞetta box er með útgáfu " + chrome() + ".\n\nOK opnar Play Store til að uppfæra.");
+            notice.setVisibility(VISIBLE);
+            hint.setText("OK: opna Play Store  ·  Til baka: forsíða");
+            return;
+        }
         map = true; forced = false; setPointing(false);
         hint.setText("Sæki kortið…");
         web.loadUrl("https://www.marinetraffic.com/en/ais/embed/zoom:" + zoom + "/centery:" + at[0] + "/centerx:" + at[1]
@@ -132,6 +155,7 @@ final class WebScreen extends FrameLayout {
 
     boolean key(int code, int repeats) {
         repeat = repeats;
+        if (old) { if (repeats == 0 && (code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER || code == KeyEvent.KEYCODE_NUMPAD_ENTER || code == KeyEvent.KEYCODE_BUTTON_A)) openStore(); return true; }
         int dx = code == KeyEvent.KEYCODE_DPAD_LEFT ? -1 : code == KeyEvent.KEYCODE_DPAD_RIGHT ? 1 : 0;
         int dy = code == KeyEvent.KEYCODE_DPAD_UP ? -1 : code == KeyEvent.KEYCODE_DPAD_DOWN ? 1 : 0;
         boolean ok = dx == 0 && dy == 0;

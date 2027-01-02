@@ -18,7 +18,7 @@ echo MARK-zoomin >> $O/map.log; K DPAD_CENTER DPAD_CENTER; sleep 2; S 5b-kort
 echo MARK-zoomout >> $O/map.log; K DPAD_RIGHT DPAD_CENTER; sleep 2
 echo MARK-click >> $O/map.log; K DPAD_RIGHT DPAD_CENTER DPAD_LEFT DPAD_CENTER; sleep 2; S 5c-kort
 K BACK BACK; sleep 1; S 6-heim
-K DPAD_RIGHT DPAD_CENTER; sleep 20; S 7-marinetraffic; K BACK BACK; sleep 2
+K DPAD_RIGHT DPAD_CENTER; sleep 40; S 7-marinetraffic; K DPAD_CENTER DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_CENTER; sleep 25; S 7b-marinetraffic; K BACK BACK; sleep 2
 adb shell dumpsys activity activities | grep -m2 -i resumed > $O/resumed.txt
 adb logcat -d | grep -iE "AndroidRuntime|Glugginn|chromium|thverhaus" | tail -150 > $O/logcat.txt
 exit 0
