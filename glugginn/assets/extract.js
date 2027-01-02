@@ -1601,3 +1601,6 @@
     return v ? JSON.stringify(v) : "";
   };
 })();
+;(function(){var f=window.GluggiExtract;window.GluggiExtract=function(k){try{if(k==='article'){var og=(document.querySelector('meta[property="og:image"]')||{}).content||'';console.log('GLCAP og '+og);
+[].slice.call(document.querySelectorAll('img')).slice(0,14).forEach(function(i){var c='',e=i;for(var n=0;n<5&&e;n++){c+=' < '+e.tagName+'.'+(e.className||'')+'#'+(e.id||'');e=e.parentElement}console.log('GLCAP img '+(i.getAttribute('src')||'').slice(0,90)+c.slice(0,260))});
+var w=document.createTreeWalker(document.body,4),n,c=0;while((n=w.nextNode())&&c<60){var t=n.textContent.replace(/\s+/g,' ').trim(),p=n.parentElement;if(t.length<12||/SCRIPT|STYLE/.test(p.tagName))continue;var inA=p.closest('[class*=main],[class*=article],[class*=news],article');if(!inA)continue;c++;console.log('GLCAP txt ['+t.slice(0,70)+'] '+p.tagName+'.'+p.className+' < '+p.parentElement.tagName+'.'+p.parentElement.className+' < '+p.parentElement.parentElement.className)}}}catch(e){console.log('GLCAP err '+e)}return f(k)}})();
