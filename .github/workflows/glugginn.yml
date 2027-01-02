@@ -28,6 +28,10 @@ jobs:
           git show origin/android:signing/debug.keystore.enc > /tmp/k.enc
           openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in /tmp/k.enc -out /tmp/k.keystore -pass env:KEY_PASS
           "$BT/apksigner" sign --ks /tmp/k.keystore --ks-pass pass:android --ks-key-alias androiddebugkey --key-pass pass:android --out out/Glugginn.apk glugginn/build/Glugginn-unsigned.apk
+          mkdir -p old
+          sed -i 's/versionCode="[0-9]*" android:versionName="[^"]*"/versionCode="0" android:versionName="0.0"/' glugginn/AndroidManifest.xml
+          bash glugginn/build.sh
+          "$BT/apksigner" sign --ks /tmp/k.keystore --ks-pass pass:android --ks-key-alias androiddebugkey --key-pass pass:android --out old/Glugginn-old.apk glugginn/build/Glugginn-unsigned.apk
           rm -f /tmp/k.keystore /tmp/k.enc
           "$BT/apksigner" verify --print-certs out/Glugginn.apk | grep -i "SHA-256" > out/SIGNATURE
           "$BT/aapt" dump badging out/Glugginn.apk | head -3 > out/VERSION
@@ -38,6 +42,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: out, path: out }
+      - uses: actions/upload-artifact@v4
+        with: { name: old, path: old }
   emulator:
     runs-on: ubuntu-latest
     strategy:
@@ -72,8 +78,32 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'emu${{ matrix.api }}', path: emu }
+  update:
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [28, 33]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: old, path: old }
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: android-tv
+          arch: x86
+          profile: tv_1080p
+          script: bash glugginn/qa/update.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'emu-update${{ matrix.api }}', path: emu }
   save:
-    needs: [build, emulator]
+    needs: [build, emulator, update]
     if: always()
     runs-on: ubuntu-latest
     permissions:
@@ -86,7 +116,7 @@ jobs:
         run: |
           mkdir -p all/out && mv all/out out && { mv all/emu* out/ || true; }
           cd out
-          echo "build=${{ needs.build.result }} emulator=${{ needs.emulator.result }} sha=${GITHUB_SHA}" > STATUS
+          echo "build=${{ needs.build.result }} emulator=${{ needs.emulator.result }} update=${{ needs.update.result }} sha=${GITHUB_SHA}" > STATUS
           git init -q && git checkout -q -b glugginn-builds
           git config user.name glugginn-builder && git config user.email actions@users.noreply.github.com
           git add -A && git commit -qm "Build ${GITHUB_SHA::7}"
