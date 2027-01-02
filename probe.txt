@@ -1,0 +1,5 @@
+Glugginn file:///android_asset/index.html {"attached":true,"empty":false,"height":1080,"never_attached":false,"screenX":0,"screenY":0,"visible":true,"width":1920}
+Glugginn file:///android_asset/index.html {"attached":true,"empty":false,"height":1080,"never_attached":false,"screenX":0,"screenY":0,"visible":true,"width":1920}
+Glugginn file:///android_asset/index.html {"attached":true,"empty":false,"height":1080,"never_attached":false,"screenX":0,"screenY":0,"visible":true,"width":1920}
+Glugginn file:///android_asset/index.html {"attached":true,"empty":false,"height":1080,"never_attached":false,"screenX":0,"screenY":0,"visible":true,"width":1920}
+01-02 03:01:36.629  2559  2559 W Glugginn: ships: {"error":"blocked"} Attention Required! | Cloudflare https://www.marinetraffic.com/en/ais/embed/zoom:6/centery:64.9/centerx:-18.6/maptype:4/shownames:false/mmsi:0/shipid:0/fleet:/fleet_id:/vtypes:/showmenu:/remember:false
